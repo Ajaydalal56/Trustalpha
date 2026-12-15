@@ -170,7 +170,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <a href="#top">Home</a>
       <a href="#about">About</a>
       <a href="#divisions">Divisions</a>
-      <a href="#trading">Trading</a>
+      <a href="capital.html">Stock market</a>
       <a href="#contact">Contact</a>
     </div>
     <a class="btn" href="#contact">Get in touch</a>
@@ -257,6 +257,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <div><i>iv</i><h4>Execute and review</h4><p>Trade the plan, record every result and keep improving.</p></div>
     </div>
     <p class="disc">Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Past performance is not indicative of future returns.</p>
+    <a class="btn solid" href="capital.html" style="margin-top:32px">Visit the stock market page</a>
   </div>
 </section>
 
@@ -303,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       </a>
       <p>A diversified business group across capital markets, AI and technology, export-import, real estate, government contracts and research.</p>
     </div>
-    <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="#trading">Trading</a></li><li><a href="#contact">Contact</a></li></ul></div>
+    <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="capital.html">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
     <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
   </div>
   <div class="fbot"><span>© <span id="yr"></span> Trust Alpha. All rights reserved.</span><span>trustalpha.in</span></div>
@@ -431,10 +432,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     {k: 'Government contracts', n: 'TrustAlpha Contracts', d: 'Execution of state and district level government contracts and local public works.', s: 'gov'},
     {k: 'Market intelligence', n: 'TrustAlpha Research', d: 'Market intelligence, analysis and research that inform every decision across the group.', s: 'research'}
   ];  document.getElementById('divs').innerHTML = divs.map(d =>
-    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? '#trading' : '#contact'}"><svg viewBox="0 0 ${d.w ? 1200 : 600} 440" preserveAspectRatio="${d.w ? 'xMaxYMid' : 'xMidYMid'} slice" aria-hidden="true">${(scenes.wide = !!d.w, scenes[d.s]())}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'See trading' : 'Enquire'}</span></a>`
+    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'capital.html' : '#contact'}"><svg viewBox="0 0 ${d.w ? 1200 : 600} 440" preserveAspectRatio="${d.w ? 'xMaxYMid' : 'xMidYMid'} slice" aria-hidden="true">${(scenes.wide = !!d.w, scenes[d.s]())}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
   ).join('');
   { const t = divs.map(d => `<span>${d.n}</span>`).join(''); document.getElementById('tick').innerHTML = t + t; }
-  document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="#divisions">${d.n}</a></li>`).join('');
+  document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'capital.html' : '#divisions'}">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
   const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
