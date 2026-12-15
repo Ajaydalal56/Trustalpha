@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trust Alpha</title>
-<meta name="claude:search" content="Corporate website for Trust Alpha, a business group with four divisions: real estate, stock market, export-import and algo trading, plus a trading section and contact form. Dark navy design with gold accents and the gold alpha-arrow logo, elegant serif headings and drawn night-city, chart, port and data illustrations. Conglomerate or holding company homepage.">
-<meta name="description" content="Trust Alpha is a business group operating across real estate, capital markets, global trade and algorithmic trading.">
+<meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with six businesses: Capital (financial markets), AI, Global (export-import), Realty, Contracts (state and district government contracts) and Research, plus a trading section and contact form. Dark navy design with gold accents and the gold alpha-arrow logo, elegant serif headings and drawn night-city, chart, port, neural-network and research illustrations. Conglomerate or holding company homepage.">
+<meta name="description" content="TrustAlpha is a diversified business group operating across capital markets, AI and technology, export-import, real estate, government contracts and research.">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -61,6 +61,7 @@ nav .btn{min-height:44px;padding:0 20px}
 .div svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .div::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(1,15,41,.05) 20%,rgba(1,15,41,.92) 78%)}
 .div .kick{margin-bottom:10px}
+.div.wide{grid-column:1/-1;min-height:380px}
 .div p{color:#c2c9d4;margin-top:12px;max-width:44ch}
 .div .more{margin-top:18px;color:var(--gold);font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 
@@ -148,7 +149,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <p class="kick">Established with purpose</p>
     <h1>Where Capital Meets Conviction</h1>
     <div class="rule"></div>
-    <p class="lead">Trust Alpha is a business group operating across real estate, capital markets, global trade and algorithmic finance, built for partners who expect excellence.</p>
+    <p class="lead">TrustAlpha is a diversified business group operating across capital markets, AI and technology, export-import, real estate, government contracts and research, built for partners who expect excellence.</p>
     <div class="cta">
       <a class="btn solid" href="#divisions">Explore our divisions</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -159,7 +160,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 <section class="band" id="divisions">
   <div class="wrap">
     <p class="kick">Our business</p>
-    <h2>Four Pillars of One Enterprise</h2>
+    <h2>Six Businesses, One Standard</h2>
     <div class="rule" style="margin-bottom:0"></div>
     <div class="divs" id="divs"></div>
   </div>
@@ -196,10 +197,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   <div class="wrap">
     <div class="top">
       <div>
-        <p class="kick">Trading at Trust Alpha</p>
+        <p class="kick">TrustAlpha Capital</p>
         <h2>Markets, Approached with Method</h2>
         <div class="rule"></div>
-        <p class="lead">Our stock market and algo trading desks combine fundamental research with rule-based, data-driven systems. Every position starts with risk, and every strategy is tested before it trades.</p>
+        <p class="lead">TrustAlpha Capital is our investment and financial markets business. It combines fundamental research with rule-based, data-driven systems. Every position starts with risk, and every strategy is tested before it trades.</p>
       </div>
       <figure class="term" style="margin:0">
         <div class="hd"><span>Strategy view</span><b>Illustration</b></div>
@@ -257,7 +258,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <div>
       <a class="logo" href="#top" aria-label="Trust Alpha home" style="display:inline-flex"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120" class="wm" style="height:40px">
       </a>
-      <p>A business group with a presence across real estate, capital markets, global trade and algorithmic finance.</p>
+      <p>A diversified business group across capital markets, AI and technology, export-import, real estate, government contracts and research.</p>
     </div>
     <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="#trading">Trading</a></li><li><a href="#contact">Contact</a></li></ul></div>
     <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
@@ -337,7 +338,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       for (let i = 0; i < 14; i++) s += `<line x1="${r() * W}" x2="${r() * W}" y1="${250 + i * 5}" y2="${250 + i * 5}" stroke="#2e6a86" stroke-width="1" opacity=".4"/>`;
       return s;
     },
-    algo() {
+    ai() {
       const W = 600, H = 440, r = mk(29);
       let s = `<rect width="${W}" height="${H}" fill="#0a1020"/>`;
       for (let i = 0; i < 70; i++) {
@@ -348,24 +349,51 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       let path = 'M0 300';
       for (let x = 0; x <= W; x += 15) path += ` L${x} ${(260 - x * .2 + Math.sin(x / 26) * 22 + (r() - .5) * 16).toFixed(1)}`;
       s += `<path d="${path}" fill="none" stroke="#e9c877" stroke-width="2.5"/>`;
-      s += `<g font-family="ui-monospace,monospace" font-size="13" fill="#5f7bd8" opacity=".55">${['if signal > 0.62: buy', 'risk = 0.5% per trade', 'stop = atr * 2.0', 'rebalance(daily)'].map((t, i) => `<text x="${24 + (i % 2) * 300}" y="${50 + i * 26}">${t}</text>`).join('')}</g>`;
+      s += `<g font-family="ui-monospace,monospace" font-size="13" fill="#5f7bd8" opacity=".55">${['model.fit(data)', 'embed(text)', 'predict(next)', 'evaluate(model)'].map((t, i) => `<text x="${24 + (i % 2) * 300}" y="${50 + i * 26}">${t}</text>`).join('')}</g>`;
+      const nodes = [[90,120],[90,220],[90,320],[230,90],[230,190],[230,290],[230,370],[370,140],[370,250],[370,340],[510,200],[510,300]];
+      const L = [[0,1,2],[3,4,5,6],[7,8,9],[10,11]], idx = []; let n = 0; L.forEach(l => idx.push(l.map(() => n++)));
+      for (let a = 0; a < 3; a++) for (const i of idx[a]) for (const j of idx[a + 1]) s += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="#d4a843" stroke-opacity=".28" stroke-width="1.2"/>`;
+      nodes.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${i > 9 ? 11 : 8}" fill="#0a1c40" stroke="${i > 9 ? '#f0d27a' : '#5f7bd8'}" stroke-width="2.5"/>`);
+      return s;
+    },
+    gov() {
+      const W = 600, H = 440, r = mk(61);
+      let s = `<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3f6b"/><stop offset="1" stop-color="#0d1b38"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g6)"/>`;
+      s += `<circle cx="300" cy="120" r="62" fill="#132a55"/><path d="M238 122a62 62 0 0 1 124 0z" fill="#1b3366"/><rect x="296" y="40" width="8" height="24" fill="#d4a843"/><path d="M304 42h26l-6 6 6 6h-26z" fill="#d4a843"/>`;
+      s += `<path d="M110 190L300 140 490 190z" fill="#1b3366"/><rect x="110" y="190" width="380" height="16" fill="#22407a"/>`;
+      for (let i = 0; i < 8; i++) s += `<rect x="${126 + i * 46}" y="210" width="20" height="150" fill="#e9e4d8" opacity=".85"/><rect x="${122 + i * 46}" y="206" width="28" height="8" fill="#e9e4d8"/>`;
+      s += `<rect x="96" y="360" width="408" height="14" fill="#22407a"/><rect x="80" y="374" width="440" height="14" fill="#1b3366"/><rect x="64" y="388" width="472" height="52" fill="#132a55"/>`;
+      s += `<g transform="translate(430 270) rotate(8)"><rect width="110" height="140" fill="#e9e4d8"/><rect x="14" y="16" width="60" height="8" fill="#1b2d55"/>${[0,1,2,3,4].map(i => `<rect x="14" y="${36 + i * 14}" width="${70 + r() * 16}" height="4" fill="#9aa3b2"/>`).join('')}<circle cx="80" cy="116" r="14" fill="none" stroke="#d4a843" stroke-width="4"/></g>`;
+      return s;
+    },
+    research() {
+      const r = mk(53);
+      let s = `<rect width="1200" height="440" fill="#0b1a3a"/><g transform="translate(${this.wide ? 560 : 20} 20) scale(.92)">`;
+      s += `<g transform="rotate(-6 300 220)"><rect x="150" y="40" width="300" height="380" fill="#e9e4d8"/><rect x="150" y="40" width="300" height="380" fill="none" stroke="#c9c2b0"/>`;
+      s += `<rect x="180" y="70" width="160" height="12" fill="#1b2d55"/>`;
+      for (let i = 0; i < 4; i++) s += `<rect x="180" y="${100 + i * 16}" width="${200 + r() * 40}" height="5" fill="#9aa3b2"/>`;
+      for (let i = 0; i < 6; i++) { const h = 30 + i * 14 + r() * 20; s += `<rect x="${190 + i * 38}" y="${330 - h}" width="24" height="${h}" fill="${i === 5 ? '#d4a843' : '#1b2d55'}"/>`; }
+      s += `<line x1="180" x2="420" y1="330" y2="330" stroke="#1b2d55" stroke-width="2"/>`;
+      for (let i = 0; i < 3; i++) s += `<rect x="180" y="${350 + i * 14}" width="${180 + r() * 60}" height="5" fill="#9aa3b2"/>`;
+      s += `</g><g transform="translate(430 250)"><circle r="62" fill="#ffffff" fill-opacity=".08" stroke="#d4a843" stroke-width="9"/><path d="M44 44l60 60" stroke="#d4a843" stroke-width="16" stroke-linecap="round"/></g></g>`;
       return s;
     }
   };
 
   const divs = [
-    {k: 'Property & development', n: 'Real Estate', d: 'Premium residential and commercial developments across key growth markets.', s: 'estate'},
-    {k: 'Capital markets', n: 'Stock Market', d: 'Disciplined equity research and portfolio management with a long-term outlook.', s: 'stocks', t: 1},
-    {k: 'Global trade', n: 'Export-Import', d: 'End-to-end trade solutions connecting manufacturers to international markets.', s: 'trade'},
-    {k: 'Quantitative finance', n: 'Algo Trading', d: 'Rule-based algorithmic strategies built on data, testing and strict risk control.', s: 'algo', t: 1}
-  ];
-  document.getElementById('divs').innerHTML = divs.map(d =>
-    `<a class="div" href="${d.t ? '#trading' : '#contact'}"><svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[d.s]()}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'See trading' : 'Enquire'}</span></a>`
+    {k: 'Investment & financial markets', n: 'TrustAlpha Capital', d: 'Disciplined research, investment and trading across financial markets, with risk managed first.', s: 'stocks', t: 1},
+    {k: 'AI & technology', n: 'TrustAlpha AI', d: 'Artificial intelligence and technology products built for business and for markets.', s: 'ai'},
+    {k: 'Export-import & international trade', n: 'TrustAlpha Global', d: 'Export and import of goods, connecting manufacturers and buyers across international markets.', s: 'trade'},
+    {k: 'Property & real estate', n: 'TrustAlpha Realty', d: 'Residential and commercial property, from acquisition through development.', s: 'estate'},
+    {k: 'Government contracts', n: 'TrustAlpha Contracts', d: 'Execution of state and district level government contracts and local public works.', s: 'gov'},
+    {k: 'Market intelligence', n: 'TrustAlpha Research', d: 'Market intelligence, analysis and research that inform every decision across the group.', s: 'research'}
+  ];  document.getElementById('divs').innerHTML = divs.map(d =>
+    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? '#trading' : '#contact'}"><svg viewBox="0 0 ${d.w ? 1200 : 600} 440" preserveAspectRatio="${d.w ? 'xMaxYMid' : 'xMidYMid'} slice" aria-hidden="true">${(scenes.wide = !!d.w, scenes[d.s]())}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'See trading' : 'Enquire'}</span></a>`
   ).join('');
   document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="#divisions">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
-  const stats = [['*****', 'Assets under management'], ['4', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
+  const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
   document.getElementById('stats').innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
 
   {
