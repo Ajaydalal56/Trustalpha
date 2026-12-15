@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustAlpha Capital · Trading desk (demo)</title>
+<meta name="claude:search" content="Practice trading desk for TrustAlpha Capital. Each person signs in, picks a trading strategy and an Indian index, sets risk limits and starts an algo that paper-trades on simulated prices with a live chart, activity log and trade list. Dark navy and gold design. Algo trading dashboard demo.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#010f29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#010f29;--bg2:#06173a;--card:#0a1c40;--ink:#f3efe6;--mute:#9aa3b2;--line:#1b2d55;--gold:#d4a843;--gold2:#f0d27a;--up:#3fbf7f;--down:#e0605a;--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,4vw,48px)}
+h2{font-size:clamp(26px,2.6vw,32px)}
+p{margin:0}
+.kick{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
+.btn.solid{background:var(--metal);border-color:transparent;color:#010f29}
+.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#010f29}
+.btn.stop{border-color:var(--down);color:var(--down)}
+.btn.stop:hover{background:var(--down);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+input,select{font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #2c3b57;padding:11px 12px;min-height:46px;width:100%}
+label{display:grid;gap:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+header{position:sticky;top:0;z-index:10;background:rgba(1,15,41,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px max(4vw,16px);flex-wrap:wrap}
+.logo{margin-right:auto;display:flex}
+.logo img{height:40px;width:auto}
+nav .who{font-size:14px;color:var(--mute)}
+nav .who b{color:var(--ink);font-weight:600}
+.demo{background:#2a1f05;border-bottom:1px solid #5a4410;color:var(--gold2);font-size:14px;text-align:center;padding:8px 16px}
+
+main{max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}
+.panel{background:var(--card);border:1px solid var(--line);padding:clamp(18px,2.4vw,28px)}
+
+/* login */
+#login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center;min-height:62vh}
+@media(max-width:860px){#login{grid-template-columns:minmax(0,1fr)}}
+#login .lead{color:var(--mute);font-size:17px;max-width:52ch;margin-top:16px}
+#login ol{color:#c2c9d4;margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
+#auth{display:grid;gap:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:12px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+.err{color:var(--down);font-size:14px;min-height:20px}
+
+/* desk */
+#desk{display:none}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+.steps span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:6px 12px}
+.steps span.on{color:#010f29;background:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.choice{position:relative;text-align:left;background:var(--bg2);border:1.5px solid var(--line);color:var(--ink);padding:18px;cursor:pointer;font:inherit;display:grid;gap:6px;align-content:start}
+.choice:hover{border-color:#3b5288}
+.choice[aria-pressed=true]{border-color:var(--gold);background:#0f2552}
+.choice[aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:14px;color:var(--gold);font-weight:700}
+.choice h3{font-size:24px}
+.choice small{color:var(--mute);font-size:14px;line-height:1.5}
+.choice .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sec{margin-top:30px}
+.sec > h2{margin-bottom:6px}
+.sec > p{margin-bottom:16px}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:28px}
+
+/* run */
+#run{display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--up)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--up);animation:p 1.4s infinite}
+.live.off{color:var(--mute)}.live.off::before{background:var(--mute);animation:none}
+@keyframes p{50%{opacity:.25}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px;background:var(--line);border:1px solid var(--line);margin-bottom:16px}
+.kpis div{background:var(--card);padding:14px 16px}
+.kpis span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kpis b{display:block;font:500 28px/1.2 "Cormorant Garamond",Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+#chart{width:100%;height:340px;display:block}
+.log{max-height:380px;overflow:auto;font-size:13px;display:grid;gap:0;font-variant-numeric:tabular-nums}
+.log div{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr;gap:10px}
+.log time{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:center;font-size:13px;color:#7c8696}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Main">
+    <a class="logo" href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120"></a>
+    <a href="capital.html" class="who" style="text-decoration:none">← Capital</a>
+    <span class="who" id="who" hidden>Signed in as <b id="whoName"></b></span>
+    <button class="btn" id="logout" hidden>Sign out</button>
+  </nav>
+</header>
+<div class="demo" role="note">Practice mode. Prices are simulated and no real orders are placed. Accounts are saved only in this browser.</div>
+
+<main>
+  <!-- LOGIN -->
+  <section id="login" aria-labelledby="lh">
+    <div>
+      <p class="kick">TrustAlpha Capital · Trading desk</p>
+      <h1 id="lh">Your own desk, your own strategy.</h1>
+      <p class="lead">Each person gets a separate account here. Pick how you want to trade, pick an index, set your limits, and let the algo run. Everything you set up stays with your account.</p>
+      <ol>
+        <li>Sign in or create an account</li>
+        <li>Choose a strategy</li>
+        <li>Choose an index</li>
+        <li>Set your risk limits and start</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" id="tIn">Sign in</button>
+        <button role="tab" aria-selected="false" id="tUp">Create account</button>
+      </div>
+      <form id="auth" novalidate>
+        <label id="nameRow" hidden>Your name<input id="fName" autocomplete="name"></label>
+        <label>Email<input id="fEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="fPass" type="password" autocomplete="current-password" required minlength="6"></label>
+        <p class="err" id="err" aria-live="polite"></p>
+        <button class="btn solid" id="authBtn" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="desk" aria-labelledby="dh">
+    <p class="kick">Set up your algo</p>
+    <h1 id="dh">Good to see you, <span id="hello"></span>.</h1>
+    <div class="steps" aria-hidden="true"><span class="on">Broker</span><span id="s1" class="on">Strategy</span><span id="s2">Index</span><span id="s3">Limits</span></div>
+
+    <div class="sec">
+      <h2>Your broker</h2>
+      <p class="mute">Trades go to your own account at your broker. Live linking opens once our exchange approval is done; until then everything runs in practice mode.</p>
+      <div class="grid" id="brokers"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Pick a strategy</h2>
+      <p class="mute">Each one is a fixed set of rules. The algo follows them exactly, with no guessing.</p>
+      <div class="grid" id="strats"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Pick an index</h2>
+      <p class="mute">The algo trades futures on the one you choose. Delta Exchange shows crypto (Bitcoin, Ethereum); the others show stock market indices.</p>
+      <div class="grid" id="idxs"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Set your limits</h2>
+      <p class="mute">These protect your money. The algo stops on its own if a limit is hit.</p>
+      <div class="risk">
+        <label>Practice capital (₹)<input id="rCap" type="number" min="10000" step="10000" value="500000"></label>
+        <label>Lots per trade<input id="rLots" type="number" min="1" max="20" value="1"></label>
+        <label>Stop loss per trade (%)<input id="rSl" type="number" min="0.1" max="5" step="0.1" value="0.5"></label>
+        <label>Stop for the day if loss reaches (₹)<input id="rDay" type="number" min="1000" step="1000" value="15000"></label>
+      </div>
+    </div>
+
+    <div class="go">
+      <button class="btn solid" id="start" disabled>Start algo</button>
+      <span class="mute" id="pickHint">Pick a strategy and an index to continue.</span>
+    </div>
+  </section>
+
+  <!-- RUNNING -->
+  <section id="run" aria-labelledby="rh">
+    <div class="top">
+      <div>
+        <p class="kick" id="runKick"></p>
+        <h1 id="rh"></h1>
+        <p class="live" id="live" style="margin-top:8px">Running</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn stop" id="stop">Stop algo</button>
+        <button class="btn" id="back" hidden>Change setup</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div><span id="ixName">Index</span><b id="kPx">–</b></div>
+      <div><span>Today's P&amp;L</span><b id="kPnl">₹0</b></div>
+      <div><span>Position</span><b id="kPos">Flat</b></div>
+      <div><span>Trades</span><b id="kTr">0</b></div>
+      <div><span>Win rate</span><b id="kWin">–</b></div>
+    </div>
+    <div class="cols">
+      <div class="panel">
+        <svg id="chart" viewBox="0 0 800 340" preserveAspectRatio="none" role="img" aria-label="Simulated price chart with strategy signals"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:24px;margin-bottom:8px">What the algo is doing</h2>
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2 style="font-size:24px;margin-bottom:8px">Your trades</h2>
+      <div class="tablewrap"><table><thead><tr><th>Time</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Reason</th><th>P&amp;L</th></tr></thead><tbody id="trades"><tr><td colspan="7" class="mute">No trades yet.</td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>TrustAlpha Capital · Practice mode only. Past or simulated results do not promise future returns. Trading in markets carries risk.</footer>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const mem={}; const S=()=>window.localStorage; const LS={getItem:k=>{try{return S().getItem(k)}catch(e){return mem[k]??null}},setItem:(k,v)=>{try{S().setItem(k,v)}catch(e){mem[k]=v}},removeItem:k=>{try{S().removeItem(k)}catch(e){delete mem[k]}}};
+const STRATS = [
+  {id:'trend', name:'Trend follower', tag:'Moving averages', desc:'Buys when the short-term average crosses above the long-term one, sells when it crosses below. Rides big moves, gives back a little in choppy days.'},
+  {id:'orb', name:'Opening range breakout', tag:'Breakout', desc:'Watches the first 15 minutes, then trades in whichever direction the price breaks out of that range. Out by the end of the day.'},
+  {id:'revert', name:'Bounce back', tag:'Mean reversion', desc:'Buys after a sharp fall (RSI under 30), sells after a sharp rise (RSI over 70), and exits once price settles back to normal.'}
+];
+const BROKERS = ['Zerodha','Upstox','Angel One','Dhan','Delta Exchange'];
+const IDX = [
+  {id:'NIFTY', name:'Nifty 50', ex:'NSE', px:26000, lot:75, vol:.0009},
+  {id:'BANKNIFTY', name:'Bank Nifty', ex:'NSE', px:59000, lot:35, vol:.0011},
+  {id:'FINNIFTY', name:'Fin Nifty', ex:'NSE', px:27500, lot:65, vol:.001},
+  {id:'SENSEX', name:'Sensex', ex:'BSE', px:85000, lot:20, vol:.0009},
+  {id:'BTC', name:'Bitcoin', ex:'Delta Exchange', px:8000000, lot:0.01, vol:.0015, crypto:1},
+  {id:'ETH', name:'Ethereum', ex:'Delta Exchange', px:300000, lot:0.1, vol:.0018, crypto:1}
+];
+const inr = n => (n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const fmt = n => n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- accounts (browser-only demo) ----
+const USERS='ta_users', SESSION='ta_session';
+const users = () => JSON.parse(LS.getItem(USERS)||'{}');
+const saveUsers = u => LS.setItem(USERS, JSON.stringify(u));
+async function hash(s){
+  if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))|0; return 'x'+h;
+}
+let me = null; // {email,name,setup}
+const userKey = () => 'ta_state_'+me.email;
+
+let mode='in';
+function setMode(m){ mode=m; $('tIn').setAttribute('aria-selected',m==='in'); $('tUp').setAttribute('aria-selected',m==='up'); $('nameRow').hidden = m!=='up'; $('authBtn').textContent = m==='in'?'Sign in':'Create account'; $('fPass').autocomplete = m==='in'?'current-password':'new-password'; $('err').textContent=''; }
+$('tIn').onclick=()=>setMode('in'); $('tUp').onclick=()=>setMode('up');
+$('auth').onsubmit = async e => {
+  e.preventDefault();
+  const email=$('fEmail').value.trim().toLowerCase(), pass=$('fPass').value, name=$('fName').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return $('err').textContent='Please enter a valid email.';
+  if (pass.length<6) return $('err').textContent='Password needs at least 6 characters.';
+  const u=users(), h=await hash(email+':'+pass);
+  if (mode==='up'){
+    if (u[email]) return $('err').textContent='That email already has an account. Sign in instead.';
+    if (!name) return $('err').textContent='Please add your name.';
+    u[email]={name,h}; saveUsers(u);
+  } else if (!u[email] || u[email].h!==h) return $('err').textContent='Email or password is wrong.';
+  LS.setItem(SESSION,email); enter(email);
+};
+$('logout').onclick=()=>{ stopAlgo(true); LS.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
+
+function show(id){ for (const s of ['login','desk','run']) $(s).style.display = s===id ? (s==='login'?'grid':'block') : 'none'; scrollTo(0,0); }
+
+function enter(email){
+  const u=users()[email]; if(!u){ LS.removeItem(SESSION); return; }
+  me={email,name:u.name};
+  $('who').hidden=$('logout').hidden=false; $('whoName').textContent=u.name; $('hello').textContent=u.name.split(' ')[0];
+  const st=JSON.parse(LS.getItem(userKey())||'{}');
+  pick.s=st.s||null; pick.i=st.i||null; pick.b=st.b||null;
+  if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; }
+  renderChoices();
+  show('desk');
+  if (st.running) startAlgo(st.sim);
+}
+
+// ---- setup ----
+const pick={s:null,i:null,b:null};
+function renderChoices(){
+  $('brokers').innerHTML = BROKERS.map(b=>`<button class="choice" data-b="${b}" aria-pressed="${pick.b===b}"><h3>${b}</h3><small>${pick.b===b?'Selected · not linked yet (practice mode)':'Use my '+b+' account'}</small></button>`).join('');
+  $('strats').innerHTML = STRATS.map(s=>`<button class="choice" data-s="${s.id}" aria-pressed="${pick.s===s.id}"><span class="tag">${s.tag}</span><h3>${s.name}</h3><small>${s.desc}</small></button>`).join('');
+  const isD=pick.b==='Delta Exchange'; if(pick.i && !!IDX.find(i=>i.id===pick.i).crypto!==isD) pick.i=null;
+  $('idxs').innerHTML = IDX.filter(i=>!!i.crypto===isD).map(i=>`<button class="choice" data-i="${i.id}" aria-pressed="${pick.i===i.id}"><span class="tag">${i.ex}</span><h3>${i.name}</h3><small>${i.crypto?'Contract size '+i.lot+' · around ₹'+i.px.toLocaleString('en-IN'):'Lot size '+i.lot+' · around '+i.px.toLocaleString('en-IN')} (simulated)</small></button>`).join('');
+  $('s1').className = 'on'; $('s2').className = pick.s?'on':''; $('s3').className = pick.s&&pick.i?'on':'';
+  $('start').disabled = !(pick.s&&pick.i);
+  $('pickHint').textContent = pick.s&&pick.i ? `${STRATS.find(s=>s.id===pick.s).name} on ${IDX.find(i=>i.id===pick.i).name}. Ready when you are.` : 'Pick a strategy and an index to continue.';
+}
+$('strats').onclick=e=>{const b=e.target.closest('[data-s]'); if(b){pick.s=b.dataset.s; persist(); renderChoices();}};
+$('brokers').onclick=e=>{const b=e.target.closest('[data-b]'); if(b){pick.b=b.dataset.b; persist(); renderChoices();}};
+$('idxs').onclick=e=>{const b=e.target.closest('[data-i]'); if(b){pick.i=b.dataset.i; persist(); renderChoices();}};
+const risk=()=>({cap:+$('rCap').value||500000, lots:Math.max(1,+$('rLots').value||1), sl:+$('rSl').value||.5, day:+$('rDay').value||15000});
+function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, b:pick.b, risk:risk(), ...extra})); }
+$('start').onclick=()=>{ persist(); startAlgo(); };
+$('back').onclick=()=>{ show('desk'); };
+$('stop').onclick=()=>stopAlgo(false,'You stopped the algo.');
+
+// ---- simulation ----
+let sim=null, timer=null;
+function newSim(){
+  const ix=IDX.find(i=>i.id===pick.i), r=risk();
+  const px=[]; let p=ix.px*(1+(Math.random()-.5)*.01);
+  for(let k=0;k<20;k++){ p*=1+(Math.random()-.5)*2*ix.vol; px.push(+p.toFixed(2)); }
+  return {s:pick.s,i:pick.i,risk:r,px,bar:20,pos:0,entry:0,entryT:'',trades:[],log:[],pnl:0,ended:false,drift:(Math.random()-.5)*ix.vol*.25,orH:null,orL:null};
+}
+function clock(bar){ const m=9*60+15+bar; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function note(t){ sim.log.unshift({t:clock(sim.bar),m:t}); sim.log=sim.log.slice(0,80); }
+const ema=(a,n)=>{const k=2/(n+1); let e=a[0]; for(const v of a) e=v*k+e*(1-k); return e;};
+function rsi(a,n=14){ if(a.length<n+1) return 50; let g=0,l=0; for(let k=a.length-n;k<a.length;k++){const d=a[k]-a[k-1]; d>0?g+=d:l-=d;} return l===0?100:100-100/(1+g/l); }
+
+function startAlgo(saved){
+  sim = saved || newSim();
+  if(!saved){ const s=STRATS.find(x=>x.id===sim.s), ix=IDX.find(x=>x.id===sim.i); note(`Started ${s.name} on ${ix.name}. ${sim.risk.lots} lot(s) per trade, ${sim.risk.sl}% stop loss, daily loss cap ${inr(sim.risk.day)}.`); }
+  persist({running:!sim.ended, sim});
+  show('run'); paint();
+  clearInterval(timer);
+  if(!sim.ended) timer=setInterval(tick, 1000);
+}
+function stopAlgo(silent,why){
+  clearInterval(timer); timer=null;
+  if(!sim||sim.ended) return;
+  if(sim.pos) exit(sim.px.at(-1),'Algo stopped');
+  sim.ended=true; if(why) note(why+' Any open position was closed.');
+  if(me) persist({running:false, sim});
+  if(!silent) paint();
+}
+function enter_(side,price,why){ sim.pos=side; sim.entry=price; sim.entryT=clock(sim.bar); note(`${side>0?'Bought':'Sold'} ${qty()} at ${fmt(price)}. ${why}`); }
+const qty=()=>sim.risk.lots*IDX.find(i=>i.id===sim.i).lot;
+function exit(price,why){
+  const p=(price-sim.entry)*sim.pos*qty();
+  sim.trades.unshift({t:sim.entryT,side:sim.pos>0?'Buy':'Sell',q:qty(),e:sim.entry,x:price,why,p});
+  sim.pnl+=p; note(`Closed at ${fmt(price)} (${why}). ${p>=0?'Made':'Lost'} ${inr(Math.abs(p))}.`);
+  sim.pos=0;
+}
+function tick(){
+  const ix=IDX.find(i=>i.id===sim.i);
+  const last=sim.px.at(-1);
+  const p=+(last*(1+sim.drift+(Math.random()-.5)*2*ix.vol)).toFixed(2);
+  sim.px.push(p); sim.bar++;
+  if(sim.px.length>240) sim.px.shift();
+  if(Math.random()<.02) sim.drift=(Math.random()-.5)*ix.vol*.3;
+  const a=sim.px, r=sim.risk;
+  // stop loss
+  if(sim.pos && (p-sim.entry)*sim.pos/sim.entry*100 <= -r.sl) exit(p,'stop loss hit');
+  // strategy rules
+  if(sim.s==='trend'){
+    const f=ema(a.slice(-30),9), s=ema(a.slice(-30),21), pf=ema(a.slice(-31,-1),9), ps=ema(a.slice(-31,-1),21);
+    if(pf<=ps && f>s){ if(sim.pos<0) exit(p,'trend turned up'); if(!sim.pos) enter_(1,p,'Short average crossed above long average.'); }
+    if(pf>=ps && f<s){ if(sim.pos>0) exit(p,'trend turned down'); if(!sim.pos) enter_(-1,p,'Short average crossed below long average.'); }
+  } else if(sim.s==='orb'){
+    const start=sim.bar-(a.length-1);
+    if(sim.orH===null && sim.bar>=35){ const w=a.slice(-15); sim.orH=Math.max(...w); sim.orL=Math.min(...w); note(`Opening range set: ${fmt(sim.orL)} to ${fmt(sim.orH)}.`); }
+    if(sim.orH!==null && !sim.pos && !sim.orDone){
+      if(p>sim.orH){ enter_(1,p,'Price broke above the opening range.'); sim.orDone=true; }
+      else if(p<sim.orL){ enter_(-1,p,'Price broke below the opening range.'); sim.orDone=true; }
+    }
+    if(sim.pos && Math.abs(p-sim.entry)/sim.entry*100>=r.sl*2) exit(p,'target reached');
+  } else {
+    const v=rsi(a);
+    if(!sim.pos && v<30) enter_(1,p,`RSI at ${v.toFixed(0)}, price looks oversold.`);
+    else if(!sim.pos && v>70) enter_(-1,p,`RSI at ${v.toFixed(0)}, price looks overbought.`);
+    else if(sim.pos>0 && v>=50) exit(p,'price settled back');
+    else if(sim.pos<0 && v<=50) exit(p,'price settled back');
+  }
+  // daily loss cap
+  const open=sim.pos?(p-sim.entry)*sim.pos*qty():0;
+  if(sim.pnl+open <= -r.day){ if(sim.pos) exit(p,'daily loss cap'); sim.ended=true; note('Daily loss limit reached. The algo has stopped for today.'); clearInterval(timer); }
+  // market close 15:30 = bar 375
+  if(sim.bar>=375 && !sim.ended){ if(sim.pos) exit(p,'market close'); sim.ended=true; note('Market closed at 15:30. Algo done for the day.'); clearInterval(timer); }
+  persist({running:!sim.ended, sim});
+  paint();
+}
+
+function paint(){
+  const s=STRATS.find(x=>x.id===sim.s), ix=IDX.find(x=>x.id===sim.i), p=sim.px.at(-1);
+  $('runKick').textContent=`${ix.name} · ${ix.ex} · simulated ${clock(sim.bar)}`;
+  $('rh').textContent=s.name;
+  $('live').textContent=sim.ended?'Stopped':'Running'; $('live').classList.toggle('off',sim.ended);
+  $('stop').hidden=sim.ended; $('back').hidden=!sim.ended;
+  $('ixName').textContent=ix.name; $('kPx').textContent=fmt(p);
+  const open=sim.pos?(p-sim.entry)*sim.pos*qty():0, tot=sim.pnl+open;
+  $('kPnl').textContent=inr(tot); $('kPnl').className=tot>0?'up':tot<0?'down':'';
+  $('kPos').textContent=sim.pos?`${sim.pos>0?'Long':'Short'} ${qty()}`:'Flat';
+  $('kTr').textContent=sim.trades.length;
+  const w=sim.trades.filter(t=>t.p>0).length; $('kWin').textContent=sim.trades.length?Math.round(w/sim.trades.length*100)+'%':'–';
+  $('log').innerHTML=sim.log.map(l=>`<div><time>${l.t}</time><span>${esc(l.m)}</span></div>`).join('');
+  $('trades').innerHTML=sim.trades.length?sim.trades.map(t=>`<tr><td>${t.t}</td><td>${t.side}</td><td>${t.q}</td><td>${fmt(t.e)}</td><td>${fmt(t.x)}</td><td>${esc(t.why)}</td><td class="${t.p>=0?'up':'down'}">${inr(t.p)}</td></tr>`).join(''):'<tr><td colspan="7" class="mute">No trades yet.</td></tr>';
+  drawChart();
+}
+function drawChart(){
+  const a=sim.px.slice(-120), W=800,H=340,pad=10;
+  const lo=Math.min(...a), hi=Math.max(...a), rng=(hi-lo)||1;
+  const X=i=>pad+i*(W-2*pad)/Math.max(1,a.length-1), Y=v=>H-pad-(v-lo)/rng*(H-2*pad);
+  const path=arr=>arr.map((v,i)=>v==null?'':`${i&&arr[i-1]!=null?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let extra='', leg='<span><i style="background:#f3efe6"></i>Price</span>';
+  if(sim.s==='trend'){
+    const all=sim.px, off=all.length-a.length;
+    const e=n=>a.map((_,i)=>{const j=off+i; return j<n?null:ema(all.slice(Math.max(0,j-29),j+1),n);});
+    extra=`<path d="${path(e(9))}" fill="none" stroke="#d4a843" stroke-width="1.6"/><path d="${path(e(21))}" fill="none" stroke="#6f8bd1" stroke-width="1.6"/>`;
+    leg+='<span><i style="background:#d4a843"></i>Short average</span><span><i style="background:#6f8bd1"></i>Long average</span>';
+  } else if(sim.s==='orb' && sim.orH!=null){
+    for(const v of [sim.orH,sim.orL]) if(v>=lo&&v<=hi) extra+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d4a843" stroke-dasharray="6 6"/>`;
+    leg+='<span><i style="background:#d4a843"></i>Opening range</span>';
+  }
+  if(sim.pos && sim.entry>=lo && sim.entry<=hi){ extra+=`<line x1="0" x2="${W}" y1="${Y(sim.entry)}" y2="${Y(sim.entry)}" stroke="${sim.pos>0?'#3fbf7f':'#e0605a'}" stroke-width="1"/>`; leg+=`<span><i style="background:${sim.pos>0?'#3fbf7f':'#e0605a'}"></i>Your entry</span>`; }
+  $('chart').innerHTML=`<path d="${path(a)}" fill="none" stroke="#f3efe6" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`+extra.replace(/stroke-width="1.6"/g,'stroke-width="1.6" vector-effect="non-scaling-stroke"');
+  $('legend').innerHTML=leg;
+}
+
+const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
+})();
+</script>
+</body>
+</html>
