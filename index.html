@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trust Alpha</title>
-<meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with seven businesses: Capital (financial markets), AI, Global (export-import), Realty, Contracts (state and district government contracts), Research and Consultancy, plus a stock market section and contact form. White by day and black by night with gold accents, the gold alpha-arrow logo, serif headings and photos for each business. Conglomerate or holding company homepage.">
-<meta name="description" content="Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, AI and software, export-import, property, government contracts, market research and consultancy.">
+<meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with six businesses: Capital (financial markets), Consultancy (including AI), Global (export-import), Realty, Contracts (state and district government contracts) and Research, plus a stock market section and contact form. White by day and black by night with gold accents, the gold alpha-arrow logo, serif headings and photos for each business. Conglomerate or holding company homepage.">
+<meta name="description" content="Trustalpha is a group of six businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts and market research.">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -198,7 +198,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <p class="kick">Rohtak, Haryana · Since 2026</p>
     <h1>Businesses we’re proud to put our name on</h1>
     <div class="rule"></div>
-    <p class="lead">We trade in the stock market, build AI tools, export and import goods, deal in property, take on state and district government contracts and do our own market research and advise other businesses. Different kinds of work, one simple rule: say what we’ll do, then do it.</p>
+    <p class="lead">We trade in the stock market, advise businesses and build AI tools for them, export and import goods, deal in property, take on state and district government contracts and do our own market research. Different kinds of work, one simple rule: say what we’ll do, then do it.</p>
     <div class="cta">
       <a class="btn solid" href="#divisions">See what we do</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -210,7 +210,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 <section class="band" id="divisions">
   <div class="wrap">
     <p class="kick">What we do</p>
-    <h2>Our seven businesses</h2>
+    <h2>Our six businesses</h2>
     <div class="rule" style="margin-bottom:0"></div>
     <div class="divs" id="divs"></div>
   </div>
@@ -299,7 +299,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <div>
       <a class="logo" href="#top" aria-label="Trust Alpha home" style="display:inline-flex"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120" class="wm" style="height:40px">
       </a>
-      <p>Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, AI and software, export-import, property, government contracts, market research and consultancy.</p>
+      <p>Trustalpha is a group of six businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts and market research.</p>
     </div>
     <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="capital.html">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
     <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
@@ -424,12 +424,11 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   const IMG = {stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',consult:'1460925895917-afdab827c52f'};
   const divs = [
     {k: 'Stock market', n: 'TrustAlpha Capital', d: 'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.', s: 'stocks', t: 1},
-    {k: 'AI and software', n: 'TrustAlpha AI', d: 'We build AI and software tools for businesses.', s: 'ai'},
+    {k: 'Consultancy and AI', n: 'TrustAlpha Consultancy', d: 'We advise businesses on planning and growth, and build AI and software tools that help them run better.', s: 'ai'},
     {k: 'Export-import', n: 'TrustAlpha Global', d: 'We export and import goods and take care of the sourcing, shipping and paperwork in between.', s: 'trade'},
     {k: 'Property', n: 'TrustAlpha Realty', d: 'We buy, develop and deal in homes and commercial property.', s: 'estate'},
     {k: 'Government contracts', n: 'TrustAlpha Contracts', d: 'We take on state and district government contracts and local public works.', s: 'gov'},
-    {k: 'Market research', n: 'TrustAlpha Research', d: 'We study markets and sectors and write up what we find. The rest of the group leans on it before making big decisions.', s: 'research'},
-    {k: 'Consultancy', n: 'TrustAlpha Consultancy', d: 'We help other businesses with planning, growth and decisions, using what we’ve learned running our own.', s: 'consult'}
+    {k: 'Market research', n: 'TrustAlpha Research', d: 'We study markets and sectors and write up what we find. The rest of the group leans on it before making big decisions.', s: 'research'}
   ];  document.getElementById('divs').innerHTML = divs.map(d =>
     `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'capital.html' : '#contact'}"><img src="https://images.unsplash.com/photo-${IMG[d.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
   ).join('');
@@ -437,7 +436,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'capital.html' : '#divisions'}">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
-  const stats = [['*****', 'Assets under management'], ['7', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
+  const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
   (document.getElementById('stats')||{}).innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
 
   {
