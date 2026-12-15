@@ -195,7 +195,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   <img class="bgimg" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high">
   <div class="wrap">
     <div>
-    <p class="kick">The TrustAlpha group</p>
+    <p class="kick">Rohtak, Haryana · Since 2026</p>
     <h1>Businesses we’re proud to put our name on</h1>
     <div class="rule"></div>
     <p class="lead">We trade in the stock market, build AI tools, export and import goods, deal in property, take on state and district government contracts and do our own market research. Different kinds of work, one simple rule: say what we’ll do, then do it.</p>
@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <img src="assets/badge-512.png" alt="Trust Alpha emblem" width="512" height="512" style="width:clamp(140px,16vw,200px);height:auto;margin-top:36px">
     </div>
     <div class="txt">
-      <p>Trust comes first in the name on purpose. Whether it’s a trade, a property deal or a government contract, the people on the other side need to know we’ll do what we said.</p>
+      <p>We started Trustalpha in 2026 in Rohtak, Haryana. Trust comes first in the name on purpose. Whether it’s a trade, a property deal or a government contract, the people on the other side need to know we’ll do what we said.</p>
       <p>Alpha is a stock market word. It means doing better than the market average. We want that in every business we run, but never at the cost of the first word.</p>
     </div>
   </div>
@@ -274,6 +274,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <p class="kick">Contact</p>
       <h2>Get in touch</h2>
       <p class="lead" style="margin-top:24px">Tell us which business you’re interested in and what you have in mind.</p>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></dd>
+        <dt>Office</dt><dd>Rohtak, Haryana, India</dd>
+      </dl>
     </div>
     <form id="cform" novalidate>
       <div class="row2">
@@ -283,7 +287,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <label for="ctopic">Division<select id="ctopic" name="topic"></select></label>
       <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
       <button class="btn solid" type="submit" style="justify-self:start">Send message</button>
-      <p id="sent" role="status">Thanks for writing. Our online form isn’t switched on yet, so please use the contact details on this page for now.</p>
+      <p id="sent" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -300,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="capital.html">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
     <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
   </div>
-  <div class="fbot"><span>© <span id="yr"></span> Trust Alpha. All rights reserved.</span><span>trustalpha.in</span></div>
+  <div class="fbot"><span>© <span id="yr"></span> Trustalpha, Rohtak, Haryana. All rights reserved.</span><span><a href="mailto:trustalpha.in@gmail.com" style="color:inherit">trustalpha.in@gmail.com</a></span></div>
 </footer>
 
 <script>
@@ -451,7 +455,25 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   }
 
   document.getElementById('yr').textContent = new Date().getFullYear();
-  document.getElementById('cform').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sent').style.display = 'block'; });
+  {
+    const f = document.getElementById('cform'), out = document.getElementById('sent'), btn = f.querySelector('button');
+    const say = t => { out.textContent = t; out.style.display = 'block'; };
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = { name: f.elements['name'].value.trim(), email: f.elements['email'].value.trim(), division: f.elements['topic'].value, message: f.elements['message'].value.trim() };
+      if (!d.name || !d.email || !d.message) { say('Please fill in your name, email and message.'); return; }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await fetch('https://formsubmit.co/ajax/trustalpha.in@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...d, _subject: 'Website enquiry: ' + d.division, _replyto: d.email, _template: 'table', _captcha: 'false' }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed');
+        f.reset(); say('Thanks, ' + d.name + '. Your message has been sent. We’ll reply to ' + d.email + '.');
+      } catch (err) {
+        say('Sorry, the message could not be sent from here. Please email us at trustalpha.in@gmail.com.');
+      } finally { btn.disabled = false; btn.textContent = 'Send message'; }
+    });
+  }
 }
 </script>
 </body>
