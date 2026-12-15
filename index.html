@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trust Alpha</title>
-<meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with six businesses: Capital (financial markets), AI, Global (export-import), Realty, Contracts (state and district government contracts) and Research, plus a trading section and contact form. Dark navy design with gold accents and the gold alpha-arrow logo, elegant serif headings and drawn night-city, chart, port, neural-network and research illustrations. Conglomerate or holding company homepage.">
+<meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with six businesses: Capital (financial markets), AI, Global (export-import), Realty, Contracts (state and district government contracts) and Research, plus a trading section and contact form. Dark navy design with gold accents and the gold alpha-arrow logo, elegant serif headings, a gold emblem, a scrolling business ticker and drawn night-city, chart, port, neural-network and research illustrations. Conglomerate or holding company homepage.">
 <meta name="description" content="TrustAlpha is a diversified business group operating across capital markets, AI and technology, export-import, real estate, government contracts and research.">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -122,6 +122,42 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 .fgrid li a{color:#b9c1cd;text-decoration:none;display:inline-block;padding:6px 0}
 .fgrid li a:hover{color:var(--ink)}
 .fbot{max-width:1240px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#6f7a8c;font-size:14px}
+
+/* polish */
+:root{--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
+.rule{background:var(--metal);height:2px}
+.btn.solid{background:var(--metal);border-color:transparent;color:#010f29;box-shadow:0 8px 28px -10px rgba(212,168,67,.6)}
+.btn{transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid:hover{background:var(--metal);box-shadow:0 14px 34px -10px rgba(240,210,122,.75)}
+.stat strong{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center}
+.emb{position:relative;justify-self:center;width:min(100%,420px);aspect-ratio:1}
+.emb::before{content:"";position:absolute;inset:-18%;background:radial-gradient(circle,rgba(212,168,67,.32) 0%,rgba(212,168,67,0) 62%)}
+.emb img{position:relative;width:100%;height:auto;filter:drop-shadow(0 24px 50px rgba(0,0,0,.55))}
+.emb svg{position:absolute;inset:-9%;width:118%;height:118%;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.emb{width:min(70%,300px);order:-1;margin-bottom:8px}}
+.hero .tw{animation:tw 3.5s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.9}}
+.ticker{background:linear-gradient(90deg,#0b1f4a,#123067,#0b1f4a);border-block:1px solid rgba(212,168,67,.35);overflow:hidden;padding:16px 0}
+.ticker .row{display:flex;width:max-content;animation:tick 38s linear infinite}
+.ticker span{font:500 clamp(20px,2.2vw,26px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);white-space:nowrap;padding:0 28px;display:flex;align-items:center;gap:56px}
+.ticker span::after{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+@keyframes tick{to{transform:translateX(-50%)}}
+.div{transition:box-shadow .35s}
+.div svg{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.div:hover svg,.div:focus-visible svg{transform:scale(1.07)}
+.div:hover{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.div .more::after{content:" →";display:inline-block;transition:transform .25s}
+.div:hover .more::after{transform:translateX(6px)}
+.pillars div{transition:background .3s}
+.pillars div:hover{background:#0a1c40}
+.partner{background:radial-gradient(ellipse at 50% 110%,rgba(212,168,67,.22),rgba(212,168,67,0) 60%),var(--bg)}
+.steps div{border-top:2px solid transparent;transition:border-color .3s}
+.steps div:hover{border-top-color:var(--gold)}
+@media(max-width:520px){.links{gap:10px 14px}.links a{font-size:12px;letter-spacing:.08em;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.emb svg,.hero .tw,.ticker .row{animation:none}.ticker .row{flex-wrap:wrap;width:auto;justify-content:center;row-gap:12px}.div svg,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -146,6 +182,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 <section class="hero band">
   <svg id="city" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="wrap">
+    <div>
     <p class="kick">Established with purpose</p>
     <h1>Where Capital Meets Conviction</h1>
     <div class="rule"></div>
@@ -154,8 +191,14 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <a class="btn solid" href="#divisions">Explore our divisions</a>
       <a class="btn" href="#contact">Get in touch</a>
     </div>
+    </div>
+    <div class="emb" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#d4a843" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.5 5"/><circle cx="100" cy="100" r="88" fill="none" stroke="#d4a843" stroke-opacity=".25" stroke-width=".5"/><circle cx="100" cy="4" r="2.4" fill="#f0d27a"/><circle cx="196" cy="100" r="1.6" fill="#f0d27a"/></svg>
+      <img src="assets/badge-512.png" alt="" width="512" height="512">
+    </div>
   </div>
 </section>
+<div class="ticker" aria-label="Our businesses"><div class="row" id="tick"></div></div>
 
 <section class="band" id="divisions">
   <div class="wrap">
@@ -291,8 +334,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   {
     const r = mk(11), W = 1600, H = 900;
     let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#010a1f"/><stop offset="1" stop-color="#0c2250"/></linearGradient><radialGradient id="glow" cx=".72" cy="1" r=".6"><stop offset="0" stop-color="#d4a843" stop-opacity=".28"/><stop offset="1" stop-color="#d4a843" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>`;
-    for (let i = 0; i < 90; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(r() * 1.3 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .5 + .1).toFixed(2)}"/>`;
-    s += `<path d="M1330 124a46 46 0 1 0 40 70a40 40 0 1 1 -40 -70z" fill="#efe3c4" opacity=".85"/>`;
+    for (let i = 0; i < 90; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(r() * 1.3 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .5 + .1).toFixed(2)}"${i % 6 ? '' : ` class="tw" style="animation-delay:-${(i % 7) * .5}s"`}/>`;
+    s += ``;
     s += skyline(r, W, H, [
       {wmin: 50, wmax: 120, hmin: 220, hmax: 420, fill: '#0b1d45', gap: 6},
       {wmin: 60, wmax: 140, hmin: 260, hmax: 560, fill: '#071638', gap: 10, win: .22},
@@ -390,6 +433,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   ];  document.getElementById('divs').innerHTML = divs.map(d =>
     `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? '#trading' : '#contact'}"><svg viewBox="0 0 ${d.w ? 1200 : 600} 440" preserveAspectRatio="${d.w ? 'xMaxYMid' : 'xMidYMid'} slice" aria-hidden="true">${(scenes.wide = !!d.w, scenes[d.s]())}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'See trading' : 'Enquire'}</span></a>`
   ).join('');
+  { const t = divs.map(d => `<span>${d.n}</span>`).join(''); document.getElementById('tick').innerHTML = t + t; }
   document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="#divisions">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
