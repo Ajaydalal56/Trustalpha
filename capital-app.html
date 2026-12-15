@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustAlpha Capital · Trading desk (demo)</title>
+<meta name="claude:search" content="Practice trading desk for TrustAlpha Capital. Each person signs in, picks a trading strategy and an Indian index, sets risk limits and starts an algo that paper-trades on simulated prices with a live chart, activity log and trade list. Dark navy and gold design. Algo trading dashboard demo.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -218,6 +219,7 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
 <script>
 (() => {
 const $ = id => document.getElementById(id);
+const mem={}; const S=()=>window.localStorage; const LS={getItem:k=>{try{return S().getItem(k)}catch(e){return mem[k]??null}},setItem:(k,v)=>{try{S().setItem(k,v)}catch(e){mem[k]=v}},removeItem:k=>{try{S().removeItem(k)}catch(e){delete mem[k]}}};
 const STRATS = [
   {id:'trend', name:'Trend follower', tag:'Moving averages', desc:'Buys when the short-term average crosses above the long-term one, sells when it crosses below. Rides big moves, gives back a little in choppy days.'},
   {id:'orb', name:'Opening range breakout', tag:'Breakout', desc:'Watches the first 15 minutes, then trades in whichever direction the price breaks out of that range. Out by the end of the day.'},
@@ -235,8 +237,8 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 // ---- accounts (browser-only demo) ----
 const USERS='ta_users', SESSION='ta_session';
-const users = () => JSON.parse(localStorage.getItem(USERS)||'{}');
-const saveUsers = u => localStorage.setItem(USERS, JSON.stringify(u));
+const users = () => JSON.parse(LS.getItem(USERS)||'{}');
+const saveUsers = u => LS.setItem(USERS, JSON.stringify(u));
 async function hash(s){
   if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
   let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))|0; return 'x'+h;
@@ -258,17 +260,17 @@ $('auth').onsubmit = async e => {
     if (!name) return $('err').textContent='Please add your name.';
     u[email]={name,h}; saveUsers(u);
   } else if (!u[email] || u[email].h!==h) return $('err').textContent='Email or password is wrong.';
-  localStorage.setItem(SESSION,email); enter(email);
+  LS.setItem(SESSION,email); enter(email);
 };
-$('logout').onclick=()=>{ stopAlgo(true); localStorage.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
+$('logout').onclick=()=>{ stopAlgo(true); LS.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
 
 function show(id){ for (const s of ['login','desk','run']) $(s).style.display = s===id ? (s==='login'?'grid':'block') : 'none'; scrollTo(0,0); }
 
 function enter(email){
-  const u=users()[email]; if(!u){ localStorage.removeItem(SESSION); return; }
+  const u=users()[email]; if(!u){ LS.removeItem(SESSION); return; }
   me={email,name:u.name};
   $('who').hidden=$('logout').hidden=false; $('whoName').textContent=u.name; $('hello').textContent=u.name.split(' ')[0];
-  const st=JSON.parse(localStorage.getItem(userKey())||'{}');
+  const st=JSON.parse(LS.getItem(userKey())||'{}');
   pick.s=st.s||null; pick.i=st.i||null;
   if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; }
   renderChoices();
@@ -288,7 +290,7 @@ function renderChoices(){
 $('strats').onclick=e=>{const b=e.target.closest('[data-s]'); if(b){pick.s=b.dataset.s; persist(); renderChoices();}};
 $('idxs').onclick=e=>{const b=e.target.closest('[data-i]'); if(b){pick.i=b.dataset.i; persist(); renderChoices();}};
 const risk=()=>({cap:+$('rCap').value||500000, lots:Math.max(1,+$('rLots').value||1), sl:+$('rSl').value||.5, day:+$('rDay').value||15000});
-function persist(extra={}){ if(!me) return; const prev=JSON.parse(localStorage.getItem(userKey())||'{}'); localStorage.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, risk:risk(), ...extra})); }
+function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, risk:risk(), ...extra})); }
 $('start').onclick=()=>{ persist(); startAlgo(); };
 $('back').onclick=()=>{ show('desk'); };
 $('stop').onclick=()=>stopAlgo(false,'You stopped the algo.');
@@ -405,7 +407,7 @@ function drawChart(){
   $('legend').innerHTML=leg;
 }
 
-const s=localStorage.getItem(SESSION); if(s) enter(s); else show('login');
+const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
 })();
 </script>
 </body>
