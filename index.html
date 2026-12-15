@@ -158,6 +158,16 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 .steps div:hover{border-top-color:var(--gold)}
 @media(max-width:520px){.links{gap:10px 14px}.links a{font-size:12px;letter-spacing:.08em;min-height:36px}}
 @media(prefers-reduced-motion:reduce){.emb svg,.hero .tw,.ticker .row{animation:none}.ticker .row{flex-wrap:wrap;width:auto;justify-content:center;row-gap:12px}.div svg,.btn{transition:none}}
+
+/* real photos */
+.hero > img.bgimg,.chero > img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.chero{position:relative;isolation:isolate;overflow:hidden}
+.chero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,rgba(var(--bgrgb),.9) 45%,rgba(var(--bgrgb),.35) 100%)}
+.div > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.div:hover > img{transform:scale(1.05)}
+.photo{margin:0}.photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.photo figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+.hero .wrap{grid-template-columns:minmax(0,1fr)!important}
 </style>
 <link rel="stylesheet" href="assets/theme.css">
 <script src="assets/theme.js"></script>
@@ -182,7 +192,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 <main id="top">
 
 <section class="hero band">
-  <svg id="city" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <img class="bgimg" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high">
   <div class="wrap">
     <div>
     <p class="kick">The TrustAlpha group</p>
@@ -194,13 +204,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <a class="btn" href="#contact">Get in touch</a>
     </div>
     </div>
-    <div class="emb" aria-hidden="true">
-      <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#d4a843" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.5 5"/><circle cx="100" cy="100" r="88" fill="none" stroke="#d4a843" stroke-opacity=".25" stroke-width=".5"/><circle cx="100" cy="4" r="2.4" fill="#f0d27a"/><circle cx="196" cy="100" r="1.6" fill="#f0d27a"/></svg>
-      <img src="assets/badge-512.png" alt="" width="512" height="512">
-    </div>
   </div>
 </section>
-<div class="ticker" aria-label="Our businesses"><div class="row" id="tick"></div></div>
 
 <section class="band" id="divisions">
   <div class="wrap">
@@ -211,12 +216,6 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   </div>
 </section>
 
-<section class="band stats">
-  <div class="wrap">
-    <p class="kick">At a glance</p>
-    <div class="grid4" id="stats"></div>
-  </div>
-</section>
 
 <section class="band about" id="about">
   <div class="wrap">
@@ -246,10 +245,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
         <div class="rule"></div>
         <p class="lead">TrustAlpha Capital is the trading side of the group. We do our homework, decide where we’re wrong before we buy, and keep each position small enough that one bad trade can’t hurt us much.</p>
       </div>
-      <figure class="term" style="margin:0">
-        <div class="hd"><span>Strategy view</span><b>Illustration</b></div>
-        <svg id="tchart" viewBox="0 0 600 340" aria-label="Illustrative candlestick chart with a moving average"></svg>
-      </figure>
+      <figure class="photo"><img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=70" alt="Candlestick chart on a trading screen" loading="lazy"></figure>
     </div>
     <div class="steps">
       <div><i>i</i><h4>Research</h4><p>Look at the company, the sector and the chart before putting money in.</p></div>
@@ -277,11 +273,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     <div>
       <p class="kick">Contact</p>
       <h2>Get in touch</h2>
-      <dl>
-        <dt>Email</dt><dd>*****</dd>
-        <dt>Phone</dt><dd>*****</dd>
-        <dt>Office</dt><dd>*****</dd>
-      </dl>
+      <p class="lead" style="margin-top:24px">Tell us which business you’re interested in and what you have in mind.</p>
     </div>
     <form id="cform" novalidate>
       <div class="row2">
@@ -343,7 +335,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       {wmin: 60, wmax: 140, hmin: 260, hmax: 560, fill: 'var(--c071638)', gap: 10, win: .22},
       {wmin: 80, wmax: 170, hmin: 140, hmax: 340, fill: 'var(--c020f2b)', gap: 4, win: .32}
     ]);
-    document.getElementById('city').innerHTML = s;
+    (document.getElementById('city')||{}).innerHTML = s;
   }
 
   const scenes = {
@@ -425,6 +417,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     }
   };
 
+  const IMG = {stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71'};
   const divs = [
     {k: 'Stock market', n: 'TrustAlpha Capital', d: 'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.', s: 'stocks', t: 1},
     {k: 'AI and software', n: 'TrustAlpha AI', d: 'We build AI and software tools for businesses.', s: 'ai'},
@@ -433,14 +426,14 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     {k: 'Government contracts', n: 'TrustAlpha Contracts', d: 'We take on state and district government contracts and local public works.', s: 'gov'},
     {k: 'Market research', n: 'TrustAlpha Research', d: 'We study markets and sectors and write up what we find. The rest of the group leans on it before making big decisions.', s: 'research'}
   ];  document.getElementById('divs').innerHTML = divs.map(d =>
-    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'capital.html' : '#contact'}"><svg viewBox="0 0 ${d.w ? 1200 : 600} 440" preserveAspectRatio="${d.w ? 'xMaxYMid' : 'xMidYMid'} slice" aria-hidden="true">${(scenes.wide = !!d.w, scenes[d.s]())}</svg><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
+    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'capital.html' : '#contact'}"><img src="https://images.unsplash.com/photo-${IMG[d.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
   ).join('');
-  { const t = divs.map(d => `<span>${d.n}</span>`).join(''); document.getElementById('tick').innerHTML = t + t; }
+  { const t = divs.map(d => `<span>${d.n}</span>`).join(''); (document.getElementById('tick')||{}).innerHTML = t + t; }
   document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'capital.html' : '#divisions'}">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
   const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
-  document.getElementById('stats').innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
+  (document.getElementById('stats')||{}).innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
 
   {
     const r = mk(41), W = 600, N = 34, cw = (W - 30) / N;
@@ -454,7 +447,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     }
     const ma = cl.map((q, i) => { const sl = cl.slice(Math.max(0, i - 5), i + 1); return [q[0], sl.reduce((a, b) => a + b[1], 0) / sl.length]; });
     s += `<polyline points="${ma.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="#d4a843" stroke-width="2.5"/>`;
-    document.getElementById('tchart').innerHTML = s;
+    (document.getElementById('tchart')||{}).innerHTML = s;
   }
 
   document.getElementById('yr').textContent = new Date().getFullYear();
