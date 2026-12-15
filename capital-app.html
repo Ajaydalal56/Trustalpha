@@ -147,7 +147,13 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
   <section id="desk" aria-labelledby="dh">
     <p class="kick">Set up your algo</p>
     <h1 id="dh">Good to see you, <span id="hello"></span>.</h1>
-    <div class="steps" aria-hidden="true"><span id="s1" class="on">1 · Strategy</span><span id="s2">2 · Index</span><span id="s3">3 · Limits</span></div>
+    <div class="steps" aria-hidden="true"><span class="on">Broker</span><span id="s1" class="on">Strategy</span><span id="s2">Index</span><span id="s3">Limits</span></div>
+
+    <div class="sec">
+      <h2>Your broker</h2>
+      <p class="mute">Trades go to your own account at your broker. Live linking opens once our exchange approval is done; until then everything runs in practice mode.</p>
+      <div class="grid" id="brokers"></div>
+    </div>
 
     <div class="sec">
       <h2>Pick a strategy</h2>
@@ -157,7 +163,7 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
 
     <div class="sec">
       <h2>Pick an index</h2>
-      <p class="mute">The algo trades the index futures for the one you choose.</p>
+      <p class="mute">The algo trades futures on the one you choose. Delta Exchange shows crypto (Bitcoin, Ethereum); the others show stock market indices.</p>
       <div class="grid" id="idxs"></div>
     </div>
 
@@ -225,11 +231,14 @@ const STRATS = [
   {id:'orb', name:'Opening range breakout', tag:'Breakout', desc:'Watches the first 15 minutes, then trades in whichever direction the price breaks out of that range. Out by the end of the day.'},
   {id:'revert', name:'Bounce back', tag:'Mean reversion', desc:'Buys after a sharp fall (RSI under 30), sells after a sharp rise (RSI over 70), and exits once price settles back to normal.'}
 ];
+const BROKERS = ['Zerodha','Upstox','Angel One','Dhan','Delta Exchange'];
 const IDX = [
   {id:'NIFTY', name:'Nifty 50', ex:'NSE', px:26000, lot:75, vol:.0009},
   {id:'BANKNIFTY', name:'Bank Nifty', ex:'NSE', px:59000, lot:35, vol:.0011},
   {id:'FINNIFTY', name:'Fin Nifty', ex:'NSE', px:27500, lot:65, vol:.001},
-  {id:'SENSEX', name:'Sensex', ex:'BSE', px:85000, lot:20, vol:.0009}
+  {id:'SENSEX', name:'Sensex', ex:'BSE', px:85000, lot:20, vol:.0009},
+  {id:'BTC', name:'Bitcoin', ex:'Delta Exchange', px:8000000, lot:0.01, vol:.0015, crypto:1},
+  {id:'ETH', name:'Ethereum', ex:'Delta Exchange', px:300000, lot:0.1, vol:.0018, crypto:1}
 ];
 const inr = n => (n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
 const fmt = n => n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -271,7 +280,7 @@ function enter(email){
   me={email,name:u.name};
   $('who').hidden=$('logout').hidden=false; $('whoName').textContent=u.name; $('hello').textContent=u.name.split(' ')[0];
   const st=JSON.parse(LS.getItem(userKey())||'{}');
-  pick.s=st.s||null; pick.i=st.i||null;
+  pick.s=st.s||null; pick.i=st.i||null; pick.b=st.b||null;
   if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; }
   renderChoices();
   show('desk');
@@ -279,18 +288,21 @@ function enter(email){
 }
 
 // ---- setup ----
-const pick={s:null,i:null};
+const pick={s:null,i:null,b:null};
 function renderChoices(){
+  $('brokers').innerHTML = BROKERS.map(b=>`<button class="choice" data-b="${b}" aria-pressed="${pick.b===b}"><h3>${b}</h3><small>${pick.b===b?'Selected · not linked yet (practice mode)':'Use my '+b+' account'}</small></button>`).join('');
   $('strats').innerHTML = STRATS.map(s=>`<button class="choice" data-s="${s.id}" aria-pressed="${pick.s===s.id}"><span class="tag">${s.tag}</span><h3>${s.name}</h3><small>${s.desc}</small></button>`).join('');
-  $('idxs').innerHTML = IDX.map(i=>`<button class="choice" data-i="${i.id}" aria-pressed="${pick.i===i.id}"><span class="tag">${i.ex}</span><h3>${i.name}</h3><small>Lot size ${i.lot} · around ${i.px.toLocaleString('en-IN')} (simulated)</small></button>`).join('');
+  const isD=pick.b==='Delta Exchange'; if(pick.i && !!IDX.find(i=>i.id===pick.i).crypto!==isD) pick.i=null;
+  $('idxs').innerHTML = IDX.filter(i=>!!i.crypto===isD).map(i=>`<button class="choice" data-i="${i.id}" aria-pressed="${pick.i===i.id}"><span class="tag">${i.ex}</span><h3>${i.name}</h3><small>${i.crypto?'Contract size '+i.lot+' · around ₹'+i.px.toLocaleString('en-IN'):'Lot size '+i.lot+' · around '+i.px.toLocaleString('en-IN')} (simulated)</small></button>`).join('');
   $('s1').className = 'on'; $('s2').className = pick.s?'on':''; $('s3').className = pick.s&&pick.i?'on':'';
   $('start').disabled = !(pick.s&&pick.i);
   $('pickHint').textContent = pick.s&&pick.i ? `${STRATS.find(s=>s.id===pick.s).name} on ${IDX.find(i=>i.id===pick.i).name}. Ready when you are.` : 'Pick a strategy and an index to continue.';
 }
 $('strats').onclick=e=>{const b=e.target.closest('[data-s]'); if(b){pick.s=b.dataset.s; persist(); renderChoices();}};
+$('brokers').onclick=e=>{const b=e.target.closest('[data-b]'); if(b){pick.b=b.dataset.b; persist(); renderChoices();}};
 $('idxs').onclick=e=>{const b=e.target.closest('[data-i]'); if(b){pick.i=b.dataset.i; persist(); renderChoices();}};
 const risk=()=>({cap:+$('rCap').value||500000, lots:Math.max(1,+$('rLots').value||1), sl:+$('rSl').value||.5, day:+$('rDay').value||15000});
-function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, risk:risk(), ...extra})); }
+function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, b:pick.b, risk:risk(), ...extra})); }
 $('start').onclick=()=>{ persist(); startAlgo(); };
 $('back').onclick=()=>{ show('desk'); };
 $('stop').onclick=()=>stopAlgo(false,'You stopped the algo.');
