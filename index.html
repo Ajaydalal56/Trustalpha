@@ -10,12 +10,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#010f29">
+<meta name="theme-color" content="var(--c000000)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#010f29;--bg2:#06173a;--card:#0a1c40;--ink:#f3efe6;--mute:#9aa3b2;--line:#1b2d55;--gold:#d4a843;--gold2:#f0d27a}
+:root{color-scheme:dark;--bg:var(--c010f29);--bg2:var(--c06173a);--card:var(--c0a1c40);--ink:#f3efe6;--mute:var(--c9aa3b2);--line:var(--c1b2d55);--gold:#d4a843;--gold2:#f0d27a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -33,23 +33,23 @@ p{margin:0}
 .rule{width:64px;height:1.5px;background:var(--gold);margin:28px 0}
 .lead{color:var(--mute);font-size:clamp(17px,1.5vw,19px);max-width:60ch}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;font:600 14px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
-.btn.solid{background:var(--gold);color:#010f29}
-.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#010f29}
+.btn.solid{background:var(--gold);color:#111}
+.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#111}
 a:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 
-header{position:sticky;top:0;z-index:10;background:rgba(1,15,41,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:rgba(var(--bgrgb),.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,3vw,40px);padding:14px max(5vw,16px);flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
 .logo .wm{height:clamp(38px,4.4vw,52px);width:auto;display:block}
 .links{display:flex;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap}
-.links a{text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#c5ccd8;min-height:44px;display:inline-flex;align-items:center;border-bottom:1.5px solid transparent}
+.links a{text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--cc5ccd8);min-height:44px;display:inline-flex;align-items:center;border-bottom:1.5px solid transparent}
 .links a:hover{color:var(--ink);border-color:var(--gold)}
 nav .btn{min-height:44px;padding:0 20px}
 @media(max-width:760px){nav .btn{display:none}}
 
 .hero{position:relative;min-height:min(88vh,820px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
 .hero > svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,rgba(1,15,41,.88) 38%,rgba(1,15,41,.25) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,rgba(var(--bgrgb),.88) 38%,rgba(var(--bgrgb),.25) 100%)}
 .hero .wrap{width:100%}
 .hero h1{max-width:15ch}
 .hero .lead{margin-bottom:40px}
@@ -59,10 +59,10 @@ nav .btn{min-height:44px;padding:0 20px}
 @media(max-width:760px){.divs{grid-template-columns:minmax(0,1fr)}}
 .div{position:relative;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,3vw,40px);overflow:hidden;isolation:isolate;background:var(--card);text-decoration:none}
 .div svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.div::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(1,15,41,.05) 20%,rgba(1,15,41,.92) 78%)}
+.div::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--bgrgb),.05) 20%,rgba(var(--bgrgb),.92) 78%)}
 .div .kick{margin-bottom:10px}
 .div.wide{grid-column:1/-1;min-height:380px}
-.div p{color:#c2c9d4;margin-top:12px;max-width:44ch}
+.div p{color:var(--cc2c9d4);margin-top:12px;max-width:44ch}
 .div .more{margin-top:18px;color:var(--gold);font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 
 .stats{background:var(--bg2)}
@@ -70,11 +70,11 @@ nav .btn{min-height:44px;padding:0 20px}
 @media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat strong{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;color:var(--gold);font-size:clamp(40px,4.6vw,64px);line-height:1;white-space:nowrap}
 .stat span{display:block;margin-top:10px;color:var(--mute);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-.fine{font-size:13px;color:#7c8696;margin-top:28px}
+.fine{font-size:13px;color:var(--c7c8696);margin-top:28px}
 
 .about .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:start}
 @media(max-width:860px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
-.about .txt{border-left:1.5px solid var(--gold);padding-left:clamp(18px,2.5vw,32px);display:grid;gap:18px;color:#b9c1cd;font-size:17px}
+.about .txt{border-left:1.5px solid var(--gold);padding-left:clamp(18px,2.5vw,32px);display:grid;gap:18px;color:var(--cb9c1cd);font-size:17px}
 .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);margin-top:clamp(40px,5vw,64px)}
 @media(max-width:760px){.pillars{grid-template-columns:minmax(0,1fr)}}
 .pillars div{background:var(--bg);padding:28px 24px}
@@ -84,7 +84,7 @@ nav .btn{min-height:44px;padding:0 20px}
 .trading{background:var(--bg2)}
 .trading .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
 @media(max-width:860px){.trading .top{grid-template-columns:minmax(0,1fr)}}
-.term{background:#070d18;border:1px solid var(--line);padding:clamp(16px,2vw,24px)}
+.term{background:var(--c070d18);border:1px solid var(--line);padding:clamp(16px,2vw,24px)}
 .term .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px;letter-spacing:.08em;text-transform:uppercase}
 .term .hd b{color:var(--gold)}
 #tchart{width:100%;height:auto}
@@ -95,7 +95,7 @@ nav .btn{min-height:44px;padding:0 20px}
 .steps i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;color:var(--gold);font-size:40px;line-height:1}
 .steps h4{margin:10px 0 6px;font-size:17px;font-weight:600}
 .steps p{color:var(--mute);font-size:15px}
-.disc{margin-top:32px;font-size:14px;color:#8a93a3;border-left:2px solid var(--gold);padding-left:14px;max-width:90ch}
+.disc{margin-top:32px;font-size:14px;color:var(--c8a93a3);border-left:2px solid var(--gold);padding-left:14px;max-width:90ch}
 
 .partner{text-align:center}
 .partner .rule{margin:28px auto}
@@ -107,7 +107,7 @@ dt{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercas
 dd{margin:0;overflow-wrap:anywhere}
 form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);padding:clamp(20px,3vw,36px)}
 label{display:grid;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-input,select,textarea{font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #2c3b57;padding:13px 14px;min-height:48px;width:100%;letter-spacing:0;text-transform:none}
+input,select,textarea{font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--c2c3b57);padding:13px 14px;min-height:48px;width:100%;letter-spacing:0;text-transform:none}
 textarea{min-height:130px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
@@ -119,14 +119,14 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 .fgrid p{color:var(--mute);max-width:36ch;margin-top:18px}
 .fgrid h5{margin:0 0 14px;color:var(--gold);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
 .fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.fgrid li a{color:#b9c1cd;text-decoration:none;display:inline-block;padding:6px 0}
+.fgrid li a{color:var(--cb9c1cd);text-decoration:none;display:inline-block;padding:6px 0}
 .fgrid li a:hover{color:var(--ink)}
-.fbot{max-width:1240px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#6f7a8c;font-size:14px}
+.fbot{max-width:1240px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--c6f7a8c);font-size:14px}
 
 /* polish */
 :root{--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
 .rule{background:var(--metal);height:2px}
-.btn.solid{background:var(--metal);border-color:transparent;color:#010f29;box-shadow:0 8px 28px -10px rgba(212,168,67,.6)}
+.btn.solid{background:var(--metal);border-color:transparent;color:#111;box-shadow:0 8px 28px -10px rgba(212,168,67,.6)}
 .btn{transition:transform .2s,box-shadow .2s,background .2s,color .2s}
 .btn:hover{transform:translateY(-2px)}
 .btn.solid:hover{background:var(--metal);box-shadow:0 14px 34px -10px rgba(240,210,122,.75)}
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.emb{width:min(70%,300px);order:-1;margin-bottom:8px}}
 .hero .tw{animation:tw 3.5s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.15}to{opacity:.9}}
-.ticker{background:linear-gradient(90deg,#0b1f4a,#123067,#0b1f4a);border-block:1px solid rgba(212,168,67,.35);overflow:hidden;padding:16px 0}
+.ticker{background:linear-gradient(90deg,var(--c0b1f4a),var(--c123067),var(--c0b1f4a));border-block:1px solid rgba(212,168,67,.35);overflow:hidden;padding:16px 0}
 .ticker .row{display:flex;width:max-content;animation:tick 38s linear infinite}
 .ticker span{font:500 clamp(20px,2.2vw,26px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);white-space:nowrap;padding:0 28px;display:flex;align-items:center;gap:56px}
 .ticker span::after{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:inline-block}
@@ -152,13 +152,15 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 .div .more::after{content:" →";display:inline-block;transition:transform .25s}
 .div:hover .more::after{transform:translateX(6px)}
 .pillars div{transition:background .3s}
-.pillars div:hover{background:#0a1c40}
+.pillars div:hover{background:var(--c0a1c40)}
 .partner{background:radial-gradient(ellipse at 50% 110%,rgba(212,168,67,.22),rgba(212,168,67,0) 60%),var(--bg)}
 .steps div{border-top:2px solid transparent;transition:border-color .3s}
 .steps div:hover{border-top-color:var(--gold)}
 @media(max-width:520px){.links{gap:10px 14px}.links a{font-size:12px;letter-spacing:.08em;min-height:36px}}
 @media(prefers-reduced-motion:reduce){.emb svg,.hero .tw,.ticker .row{animation:none}.ticker .row{flex-wrap:wrap;width:auto;justify-content:center;row-gap:12px}.div svg,.btn{transition:none}}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/theme.js"></script>
 </head>
 <body>
 
@@ -323,7 +325,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
         if (r() < .3) s += `<rect x="${(x + w * .42).toFixed(1)}" y="${(y - 18 - r() * 30).toFixed(1)}" width="2" height="48" fill="${L.fill}"/>`;
         if (L.win) {
           for (let wy = y + 12; wy < H - 10; wy += 13) for (let wx = x + 6; wx < x + w - 6; wx += 10)
-            if (r() < L.win) s += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="4" height="6" fill="${r() < .75 ? '#e9c877' : '#9fc4ff'}" opacity="${(.35 + r() * .6).toFixed(2)}"/>`;
+            if (r() < L.win) s += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="4" height="6" fill="${r() < .75 ? '#e9c877' : 'var(--c9fc4ff)'}" opacity="${(.35 + r() * .6).toFixed(2)}"/>`;
         }
         x += w + L.gap * r();
       }
@@ -333,13 +335,13 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 
   {
     const r = mk(11), W = 1600, H = 900;
-    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#010a1f"/><stop offset="1" stop-color="#0c2250"/></linearGradient><radialGradient id="glow" cx=".72" cy="1" r=".6"><stop offset="0" stop-color="#d4a843" stop-opacity=".28"/><stop offset="1" stop-color="#d4a843" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>`;
+    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c010a1f)"/><stop offset="1" stop-color="var(--c0c2250)"/></linearGradient><radialGradient id="glow" cx=".72" cy="1" r=".6"><stop offset="0" stop-color="#d4a843" stop-opacity=".28"/><stop offset="1" stop-color="#d4a843" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>`;
     for (let i = 0; i < 90; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(r() * 1.3 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .5 + .1).toFixed(2)}"/>`;
     s += ``;
     s += skyline(r, W, H, [
-      {wmin: 50, wmax: 120, hmin: 220, hmax: 420, fill: '#0b1d45', gap: 6},
-      {wmin: 60, wmax: 140, hmin: 260, hmax: 560, fill: '#071638', gap: 10, win: .22},
-      {wmin: 80, wmax: 170, hmin: 140, hmax: 340, fill: '#020f2b', gap: 4, win: .32}
+      {wmin: 50, wmax: 120, hmin: 220, hmax: 420, fill: 'var(--c0b1d45)', gap: 6},
+      {wmin: 60, wmax: 140, hmin: 260, hmax: 560, fill: 'var(--c071638)', gap: 10, win: .22},
+      {wmin: 80, wmax: 170, hmin: 140, hmax: 340, fill: 'var(--c020f2b)', gap: 4, win: .32}
     ]);
     document.getElementById('city').innerHTML = s;
   }
@@ -347,19 +349,19 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   const scenes = {
     estate() {
       const r = mk(5), W = 600, H = 440;
-      let s = `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a63"/><stop offset="1" stop-color="#0d1a2e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g1)"/>`;
-      s += skyline(r, W, H, [{wmin: 30, wmax: 70, hmin: 180, hmax: 300, fill: '#1a2f50', gap: 4}, {wmin: 60, wmax: 120, hmin: 240, hmax: 400, fill: '#0f1d33', gap: 6, win: .45}]);
+      let s = `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1d3a63)"/><stop offset="1" stop-color="var(--c0d1a2e)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g1)"/>`;
+      s += skyline(r, W, H, [{wmin: 30, wmax: 70, hmin: 180, hmax: 300, fill: 'var(--c1a2f50)', gap: 4}, {wmin: 60, wmax: 120, hmin: 240, hmax: 400, fill: 'var(--c0f1d33)', gap: 6, win: .45}]);
       s += `<g stroke="#d4a843" stroke-width="3" fill="none"><path d="M470 440V70M470 70h-200M470 70h60M470 90l-200-20M470 90l60-20"/><path d="M300 70v90" stroke-width="1.5"/></g><rect x="290" y="160" width="22" height="14" fill="#d4a843"/>`;
       return s;
     },
     stocks() {
       const r = mk(19), W = 600, H = 440;
-      let s = `<rect width="${W}" height="${H}" fill="#0b1626"/>`;
-      for (let y = 40; y < H; y += 40) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#1f3350" stroke-width="1"/>`;
+      let s = `<rect width="${W}" height="${H}" fill="var(--c0b1626)"/>`;
+      for (let y = 40; y < H; y += 40) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--c1f3350)" stroke-width="1"/>`;
       let p = 330, pts = [];
       for (let i = 0; i < 30; i++) {
         const o = p, c = p - (r() * 30 - 12) - 4, x = 12 + i * 20, up = c < o;
-        const hi = Math.min(o, c) - r() * 14 - 3, lo = Math.max(o, c) + r() * 14 + 3, col = up ? '#3fd08a' : '#e0565b';
+        const hi = Math.min(o, c) - r() * 14 - 3, lo = Math.max(o, c) + r() * 14 + 3, col = up ? 'var(--c3fd08a)' : '#e0565b';
         s += `<line x1="${x}" x2="${x}" y1="${hi.toFixed(1)}" y2="${lo.toFixed(1)}" stroke="${col}" stroke-width="1.5" opacity=".8"/><rect x="${x - 5}" y="${Math.min(o, c).toFixed(1)}" width="10" height="${Math.max(Math.abs(c - o), 2).toFixed(1)}" fill="${col}" opacity=".85"/>`;
         pts.push(`${x},${c.toFixed(1)}`); p = c;
       }
@@ -368,25 +370,25 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     },
     trade() {
       const W = 600, H = 440, r = mk(3);
-      let s = `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14435a"/><stop offset=".38" stop-color="#0f2a3d"/><stop offset=".38" stop-color="#0a2233"/><stop offset="1" stop-color="#06131f"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g3)"/>`;
+      let s = `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c14435a)"/><stop offset=".38" stop-color="var(--c0f2a3d)"/><stop offset=".38" stop-color="var(--c0a2233)"/><stop offset="1" stop-color="var(--c06131f)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g3)"/>`;
       s += `<g transform="translate(0,-120)">`;
-      s += `<g stroke="#0a1726" stroke-width="7" fill="none"><path d="M60 272V110h120v162M60 130h190"/><path d="M420 272V90h110v182M330 110h200"/></g>`;
-      s += `<path d="M40 300h520l-36 50H86z" fill="#0b1a2b"/><rect x="470" y="236" width="56" height="64" fill="#13263c"/><rect x="480" y="246" width="36" height="8" fill="#e9c877" opacity=".7"/>`;
-      const cols = ['#b5523b', '#d4a843', '#2f6f8f', '#5b7d4a', '#8a3b52', '#d1d5db'];
+      s += `<g stroke="var(--c0a1726)" stroke-width="7" fill="none"><path d="M60 272V110h120v162M60 130h190"/><path d="M420 272V90h110v182M330 110h200"/></g>`;
+      s += `<path d="M40 300h520l-36 50H86z" fill="var(--c0b1a2b)"/><rect x="470" y="236" width="56" height="64" fill="var(--c13263c)"/><rect x="480" y="246" width="36" height="8" fill="#e9c877" opacity=".7"/>`;
+      const cols = ['#b5523b', '#d4a843', 'var(--c2f6f8f)', '#5b7d4a', '#8a3b52', 'var(--cd1d5db)'];
       for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
         if (row === 2 && r() < .35) continue;
         s += `<rect x="${70 + i * 44}" y="${276 - row * 22}" width="42" height="20" fill="${cols[Math.floor(r() * cols.length)]}" opacity=".9"/>`;
       }
       s += `</g>`;
-      for (let i = 0; i < 14; i++) s += `<line x1="${r() * W}" x2="${r() * W}" y1="${250 + i * 5}" y2="${250 + i * 5}" stroke="#2e6a86" stroke-width="1" opacity=".4"/>`;
+      for (let i = 0; i < 14; i++) s += `<line x1="${r() * W}" x2="${r() * W}" y1="${250 + i * 5}" y2="${250 + i * 5}" stroke="var(--c2e6a86)" stroke-width="1" opacity=".4"/>`;
       return s;
     },
     ai() {
       const W = 600, H = 440, r = mk(29);
-      let s = `<rect width="${W}" height="${H}" fill="#0a1020"/>`;
+      let s = `<rect width="${W}" height="${H}" fill="var(--c0a1020)"/>`;
       for (let i = 0; i < 70; i++) {
         const x = r() * W, len = 40 + r() * 220, y = r() * H;
-        const c = ['#3a57c9', '#d4a843', '#3fd08a', '#8c4fd6'][Math.floor(r() * 4)];
+        const c = ['var(--c3a57c9)', '#d4a843', 'var(--c3fd08a)', 'var(--c8c4fd6)'][Math.floor(r() * 4)];
         s += `<line x1="${x.toFixed(0)}" x2="${x.toFixed(0)}" y1="${y.toFixed(0)}" y2="${(y + len).toFixed(0)}" stroke="${c}" stroke-width="${(r() * 2 + .5).toFixed(1)}" opacity="${(r() * .5 + .15).toFixed(2)}"/>`;
       }
       let path = 'M0 300';
@@ -396,28 +398,28 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       const nodes = [[90,120],[90,220],[90,320],[230,90],[230,190],[230,290],[230,370],[370,140],[370,250],[370,340],[510,200],[510,300]];
       const L = [[0,1,2],[3,4,5,6],[7,8,9],[10,11]], idx = []; let n = 0; L.forEach(l => idx.push(l.map(() => n++)));
       for (let a = 0; a < 3; a++) for (const i of idx[a]) for (const j of idx[a + 1]) s += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="#d4a843" stroke-opacity=".28" stroke-width="1.2"/>`;
-      nodes.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${i > 9 ? 11 : 8}" fill="#0a1c40" stroke="${i > 9 ? '#f0d27a' : '#5f7bd8'}" stroke-width="2.5"/>`);
+      nodes.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${i > 9 ? 11 : 8}" fill="var(--c0a1c40)" stroke="${i > 9 ? '#f0d27a' : 'var(--c5f7bd8)'}" stroke-width="2.5"/>`);
       return s;
     },
     gov() {
       const W = 600, H = 440, r = mk(61);
-      let s = `<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3f6b"/><stop offset="1" stop-color="#0d1b38"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g6)"/>`;
-      s += `<circle cx="300" cy="120" r="62" fill="#132a55"/><path d="M238 122a62 62 0 0 1 124 0z" fill="#1b3366"/><rect x="296" y="40" width="8" height="24" fill="#d4a843"/><path d="M304 42h26l-6 6 6 6h-26z" fill="#d4a843"/>`;
-      s += `<path d="M110 190L300 140 490 190z" fill="#1b3366"/><rect x="110" y="190" width="380" height="16" fill="#22407a"/>`;
+      let s = `<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2a3f6b)"/><stop offset="1" stop-color="var(--c0d1b38)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g6)"/>`;
+      s += `<circle cx="300" cy="120" r="62" fill="var(--c132a55)"/><path d="M238 122a62 62 0 0 1 124 0z" fill="var(--c1b3366)"/><rect x="296" y="40" width="8" height="24" fill="#d4a843"/><path d="M304 42h26l-6 6 6 6h-26z" fill="#d4a843"/>`;
+      s += `<path d="M110 190L300 140 490 190z" fill="var(--c1b3366)"/><rect x="110" y="190" width="380" height="16" fill="var(--c22407a)"/>`;
       for (let i = 0; i < 8; i++) s += `<rect x="${126 + i * 46}" y="210" width="20" height="150" fill="#e9e4d8" opacity=".85"/><rect x="${122 + i * 46}" y="206" width="28" height="8" fill="#e9e4d8"/>`;
-      s += `<rect x="96" y="360" width="408" height="14" fill="#22407a"/><rect x="80" y="374" width="440" height="14" fill="#1b3366"/><rect x="64" y="388" width="472" height="52" fill="#132a55"/>`;
-      s += `<g transform="translate(430 270) rotate(8)"><rect width="110" height="140" fill="#e9e4d8"/><rect x="14" y="16" width="60" height="8" fill="#1b2d55"/>${[0,1,2,3,4].map(i => `<rect x="14" y="${36 + i * 14}" width="${70 + r() * 16}" height="4" fill="#9aa3b2"/>`).join('')}<circle cx="80" cy="116" r="14" fill="none" stroke="#d4a843" stroke-width="4"/></g>`;
+      s += `<rect x="96" y="360" width="408" height="14" fill="var(--c22407a)"/><rect x="80" y="374" width="440" height="14" fill="var(--c1b3366)"/><rect x="64" y="388" width="472" height="52" fill="var(--c132a55)"/>`;
+      s += `<g transform="translate(430 270) rotate(8)"><rect width="110" height="140" fill="#e9e4d8"/><rect x="14" y="16" width="60" height="8" fill="var(--c1b2d55)"/>${[0,1,2,3,4].map(i => `<rect x="14" y="${36 + i * 14}" width="${70 + r() * 16}" height="4" fill="var(--c9aa3b2)"/>`).join('')}<circle cx="80" cy="116" r="14" fill="none" stroke="#d4a843" stroke-width="4"/></g>`;
       return s;
     },
     research() {
       const r = mk(53);
-      let s = `<rect width="1200" height="440" fill="#0b1a3a"/><g transform="translate(${this.wide ? 560 : 20} 20) scale(.92)">`;
+      let s = `<rect width="1200" height="440" fill="var(--c0b1a3a)"/><g transform="translate(${this.wide ? 560 : 20} 20) scale(.92)">`;
       s += `<g transform="rotate(-6 300 220)"><rect x="150" y="40" width="300" height="380" fill="#e9e4d8"/><rect x="150" y="40" width="300" height="380" fill="none" stroke="#c9c2b0"/>`;
-      s += `<rect x="180" y="70" width="160" height="12" fill="#1b2d55"/>`;
-      for (let i = 0; i < 4; i++) s += `<rect x="180" y="${100 + i * 16}" width="${200 + r() * 40}" height="5" fill="#9aa3b2"/>`;
-      for (let i = 0; i < 6; i++) { const h = 30 + i * 14 + r() * 20; s += `<rect x="${190 + i * 38}" y="${330 - h}" width="24" height="${h}" fill="${i === 5 ? '#d4a843' : '#1b2d55'}"/>`; }
-      s += `<line x1="180" x2="420" y1="330" y2="330" stroke="#1b2d55" stroke-width="2"/>`;
-      for (let i = 0; i < 3; i++) s += `<rect x="180" y="${350 + i * 14}" width="${180 + r() * 60}" height="5" fill="#9aa3b2"/>`;
+      s += `<rect x="180" y="70" width="160" height="12" fill="var(--c1b2d55)"/>`;
+      for (let i = 0; i < 4; i++) s += `<rect x="180" y="${100 + i * 16}" width="${200 + r() * 40}" height="5" fill="var(--c9aa3b2)"/>`;
+      for (let i = 0; i < 6; i++) { const h = 30 + i * 14 + r() * 20; s += `<rect x="${190 + i * 38}" y="${330 - h}" width="24" height="${h}" fill="${i === 5 ? '#d4a843' : 'var(--c1b2d55)'}"/>`; }
+      s += `<line x1="180" x2="420" y1="330" y2="330" stroke="var(--c1b2d55)" stroke-width="2"/>`;
+      for (let i = 0; i < 3; i++) s += `<rect x="180" y="${350 + i * 14}" width="${180 + r() * 60}" height="5" fill="var(--c9aa3b2)"/>`;
       s += `</g><g transform="translate(430 250)"><circle r="62" fill="#ffffff" fill-opacity=".08" stroke="#d4a843" stroke-width="9"/><path d="M44 44l60 60" stroke="#d4a843" stroke-width="16" stroke-linecap="round"/></g></g>`;
       return s;
     }
@@ -443,10 +445,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   {
     const r = mk(41), W = 600, N = 34, cw = (W - 30) / N;
     let s = '', p = 250, cl = [];
-    for (let y = 40; y < 340; y += 50) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#1a2740"/>`;
+    for (let y = 40; y < 340; y += 50) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--c1a2740)"/>`;
     for (let i = 0; i < N; i++) {
       const o = p, c = p - (r() * 26 - 11) - 2.4, x = 15 + i * cw + cw / 2, up = c < o;
-      const hi = Math.min(o, c) - r() * 12 - 3, lo = Math.max(o, c) + r() * 12 + 3, col = up ? '#3fd08a' : '#e0565b';
+      const hi = Math.min(o, c) - r() * 12 - 3, lo = Math.max(o, c) + r() * 12 + 3, col = up ? 'var(--c3fd08a)' : '#e0565b';
       s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${hi.toFixed(1)}" y2="${lo.toFixed(1)}" stroke="${col}" stroke-width="1.5"/><rect x="${(x - cw * .3).toFixed(1)}" y="${Math.min(o, c).toFixed(1)}" width="${(cw * .6).toFixed(1)}" height="${Math.max(Math.abs(c - o), 2).toFixed(1)}" fill="${col}"/>`;
       cl.push([x, c]); p = c;
     }

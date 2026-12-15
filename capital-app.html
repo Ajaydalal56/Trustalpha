@@ -9,12 +9,12 @@
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#010f29">
+<meta name="theme-color" content="var(--c000000)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#010f29;--bg2:#06173a;--card:#0a1c40;--ink:#f3efe6;--mute:#9aa3b2;--line:#1b2d55;--gold:#d4a843;--gold2:#f0d27a;--up:#3fbf7f;--down:#e0605a;--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
+:root{color-scheme:dark;--bg:var(--c010f29);--bg2:var(--c06173a);--card:var(--c0a1c40);--ink:#f3efe6;--mute:var(--c9aa3b2);--line:var(--c1b2d55);--gold:#d4a843;--gold2:#f0d27a;--up:var(--c3fbf7f);--down:#e0605a;--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -26,16 +26,16 @@ p{margin:0}
 .kick{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
 .mute{color:var(--mute)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
-.btn.solid{background:var(--metal);border-color:transparent;color:#010f29}
-.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#010f29}
+.btn.solid{background:var(--metal);border-color:transparent;color:#111}
+.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#111}
 .btn.stop{border-color:var(--down);color:var(--down)}
 .btn.stop:hover{background:var(--down);color:#fff}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-input,select{font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #2c3b57;padding:11px 12px;min-height:46px;width:100%}
+input,select{font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--c2c3b57);padding:11px 12px;min-height:46px;width:100%}
 label{display:grid;gap:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 
-header{position:sticky;top:0;z-index:10;background:rgba(1,15,41,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:rgba(var(--bgrgb),.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px max(4vw,16px);flex-wrap:wrap}
 .logo{margin-right:auto;display:flex}
 .logo img{height:40px;width:auto}
@@ -50,7 +50,7 @@ main{max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 6
 #login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center;min-height:62vh}
 @media(max-width:860px){#login{grid-template-columns:minmax(0,1fr)}}
 #login .lead{color:var(--mute);font-size:17px;max-width:52ch;margin-top:16px}
-#login ol{color:#c2c9d4;margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
+#login ol{color:var(--cc2c9d4);margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
 #auth{display:grid;gap:14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:6px}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:12px;cursor:pointer}
@@ -61,11 +61,11 @@ main{max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 6
 #desk{display:none}
 .steps{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
 .steps span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:6px 12px}
-.steps span.on{color:#010f29;background:var(--gold);border-color:var(--gold)}
+.steps span.on{color:#111;background:var(--gold);border-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 .choice{position:relative;text-align:left;background:var(--bg2);border:1.5px solid var(--line);color:var(--ink);padding:18px;cursor:pointer;font:inherit;display:grid;gap:6px;align-content:start}
-.choice:hover{border-color:#3b5288}
-.choice[aria-pressed=true]{border-color:var(--gold);background:#0f2552}
+.choice:hover{border-color:var(--c3b5288)}
+.choice[aria-pressed=true]{border-color:var(--gold);background:var(--c0f2552)}
 .choice[aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:14px;color:var(--gold);font-weight:700}
 .choice h3{font-size:24px}
 .choice small{color:var(--mute);font-size:14px;line-height:1.5}
@@ -100,8 +100,10 @@ th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute
 .tablewrap{overflow-x:auto}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
-footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:center;font-size:13px;color:#7c8696}
+footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:center;font-size:13px;color:var(--c7c8696)}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/theme.js"></script>
 </head>
 <body>
 <header>
@@ -404,18 +406,18 @@ function drawChart(){
   const lo=Math.min(...a), hi=Math.max(...a), rng=(hi-lo)||1;
   const X=i=>pad+i*(W-2*pad)/Math.max(1,a.length-1), Y=v=>H-pad-(v-lo)/rng*(H-2*pad);
   const path=arr=>arr.map((v,i)=>v==null?'':`${i&&arr[i-1]!=null?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-  let extra='', leg='<span><i style="background:#f3efe6"></i>Price</span>';
+  let extra='', leg='<span><i style="background:var(--ink)"></i>Price</span>';
   if(sim.s==='trend'){
     const all=sim.px, off=all.length-a.length;
     const e=n=>a.map((_,i)=>{const j=off+i; return j<n?null:ema(all.slice(Math.max(0,j-29),j+1),n);});
-    extra=`<path d="${path(e(9))}" fill="none" stroke="#d4a843" stroke-width="1.6"/><path d="${path(e(21))}" fill="none" stroke="#6f8bd1" stroke-width="1.6"/>`;
-    leg+='<span><i style="background:#d4a843"></i>Short average</span><span><i style="background:#6f8bd1"></i>Long average</span>';
+    extra=`<path d="${path(e(9))}" fill="none" stroke="#d4a843" stroke-width="1.6"/><path d="${path(e(21))}" fill="none" stroke="var(--c6f8bd1)" stroke-width="1.6"/>`;
+    leg+='<span><i style="background:#d4a843"></i>Short average</span><span><i style="background:var(--c6f8bd1)"></i>Long average</span>';
   } else if(sim.s==='orb' && sim.orH!=null){
     for(const v of [sim.orH,sim.orL]) if(v>=lo&&v<=hi) extra+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d4a843" stroke-dasharray="6 6"/>`;
     leg+='<span><i style="background:#d4a843"></i>Opening range</span>';
   }
-  if(sim.pos && sim.entry>=lo && sim.entry<=hi){ extra+=`<line x1="0" x2="${W}" y1="${Y(sim.entry)}" y2="${Y(sim.entry)}" stroke="${sim.pos>0?'#3fbf7f':'#e0605a'}" stroke-width="1"/>`; leg+=`<span><i style="background:${sim.pos>0?'#3fbf7f':'#e0605a'}"></i>Your entry</span>`; }
-  $('chart').innerHTML=`<path d="${path(a)}" fill="none" stroke="#f3efe6" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`+extra.replace(/stroke-width="1.6"/g,'stroke-width="1.6" vector-effect="non-scaling-stroke"');
+  if(sim.pos && sim.entry>=lo && sim.entry<=hi){ extra+=`<line x1="0" x2="${W}" y1="${Y(sim.entry)}" y2="${Y(sim.entry)}" stroke="${sim.pos>0?'var(--c3fbf7f)':'#e0605a'}" stroke-width="1"/>`; leg+=`<span><i style="background:${sim.pos>0?'var(--c3fbf7f)':'#e0605a'}"></i>Your entry</span>`; }
+  $('chart').innerHTML=`<path d="${path(a)}" fill="none" stroke="var(--ink)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`+extra.replace(/stroke-width="1.6"/g,'stroke-width="1.6" vector-effect="non-scaling-stroke"');
   $('legend').innerHTML=leg;
 }
 
