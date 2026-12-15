@@ -169,7 +169,6 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   <div class="wrap">
     <p class="kick">The Trust Alpha standard</p>
     <div class="grid4" id="stats"></div>
-    <p class="fine">Figures carried over from your GoDaddy draft. Please confirm each one before the site goes live.</p>
   </div>
 </section>
 
@@ -233,11 +232,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <p class="kick">Contact</p>
       <h2>Get in Touch</h2>
       <dl>
-        <dt>Email</dt><dd>hello@trustalpha.in</dd>
-        <dt>Phone</dt><dd>+91 00000 00000</dd>
-        <dt>Office</dt><dd>City, State, India</dd>
+        <dt>Email</dt><dd>*****</dd>
+        <dt>Phone</dt><dd>*****</dd>
+        <dt>Office</dt><dd>*****</dd>
       </dl>
-      <p class="fine">Sample contact details, to be replaced with yours.</p>
     </div>
     <form id="cform" novalidate>
       <div class="row2">
@@ -247,7 +245,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <label for="ctopic">Division<select id="ctopic" name="topic"></select></label>
       <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
       <button class="btn solid" type="submit" style="justify-self:start">Send message</button>
-      <p id="sent" role="status">Thank you. This form is not connected yet, so please email hello@trustalpha.in for now.</p>
+      <p id="sent" role="status">Thank you for your interest. Online messages are not active yet, so please reach us using the contact details on this page.</p>
     </form>
   </div>
 </section>
@@ -367,7 +365,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="#divisions">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
-  const stats = [['₹500Cr+', 'Assets under management'], ['4', 'Business divisions'], ['12+', 'Years of experience'], ['Global', 'Market reach']];
+  const stats = [['*****', 'Assets under management'], ['4', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
   document.getElementById('stats').innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
 
   {
