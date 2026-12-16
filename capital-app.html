@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrustAlpha Capital · Trading desk (demo)</title>
-<meta name="claude:search" content="Practice trading desk for TrustAlpha Capital. Each person signs in, picks a trading strategy and an Indian index, sets risk limits and starts an algo that paper-trades on simulated prices with a live chart, activity log and trade list. Dark navy and gold design. Algo trading dashboard demo.">
+<title>TrustAlpha Capital · Trading desk</title>
+<meta name="claude:search" content="Practice trading desk for TrustAlpha Capital. Each person signs in, picks a trading strategy and an Indian index, sets risk limits and starts an algo that paper-trades on simulated prices with a live chart, activity log and trade list. Clean white card dashboard (black at night) with a sidebar, KPI row, market overview chart, algo status, market watch, insights and recent activity. Algo trading dashboard demo.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -12,163 +12,288 @@
 <meta name="theme-color" content="var(--c000000)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:var(--c010f29);--bg2:var(--c06173a);--card:var(--c0a1c40);--ink:#f3efe6;--mute:var(--c9aa3b2);--line:var(--c1b2d55);--gold:#d4a843;--gold2:#f0d27a;--up:var(--c3fbf7f);--down:#e0605a;--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
+:root{--pg:#f4f4f1;--cd:#ffffff;--tx:#141414;--mu:#6c6c68;--ln:#e6e5e0;--soft:#f3f2ee;--chip:#efeee9;--acc:#2f6fd6;--acc2:#e0a35a;--accs:#a9c4ef;--gray:#b9b9b6;--up:#1f9d61;--down:#d64541;--upbg:#e6f5ec;--downbg:#fbe9e8;--goldbg:#fbf1dc;--btn:#141414;--btntx:#fff;--sh:0 1px 2px rgba(0,0,0,.04)}
+html[data-tm=night]{--pg:#000;--cd:#111;--tx:#f1f0ec;--mu:#9a9a96;--ln:#262626;--soft:#181818;--chip:#1d1d1d;--acc:#5b8ff0;--acc2:#e3ab66;--accs:#33507f;--gray:#4a4a48;--up:#3fc483;--down:#f06560;--upbg:#10281b;--downbg:#2d1312;--goldbg:#2a2210;--btn:#f1f0ec;--btntx:#111;--sh:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--pg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:inherit}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1;margin:0}
-h1{font-size:clamp(34px,4vw,48px)}
-h2{font-size:clamp(26px,2.6vw,32px)}
+h1,h2,h3{font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(24px,2.6vw,32px);font-weight:500}
+h2{font-size:17px}
+h3{font-size:16px}
 p{margin:0}
-.kick{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
-.mute{color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
-.btn.solid{background:var(--metal);border-color:transparent;color:#111}
-.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#111}
-.btn.stop{border-color:var(--down);color:var(--down)}
+.mute{color:var(--mu)}
+.up{color:var(--up)}.down{color:var(--down)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 14px/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--ln);color:var(--tx);background:var(--cd);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mu)}
+.btn.solid{background:var(--btn);border-color:var(--btn);color:var(--btntx)}
+.btn.solid:hover{opacity:.88}
+.btn.stop{color:var(--down);border-color:var(--down)}
 .btn.stop:hover{background:var(--down);color:#fff}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-input,select{font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--c2c3b57);padding:11px 12px;min-height:46px;width:100%}
-label{display:grid;gap:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-
-header{position:sticky;top:0;z-index:10;background:rgba(var(--bgrgb),.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:12px max(4vw,16px);flex-wrap:wrap}
-.logo{margin-right:auto;display:flex}
-.logo img{height:40px;width:auto}
-nav .who{font-size:14px;color:var(--mute)}
-nav .who b{color:var(--ink);font-weight:600}
-.demo{background:#2a1f05;border-bottom:1px solid #5a4410;color:var(--gold2);font-size:14px;text-align:center;padding:8px 16px}
-
-main{max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}
-.panel{background:var(--card);border:1px solid var(--line);padding:clamp(18px,2.4vw,28px)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:16px/1.4 Inter,sans-serif;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+label{display:grid;gap:6px;font-size:13px;color:var(--mu)}
+.lab{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 Inter,sans-serif;font-style:normal;padding:5px 8px;border-radius:999px;background:var(--chip);color:var(--mu);white-space:nowrap}
+.tag.g{background:var(--upbg);color:var(--up)}.tag.r{background:var(--downbg);color:var(--down)}.tag.y{background:var(--goldbg);color:#a5741a}
+html[data-tm=night] .tag.y{color:#e3ab66}
+.tag.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.demo{background:var(--goldbg);color:#7a5a17;font-size:13px;padding:8px 14px;border-radius:12px;margin-bottom:20px}
+html[data-tm=night] .demo{color:#e3c27a}
 
 /* login */
-#login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center;min-height:62vh}
-@media(max-width:860px){#login{grid-template-columns:minmax(0,1fr)}}
-#login .lead{color:var(--mute);font-size:17px;max-width:52ch;margin-top:16px}
-#login ol{color:var(--cc2c9d4);margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
+#login{min-height:100vh;display:flex;flex-direction:column}
+.lbar{display:flex;align-items:center;gap:16px;padding:16px max(4vw,16px)}
+.lbar img{height:34px;width:auto}
+.lbar a:last-child{margin-left:auto;font-size:14px;color:var(--mu);text-decoration:none}
+.lwrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center;max-width:1180px;width:100%;margin:0 auto;padding:24px max(4vw,16px) 64px}
+@media(max-width:860px){.lwrap{grid-template-columns:minmax(0,1fr)}}
+.lwrap h1{font-size:clamp(32px,4vw,46px)}
+.lwrap .lead{color:var(--mu);font-size:17px;max-width:50ch;margin-top:14px}
+.lwrap ol{margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
+.kick{color:var(--mu);font-size:13px;font-weight:500;margin-bottom:10px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
+.pad{padding:clamp(18px,2.2vw,24px)}
 #auth{display:grid;gap:14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:6px}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:12px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:6px}
+.tabs button{background:none;border:0;border-radius:999px;color:var(--mu);font:500 14px Inter,sans-serif;min-height:38px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--cd);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .err{color:var(--down);font-size:14px;min-height:20px}
 
-/* desk */
-#desk{display:none}
-.steps{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
-.steps span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:6px 12px}
-.steps span.on{color:#111;background:var(--gold);border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.choice{position:relative;text-align:left;background:var(--bg2);border:1.5px solid var(--line);color:var(--ink);padding:18px;cursor:pointer;font:inherit;display:grid;gap:6px;align-content:start}
-.choice:hover{border-color:var(--c3b5288)}
-.choice[aria-pressed=true]{border-color:var(--gold);background:var(--c0f2552)}
-.choice[aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:14px;color:var(--gold);font-weight:700}
-.choice h3{font-size:24px}
-.choice small{color:var(--mute);font-size:14px;line-height:1.5}
-.choice .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.sec{margin-top:30px}
-.sec > h2{margin-bottom:6px}
-.sec > p{margin-bottom:16px}
+/* app shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;max-width:1500px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-right:1px solid var(--ln);background:var(--cd)}
+.brand{display:flex;flex-direction:column;gap:4px;padding:0 8px 14px;text-decoration:none}
+.brand img{height:30px;width:auto;align-self:flex-start}
+.brand small{color:var(--mu);font-size:12px}
+.grp{font-size:12px;color:var(--mu);padding:14px 10px 6px}
+.nav{display:grid;gap:2px}
+.nav button,.nav a{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--tx);font:500 14px Inter,sans-serif;text-decoration:none;cursor:pointer;text-align:left}
+.nav svg{width:18px;height:18px;flex:none;color:var(--mu)}
+.nav button:hover,.nav a:hover{background:var(--soft)}
+.nav button[aria-current=page]{background:var(--btn);color:var(--btntx)}
+.nav button[aria-current=page] svg{color:var(--btntx)}
+.nav button:disabled{opacity:.45;cursor:not-allowed}
+.nav .n{margin-left:auto;font-size:12px;color:var(--mu);background:var(--soft);border-radius:999px;padding:2px 8px}
+.nav button[aria-current=page] .n{background:rgba(127,127,127,.3);color:inherit}
+.nav .live-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--up);animation:p 1.4s infinite}
+.setup{margin-top:auto;background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:8px}
+.setup h3{font-size:14px}
+.setup p{font-size:13px;color:var(--mu)}
+.setup .ft{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+.setup .ft .btn{margin-left:auto}
+.ring{width:18px;height:18px}
+.me{display:flex;align-items:center;gap:10px;padding:14px 6px 0;border-top:1px solid var(--ln);margin-top:12px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--btn);color:var(--btntx);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.me div{display:grid;line-height:1.3;font-size:14px;font-weight:500}
+.me small{color:var(--mu);font-weight:400;font-size:12px}
+.me button{margin-left:auto;background:none;border:0;color:var(--mu);font:500 13px Inter,sans-serif;cursor:pointer;min-height:36px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.mainc{padding:24px clamp(16px,2.6vw,32px) 40px}
+.bar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.bar p{color:var(--mu);margin-top:6px;font-size:14px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools .combo{width:260px}
+.tools .combo input{border-radius:999px;padding-left:38px}
+.tools .srch{position:absolute;left:13px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--mu);pointer-events:none;z-index:1}
+.mtop{display:none}
+@media(max-width:1000px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ln);padding:12px 14px}
+  .side .grp,.side .setup,.side .site,.brand small{display:none}
+  .brand{flex-direction:row;align-items:center;padding:0 4px 10px}
+  .nav{display:flex;overflow-x:auto;gap:4px}
+  .nav button{width:auto;flex:none}
+  .me{display:none}
+  .mtop{display:inline-flex}
+  .tools .combo{width:100%}
+  .tools{width:100%}
+}
+
+/* dashboard */
+.kpirow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;margin-bottom:20px}
+@media(max-width:820px){.kpirow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpirow span{display:block;color:var(--mu);font-size:14px}
+.kpirow .v{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.kpirow b{font:500 clamp(26px,2.6vw,34px)/1.1 Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.row{display:grid;gap:16px;margin-bottom:16px}
+.r21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){.r3{grid-template-columns:repeat(2,minmax(0,1fr))}.r3>:last-child{grid-column:1/-1}}
+@media(max-width:900px){.r21,.r3{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ch .ic{width:32px;height:32px;border-radius:10px;border:1px solid var(--ln);display:grid;place-items:center;flex:none}
+.ch .ic svg{width:16px;height:16px}
+.ch h2{margin-right:auto}
+.ch .go{width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.ch .lk{background:none;border:0;color:var(--tx);font:500 13px Inter,sans-serif;cursor:pointer;min-height:34px}
+.cb{padding:16px 18px}
+.seg{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;overflow-x:auto}
+.seg button{border:0;background:none;border-radius:999px;color:var(--mu);font:500 13px Inter,sans-serif;padding:0 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--cd);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.stats{display:flex;gap:16px 34px;flex-wrap:wrap}
+.stats span{display:block;color:var(--mu);font-size:13px}
+.stats b{display:block;font:500 24px/1.2 Inter,sans-serif;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.chartw{position:relative;margin-top:14px}
+#mChart{width:100%;height:260px;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px 12px;font-size:13px;min-width:170px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.tip div{display:flex;justify-content:space-between;gap:16px}
+.tip .t{color:var(--mu)}
+.xl{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin-top:6px}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:999px;padding:10px 16px;font-size:14px;color:var(--mu)}
+.pill b{color:var(--tx);font-weight:600}
+.blocks{display:flex;gap:6px;height:84px;margin:16px 0}
+.blocks i{border-radius:10px;min-width:10px;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 2px,transparent 2px 6px)}
+.bl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;font-size:14px}
+.bl div{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.bl div b{margin-left:auto;color:var(--tx);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
+.bl i{width:8px;height:8px;border-radius:50%;flex:none}
+.watch{display:grid}
+.watch button{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;align-items:center;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.watch button:last-child{border-bottom:0}
+.watch b{font-weight:500;display:block}
+.watch small{color:var(--mu);font-size:12px}
+.watch .px{text-align:right;font-variant-numeric:tabular-nums;display:grid;font-size:14px}
+.watch .px small{font-size:12px}
+.watch svg{width:64px;height:24px}
+.ins{border:1px solid var(--ln);border-radius:14px;padding:14px;display:grid;gap:10px}
+.ins .hd{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--acc);font-weight:500}
+.ins .hd svg{width:14px;height:14px}
+.ins p{font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.mini b{display:block;font-weight:500;font-variant-numeric:tabular-nums}
+.mini small{color:var(--mu);font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.blue{background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acc)}
+.sub{display:flex;align-items:center;gap:12px;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px;background:none;color:var(--tx);font:inherit;width:100%;text-align:left;cursor:pointer}
+.sub .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sub .ic svg{width:15px;height:15px}
+.sub small{display:block;font-size:12px;font-weight:500}
+.sub>svg{margin-left:auto;width:16px;height:16px;color:var(--mu);flex:none}
+.acti{display:grid}
+.acti>button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.acti>button:last-child{border-bottom:0}
+.acti .ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);display:grid;place-items:center}
+.acti .ic svg{width:16px;height:16px}
+.acti b{font-weight:500;display:block}
+.acti small{display:block;color:var(--mu);font-size:12px}
+.acti .r{display:grid;justify-items:end;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mu);font-size:14px;padding:12px 0}
+
+/* setup */
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.steps span{font-size:13px;color:var(--mu);background:var(--soft);border-radius:999px;padding:6px 12px}
+.steps span.on{color:var(--btntx);background:var(--btn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.choice{position:relative;text-align:left;background:var(--cd);border:1px solid var(--ln);border-radius:14px;color:var(--tx);padding:14px 16px;cursor:pointer;font:inherit;display:grid;gap:4px;align-content:start}
+.choice:hover{border-color:var(--mu)}
+.choice[aria-pressed=true]{border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx)}
+.choice[aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:14px;font-weight:700}
+.choice h3{font-size:16px}
+.choice small{color:var(--mu);font-size:13px;line-height:1.45}
+.sec{margin-top:16px}
+.sec > h2{margin-bottom:4px}
+.sec > p{margin-bottom:14px;font-size:14px}
 .risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
-.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px}
 
 /* run */
-#run{display:none}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--up)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{font-size:26px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--up)}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--up);animation:p 1.4s infinite}
-.live.off{color:var(--mute)}.live.off::before{background:var(--mute);animation:none}
+.live.off{color:var(--mu)}.live.off::before{background:var(--mu);animation:none}
 @keyframes p{50%{opacity:.25}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px;background:var(--line);border:1px solid var(--line);margin-bottom:16px}
-.kpis div{background:var(--card);padding:14px 16px}
-.kpis span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.kpis b{display:block;font:500 28px/1.2 "Cormorant Garamond",Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
-.up{color:var(--up)}.down{color:var(--down)}
-.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
-@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
-#chart{width:100%;height:340px;display:block}
-.log{max-height:380px;overflow:auto;font-size:13px;display:grid;gap:0;font-variant-numeric:tabular-nums}
-.log div{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr;gap:10px}
-.log time{color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
-th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.tablewrap{overflow-x:auto}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
-.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
-/* section tabs */
-.views{display:flex;gap:4px 22px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:28px}
-.views button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;min-height:46px;padding:0 2px;cursor:pointer}
-.views button[aria-current=page]{color:var(--gold);border-color:var(--gold)}
-.views button:disabled{opacity:.45;cursor:not-allowed}
-
-/* searchable dropdown */
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
-.combo{position:relative}
-.combo .box{position:relative}
-.combo input{padding-right:42px;text-overflow:ellipsis}
-.combo .box svg{position:absolute;right:13px;top:50%;margin-top:-9px;pointer-events:none;color:var(--gold)}
-.combo .list{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow-y:auto;background:var(--card);border:1px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.35);padding:4px}
-.combo .opt{display:grid;gap:2px;padding:10px 12px;min-height:46px;align-content:center;cursor:pointer;color:var(--ink);font:15px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}
-.combo .opt small{color:var(--mute);font-size:13px;line-height:1.45}
-.combo .opt.at{background:var(--c0f2552)}
-.combo .opt[aria-selected=true] b{color:var(--gold)}
-.combo .opt b{font-weight:600}
-.combo .none{padding:14px 12px;color:var(--mute);font-size:14px}
-.combo + .about{color:var(--mute);font-size:14px;margin-top:10px;min-height:44px}
-.lab{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
-
+@media(prefers-reduced-motion:reduce){.live::before,.nav .live-dot{animation:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.kpis span{display:block;font-size:13px;color:var(--mu)}
+.kpis b{display:block;font:500 22px/1.25 Inter,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
 .kpis.k8{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.kpis.k8,.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k5 div:last-child{grid-column:1/-1}}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2vw,22px)}
+.panel h2{margin-bottom:10px}
+#chart{width:100%;height:320px;display:block}
+.log{max-height:380px;overflow:auto;font-size:13px;display:grid;font-variant-numeric:tabular-nums}
+.log div{padding:8px 0;border-bottom:1px solid var(--ln);display:grid;grid-template-columns:50px 1fr;gap:10px}
+.log time{color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln)}
+th{font-size:12px;color:var(--mu);font-weight:500}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* searchable dropdown */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.combo{position:relative}
+.combo .box{position:relative}
+.combo input{padding-right:40px;text-overflow:ellipsis}
+.combo .box>svg:last-child{position:absolute;right:13px;top:50%;margin-top:-9px;pointer-events:none;color:var(--mu)}
+.combo .list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);max-height:320px;overflow-y:auto;background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.16);padding:4px}
+.combo .opt{display:grid;gap:2px;padding:9px 12px;min-height:44px;align-content:center;cursor:pointer;color:var(--tx);border-radius:10px;font:14px/1.4 Inter,sans-serif}
+.combo .opt small{color:var(--mu);font-size:12px;line-height:1.45}
+.combo .opt.at{background:var(--soft)}
+.combo .opt[aria-selected=true] b{color:var(--acc)}
+.combo .opt b{font-weight:500}
+.combo .none{padding:12px;color:var(--mu);font-size:14px}
+.combo + .about{color:var(--mu);font-size:13px;margin-top:8px;min-height:40px}
 
 /* history */
-#hist{display:none}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:16px}
 #hist table{min-width:1040px}
 #hist td:nth-child(2){white-space:nowrap}
 td.n,th.n{text-align:right}
 tfoot td{font-weight:600;border-bottom:0}
-.lnk{background:none;border:0;padding:0;min-height:28px;color:var(--gold);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);padding:clamp(18px,3vw,28px)}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+.lnk{background:none;border:0;padding:0;min-height:28px;color:var(--acc);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:18px;padding:clamp(18px,3vw,26px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin:18px 0}
-dialog dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+dialog dt{font-size:12px;color:var(--mu)}
 dialog dd{margin:2px 0 0;font-variant-numeric:tabular-nums}
-footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:center;font-size:13px;color:var(--c7c8696)}
+footer{padding:24px 0 0;font-size:12px;color:var(--mu)}
+html[data-tm] body .btn.solid,html[data-tm] body .btn.solid:hover{color:var(--btntx)}
+html[data-tm] body .btn:hover{color:var(--tx)}
+html[data-tm] body .btn.stop:hover{color:#fff}
+.seg button{flex:none}
+.me button{white-space:nowrap}
+.cap{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);display:grid;gap:8px;font-size:14px}
+.cap .t{display:flex;justify-content:space-between;gap:10px;color:var(--mu)}
+.cap .t b{color:var(--tx);font-weight:500;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--acc)}
 </style>
+
 <link rel="stylesheet" href="assets/theme.css">
 <script src="assets/theme.js"></script>
 </head>
 <body>
-<header>
-  <nav aria-label="Main">
-    <a class="logo" href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120"></a>
-    <a href="capital.html" class="who" style="text-decoration:none">← Capital</a>
-    <span class="who" id="who" hidden>Signed in as <b id="whoName"></b></span>
-    <button class="btn" id="logout" hidden>Sign out</button>
-  </nav>
-</header>
-<div class="demo" role="note">Practice mode. Prices are simulated and no real orders are placed. Accounts and trade history are saved only in this browser.</div>
-
-<main>
-  <!-- LOGIN -->
-  <section id="login" aria-labelledby="lh">
+<!-- SIGNED OUT -->
+<div id="login">
+  <div class="lbar">
+    <a href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120"></a>
+    <a href="capital.html">← Capital</a>
+  </div>
+  <section class="lwrap" aria-labelledby="lh">
     <div>
-      <p class="kick">TrustAlpha Capital · Trading desk</p>
+      <p class="kick">TrustAlpha Capital · Practice trading desk</p>
       <h1 id="lh">Your own desk, your own strategy.</h1>
-      <p class="lead">Each person gets a separate account here. Pick how you want to trade, pick an index, set your limits, and let the algo run. Everything you set up stays with your account.</p>
+      <p class="lead">Each person gets a separate account. Pick your broker, an index and a strategy, set your limits, and let the algo paper-trade the Indian market for you.</p>
       <ol>
         <li>Sign in or create an account</li>
-        <li>Choose a strategy</li>
-        <li>Choose an index</li>
+        <li>Choose a broker, index and strategy</li>
         <li>Set your risk limits and start</li>
+        <li>Track your P&amp;L, trades and insights on the dashboard</li>
       </ol>
     </div>
-    <div class="panel">
+    <div class="card pad">
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" id="tIn">Sign in</button>
         <button role="tab" aria-selected="false" id="tUp">Create account</button>
@@ -179,55 +304,155 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
         <label>Password<input id="fPass" type="password" autocomplete="current-password" required minlength="6"></label>
         <p class="err" id="err" aria-live="polite"></p>
         <button class="btn solid" id="authBtn" type="submit">Sign in</button>
+        <p class="mute" style="font-size:13px">Practice mode. Prices are simulated and no real orders are placed. Accounts are saved only in this browser.</p>
       </form>
     </div>
   </section>
+</div>
 
-  <div class="views" id="views" hidden>
-    <button type="button" data-v="desk">Set up</button>
-    <button type="button" data-v="run" id="vRun">Live desk</button>
-    <button type="button" data-v="hist">Trade history</button>
-  </div>
-
-  <!-- SETUP -->
-  <section id="desk" aria-labelledby="dh">
-    <p class="kick">Set up your algo</p>
-    <h1 id="dh">Good to see you, <span id="hello"></span>.</h1>
-    <div class="steps" aria-hidden="true"><span class="on">Broker</span><span id="s1" class="on">Strategy</span><span id="s2">Index</span><span id="s3">Limits</span></div>
-
-    <div class="sec">
-      <h2>Your broker</h2>
-      <p class="mute">Trades go to your own account at your broker. Live linking opens once our exchange approval is done; until then everything runs in practice mode.</p>
-      <div class="grid" id="brokers"></div>
+<!-- SIGNED IN -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <a class="brand" href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120"><small>Capital · Practice desk</small></a>
+    <p class="grp">Trading</p>
+    <nav class="nav" id="views" aria-label="Desk">
+      <button type="button" data-v="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
+      <button type="button" data-v="run" id="vRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>Live desk<span class="live-dot" id="runDot" hidden></span></button>
+      <button type="button" data-v="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Set up algo</button>
+      <button type="button" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Trade history<span class="n" id="nHist">0</span></button>
+    </nav>
+    <p class="grp site">Site</p>
+    <nav class="nav site" aria-label="Site">
+      <a href="capital.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Capital page</a>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>TrustAlpha home</a>
+    </nav>
+    <div class="setup" id="setupCard">
+      <h3>Finish setup</h3>
+      <p id="setupTxt">Pick a broker, index and strategy, then start your first practice run.</p>
+      <div class="ft"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="var(--ln)" stroke-width="3"/><circle id="ringArc" cx="10" cy="10" r="7.5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="47.1" stroke-dashoffset="47.1" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg><span id="setupN">0 of 4</span><button type="button" class="btn sm" id="setupGo">Next</button></div>
     </div>
+    <div class="me">
+      <span class="av" id="av">A</span>
+      <div><span id="whoName"></span><small>Practice account</small></div>
+      <button type="button" id="logout">Sign out</button>
+    </div>
+  </aside>
 
-    <div class="sec">
-      <h2>Pick an index and a strategy</h2>
-      <p class="mute">Type to search, or open the list and choose. The algo follows the strategy's rules exactly, with no guessing. Delta Exchange shows crypto (Bitcoin, Ethereum); the others show stock market indices.</p>
-      <div class="pair">
-        <div><label class="lab" for="cIdx">Index</label><div class="combo" id="cIdxBox"></div><p class="about" id="idxAbout"></p></div>
-        <div><label class="lab" for="cStrat">Strategy</label><div class="combo" id="cStratBox"></div><p class="about" id="stratAbout"></p></div>
+  <div class="mainc">
+    <header class="bar">
+      <div>
+        <h1 id="greet">Good morning</h1>
+        <p id="sub"></p>
       </div>
-    </div>
-
-    <div class="sec">
-      <h2>Set your limits</h2>
-      <p class="mute">These protect your money. The algo stops on its own if a limit is hit.</p>
-      <div class="risk">
-        <label>Practice capital (₹)<input id="rCap" type="number" min="10000" step="10000" value="500000"></label>
-        <label>Lots per trade<input id="rLots" type="number" min="1" max="20" value="1"></label>
-        <label>Stop loss per trade (%)<input id="rSl" type="number" min="0.1" max="5" step="0.1" value="0.5"></label>
-        <label>Target per trade (%)<input id="rTg" type="number" min="0" max="20" step="0.1" placeholder="Optional"></label>
-        <label>Stop for the day if loss reaches (₹)<input id="rDay" type="number" min="1000" step="1000" value="15000"></label>
+      <div class="tools">
+        <div class="combo" id="cSearchBox"></div>
+        <button type="button" class="btn solid" id="newAlgo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8"/></svg>New algo</button>
+        <button type="button" class="btn mtop" id="logout2">Sign out</button>
       </div>
-    </div>
+    </header>
+    <p class="demo" role="note">Practice mode. Prices are simulated and no real orders are placed. Your account and trades are saved only in this browser.</p>
 
-    <div class="go">
-      <button class="btn solid" id="start" disabled>Start algo</button>
-      <span class="mute" id="pickHint">Pick a strategy and an index to continue.</span>
-    </div>
-  </section>
+    <!-- DASHBOARD -->
+    <section id="dash" aria-label="Dashboard">
+      <div class="kpirow">
+        <div><span>Overall P&amp;L</span><div class="v"><b id="dAll">₹0</b><em class="tag" id="dAllT"></em></div></div>
+        <div><span>Today's P&amp;L</span><div class="v"><b id="dDay">₹0</b><em class="tag" id="dDayT"></em></div></div>
+        <div><span>Trades taken</span><div class="v"><b id="dN">0</b><em class="tag" id="dNT"></em></div></div>
+        <div><span>Win rate</span><div class="v"><b id="dWin">–</b><em class="tag" id="dWinT"></em></div></div>
+      </div>
 
+      <div class="row r21">
+        <article class="card">
+          <div class="ch">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 8-9"/></svg></span>
+            <h2>Market overview</h2>
+            <div class="seg" id="mTabs" role="group" aria-label="Index"></div>
+          </div>
+          <div class="cb">
+            <div class="stats" id="mStats"></div>
+            <div class="chartw" id="mWrap">
+              <svg id="mChart" role="img" aria-label="Simulated intraday chart"></svg>
+              <div class="tip" id="mTip" hidden></div>
+            </div>
+            <div class="xl" id="mX"></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="ch">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h2>Algo status</h2>
+            <button type="button" class="go" id="toRun" aria-label="Open live desk"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M4 10L10 4M5 4h5v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </div>
+          <div class="cb">
+            <div class="pill" id="aPill"></div>
+            <div class="blocks" id="aBlocks"></div>
+            <div class="bl" id="aLeg"></div>
+            <div class="cap" id="aCap"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="row r3">
+        <article class="card">
+          <div class="ch">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <h2>Market watch</h2>
+            <em class="tag dot" id="mkStat"></em>
+          </div>
+          <div class="cb"><div class="watch" id="watch"></div></div>
+        </article>
+        <article class="card">
+          <div class="ch">
+            <span class="ic" style="background:var(--acc);border-color:var(--acc);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+            <h2>TrustAlpha insights</h2>
+            <em class="tag" id="insN"></em>
+          </div>
+          <div class="cb" id="ins"></div>
+        </article>
+        <article class="card">
+          <div class="ch">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h2>Recent activity</h2>
+            <button type="button" class="lk" id="toHist">View all ›</button>
+          </div>
+          <div class="cb"><div class="acti" id="acti"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="desk" aria-labelledby="dh">
+      <h2 id="dh" style="font-size:22px">Set up your algo</h2>
+      <div class="steps" aria-hidden="true"><span id="s0">Broker</span><span id="s1">Index and strategy</span><span id="s3">Limits</span></div>
+      <div class="card pad sec">
+        <h2>Your broker</h2>
+        <p class="mute" style="margin:4px 0 14px;font-size:14px">Trades will go to your own account at your broker. Live linking opens once our exchange approval is done; until then everything runs in practice mode.</p>
+        <div class="grid" id="brokers"></div>
+      </div>
+      <div class="card pad sec">
+        <h2>Pick an index and a strategy</h2>
+        <p class="mute" style="margin:4px 0 14px;font-size:14px">Type to search, or open the list and choose. The algo follows the strategy's rules exactly. Delta Exchange shows crypto (Bitcoin, Ethereum); the others show NSE and BSE indices.</p>
+        <div class="pair">
+          <div><label class="lab" for="cIdx">Index</label><div class="combo" id="cIdxBox"></div><p class="about" id="idxAbout"></p></div>
+          <div><label class="lab" for="cStrat">Strategy</label><div class="combo" id="cStratBox"></div><p class="about" id="stratAbout"></p></div>
+        </div>
+      </div>
+      <div class="card pad sec">
+        <h2>Set your limits</h2>
+        <p class="mute" style="margin:4px 0 14px;font-size:14px">These protect your money. The algo stops on its own if a limit is hit.</p>
+        <div class="risk">
+          <label>Practice capital (₹)<input id="rCap" type="number" min="10000" step="10000" value="500000"></label>
+          <label>Lots per trade<input id="rLots" type="number" min="1" max="20" value="1"></label>
+          <label>Stop loss per trade (%)<input id="rSl" type="number" min="0.1" max="5" step="0.1" value="0.5"></label>
+          <label>Target per trade (%)<input id="rTg" type="number" min="0" max="20" step="0.1" placeholder="Optional"></label>
+          <label>Stop for the day if loss reaches (₹)<input id="rDay" type="number" min="1000" step="1000" value="15000"></label>
+        </div>
+      </div>
+      <div class="go">
+        <button class="btn solid" id="start" disabled>Start algo</button>
+        <span class="mute" id="pickHint">Pick a strategy and an index to continue.</span>
+      </div>
+    </section>
   <!-- RUNNING -->
   <section id="run" aria-labelledby="rh">
     <div class="top">
@@ -257,12 +482,12 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
         <div class="legend" id="legend"></div>
       </div>
       <div class="panel">
-        <h2 style="font-size:24px;margin-bottom:8px">What the algo is doing</h2>
+        <h2>What the algo is doing</h2>
         <div class="log" id="log" aria-live="polite"></div>
       </div>
     </div>
     <div class="panel" style="margin-top:16px">
-      <h2 style="font-size:24px;margin-bottom:8px">Trades this run</h2>
+      <h2>Trades this run</h2>
       <div class="tablewrap"><table><thead><tr><th>Time</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Stop loss</th><th>Reason</th><th>P&amp;L</th></tr></thead><tbody id="trades"><tr><td colspan="8" class="mute">No trades yet.</td></tr></tbody></table></div>
     </div>
   </section>
@@ -302,9 +527,17 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
     <div class="log" id="tLog" style="max-height:none"></div>
     <form method="dialog" style="margin-top:20px"><button class="btn">Close</button></form>
   </dialog>
-</main>
-<footer>TrustAlpha Capital · Practice mode only. Past or simulated results do not promise future returns. Trading in markets carries risk.</footer>
-
+    <footer>TrustAlpha Capital · Practice mode only. Simulated prices; past or simulated results do not promise future returns. Market hours follow NSE (9:15 AM to 3:30 PM IST, Monday to Friday; holidays not counted).</footer>
+  </div>
+</div>
+  <dialog id="tDlg" aria-labelledby="tTitle">
+    <p class="kick" id="tKick"></p>
+    <h2 id="tTitle"></h2>
+    <dl id="tFacts"></dl>
+    <h3 style="font-size:22px;margin-bottom:6px">What was recorded</h3>
+    <div class="log" id="tLog" style="max-height:none"></div>
+    <form method="dialog" style="margin-top:20px"><button class="btn">Close</button></form>
+  </dialog>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -354,14 +587,16 @@ $('auth').onsubmit = async e => {
   } else if (!u[email] || u[email].h!==h) return $('err').textContent='Email or password is wrong.';
   LS.setItem(SESSION,email); enter(email);
 };
-$('logout').onclick=()=>{ stopAlgo(true); sim=null; hist=[]; LS.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
+$('logout').onclick=$('logout2').onclick=()=>{ stopAlgo(true); sim=null; hist=[]; LS.removeItem(SESSION); me=null; show('login'); $('auth').reset(); };
 
 function show(id){
-  $('views').hidden = id==='login'; $('vRun').disabled = !sim;
+  const inApp=id!=='login'; $('login').hidden=inApp; $('app').hidden=!inApp; $('vRun').disabled = !sim;
   document.querySelectorAll('#views button').forEach(b=>b.dataset.v===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  for (const s of ['login','desk','run','hist']) $(s).style.display = s===id ? (s==='login'?'grid':'block') : 'none'; scrollTo(0,0);
+  for (const s of ['dash','desk','run','hist']) $(s).hidden = s!==id;
+  if(inApp) id==='dash'?paintDash():paintHead();
+  scrollTo(0,0);
 }
-$('views').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; if(b.dataset.v==='desk') renderChoices(); if(b.dataset.v==='run') paint(); if(b.dataset.v==='hist'){ shown=50; paintHist(); } show(b.dataset.v); };
+$('views').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; if(b.dataset.v==='desk') renderChoices(); if(b.dataset.v==='run'&&!sim) return; if(b.dataset.v==='run') paint(); if(b.dataset.v==='hist'){ shown=50; paintHist(); } show(b.dataset.v); };
 
 // ---- recorded trades: one list per account, kept across runs ----
 let hist=[], shown=50;
@@ -376,7 +611,7 @@ function loadHist(st){
 function record(t){ // re-read first, so a second open tab does not overwrite trades
   const raw=LS.getItem(histKey()); if(raw) hist=JSON.parse(raw);
   hist.push(t); LS.setItem(histKey(), JSON.stringify(hist));
-  if($('hist').style.display==='block') paintHist();
+  if(!$('hist').hidden) paintHist();
 }
 const isToday = d => d && new Date(d).toDateString()===new Date().toDateString();
 const sum = a => a.reduce((n,t)=>n+t.p,0);
@@ -384,13 +619,13 @@ const sum = a => a.reduce((n,t)=>n+t.p,0);
 function enter(email){
   const u=users()[email]; if(!u){ LS.removeItem(SESSION); return; }
   me={email,name:u.name};
-  $('who').hidden=$('logout').hidden=false; $('whoName').textContent=u.name; $('hello').textContent=u.name.split(' ')[0];
+  $('whoName').textContent=u.name; $('av').textContent=(u.name.trim()[0]||'?').toUpperCase();
   const st=JSON.parse(LS.getItem(userKey())||'{}');
   pick.s=st.s||null; pick.i=st.i||null; pick.b=st.b||null;
   if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; $('rTg').value=st.risk.tg||''; }
   loadHist(st); sim=st.sim||null;
   renderChoices();
-  show('desk');
+  show('dash');
   if (st.running) startAlgo(st.sim);
 }
 
@@ -434,7 +669,7 @@ function renderChoices(){
   idxBox.paint(); stratBox.paint();
   const st=STRATS.find(x=>x.id===pick.s), ix=IDX.find(x=>x.id===pick.i);
   $('stratAbout').textContent = st?st.desc:''; $('idxAbout').textContent = ix?idxNote(ix):'';
-  $('s1').className = 'on'; $('s2').className = pick.s?'on':''; $('s3').className = pick.s&&pick.i?'on':'';
+  $('s0').className = pick.b?'on':''; $('s1').className = pick.s&&pick.i?'on':''; $('s3').className = pick.s&&pick.i?'on':''; if(me) paintHead();
   $('start').disabled = !(pick.s&&pick.i);
   $('pickHint').textContent = pick.s&&pick.i ? `${STRATS.find(s=>s.id===pick.s).name} on ${IDX.find(i=>i.id===pick.i).name}. Ready when you are.` : 'Pick a strategy and an index to continue.';
   $('start').textContent = sim&&!sim.ended ? 'Stop current run and start this' : 'Start algo';
@@ -463,7 +698,7 @@ function startAlgo(saved){
   sim = saved || newSim();
   if(!saved){ const s=STRATS.find(x=>x.id===sim.s), ix=IDX.find(x=>x.id===sim.i); note(`Started ${s.name} on ${ix.name}. ${sim.risk.lots} lot(s) per trade, ${sim.risk.sl}% stop loss, ${sim.risk.tg?sim.risk.tg+'% target, ':''}daily loss cap ${inr(sim.risk.day)}.`); }
   persist({running:!sim.ended, sim});
-  show('run'); paint();
+  if(!saved) show('run'); paint(); if(me) paintHead();
   clearInterval(timer);
   if(!sim.ended) timer=setInterval(tick, 1000);
 }
@@ -474,6 +709,7 @@ function stopAlgo(silent,why){
   sim.ended=true; if(why) note(why+' Any open position was closed.');
   if(me) persist({running:false, sim});
   if(!silent) paint();
+  if(me) paintHead();
 }
 const slAt=()=>+(sim.entry*(1-sim.pos*sim.risk.sl/100)).toFixed(2);
 const tgPct=()=>sim.risk.tg||(sim.s==='orb'?sim.risk.sl*2:0);
@@ -527,6 +763,7 @@ function tick(){
   if(sim.bar>=375 && !sim.ended){ if(sim.pos) exit(p,'market close'); sim.ended=true; note('Market closed at 15:30. Algo done for the day.'); clearInterval(timer); }
   persist({running:!sim.ended, sim});
   paint();
+  if(!$('dash').hidden) paintDash(); else if(sim.ended) paintHead();
 }
 
 function money(id,n){ $(id).textContent=inr(n); $(id).className=n>0?'up':n<0?'down':''; }
@@ -588,19 +825,166 @@ function paintHist(){
   $('hFoot').innerHTML=f.length?`<tr><td colspan="9">Total, ${f.length} trade${f.length===1?'':'s'}</td><td class="n ${tot>=0?'up':'down'}">${inr(tot)}</td></tr>`:'';
   $('hMore').hidden=f.length<=shown; $('dl').disabled=!f.length;
 }
-$('hRows').onclick=e=>{
-  const b=e.target.closest('[data-k]'); if(!b) return; const t=hist[+b.dataset.k];
+$('hRows').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b) openTrade(+b.dataset.k); };
+function openTrade(k){
+  const t=hist[k]; if(!t) return;
   $('tKick').textContent=when(t); $('tTitle').textContent=`${nm(IDX,t.i)}, ${t.side.toLowerCase()}`;
   $('tFacts').innerHTML=[['Strategy',esc(nm(STRATS,t.s))],['P&amp;L',inr(t.p)],['Quantity',t.q],['Entry',fmt(t.e)],['Exit',fmt(t.x)],['Stop loss',t.sl?fmt(t.sl):'–'],['Target',t.tg?fmt(t.tg):'None set'],['Closed by',esc(t.why)]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
   $('tLog').innerHTML=t.ev.length?t.ev.map(l=>`<div><time>${l.t}</time><span>${esc(l.m)}</span></div>`).join(''):'<p class="mute">Step-by-step notes were not kept for this trade.</p>';
   $('tDlg').showModal();
-};
+}
 $('dl').onclick=()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const rows=[['Date and time','Index','Strategy','Side','Quantity','Entry','Exit','Stop loss','Target','Closed by','P&L (INR)','Market time in','Market time out'],...filtered().map(t=>[when(t),nm(IDX,t.i),nm(STRATS,t.s),t.side,t.q,t.e,t.x,t.sl||'',t.tg||'',t.why,t.p.toFixed(2),t.t1,t.t2])];
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='trustalpha-practice-trades.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
+
+// ---- dashboard ----
+const ist=()=>{const d=new Date(); return new Date(d.getTime()+(330+d.getTimezoneOffset())*60000);};
+function mkt(){
+  const t=ist(), wd=t.getDay(), m=t.getHours()*60+t.getMinutes();
+  if(wd===0||wd===6) return {open:false,min:375,txt:'NSE closed for the weekend',short:'Closed'};
+  if(m<555) return {open:false,min:375,txt:'NSE opens at 9:15 AM',short:'Pre-open'};
+  if(m>=930) return {open:false,min:375,txt:'NSE closed at 3:30 PM',short:'Closed'};
+  return {open:true,min:m-555,txt:'NSE open until 3:30 PM',short:'Market open'};
+}
+function rng(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;} return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;}; }
+const WATCH=[...IDX.filter(i=>!i.crypto),{id:'VIX',name:'India VIX',ex:'NSE · fear gauge',px:13.2,vol:.004},...IDX.filter(i=>i.crypto)];
+const mcache={};
+function mdata(ix){
+  const day=ist().toDateString(), k=day+ix.id;
+  if(!mcache[k]){ const r=rng(k), prev=ix.px*(1+(r()-.5)*.02); let p=prev*(1+(r()-.5)*.006); const drift=(r()-.5)*ix.vol*.12, all=[];
+    for(let j=0;j<=375;j++){ p*=1+drift+(r()-.5)*2*ix.vol*.6; all.push(+p.toFixed(2)); } mcache[k]={prev:+prev.toFixed(2),all}; }
+  const c=mcache[k], m=mkt(), n=ix.crypto?376:(m.open?Math.max(2,m.min+1):376);
+  return {prev:c.prev,pts:c.all.slice(0,n)};
+}
+const tlabel=(ix,j)=>{ const m=ix.crypto?Math.round(j*1440/375):555+j; const h=Math.floor(m/60)%24, mm=m%60; return `${(h%12)||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
+const pct=(a,b)=>(a-b)/b*100;
+const sgn=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+let dIdx=null;
+const ago=d=>{ if(!d) return 'earlier run'; const s=(Date.now()-d)/1000; return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'; };
+const ICON={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>',warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',chev:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 8-9"/></svg>'};
+
+function tagSet(id,txt,cls){ const e=$(id); e.textContent=txt; e.className='tag'+(cls?' '+cls:''); e.hidden=!txt; }
+function paintHead(){
+  const t=ist(), h=t.getHours(), m=mkt(), first=me.name.split(' ')[0];
+  $('greet').textContent=`Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${first}`;
+  const run=sim&&!sim.ended;
+  $('sub').textContent=`${t.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})} · ${m.txt} · ${run?'your algo is running':'no algo running'}`;
+  $('runDot').hidden=!run; $('vRun').disabled=!sim; $('nHist').textContent=hist.length;
+  // setup progress
+  const done=[!!pick.b,!!pick.i,!!pick.s,hist.length>0||!!sim], n=done.filter(Boolean).length;
+  $('setupCard').hidden=n===4; $('setupN').textContent=`${n} of 4`; $('ringArc').setAttribute('stroke-dashoffset',(47.1*(1-n/4)).toFixed(1));
+  $('setupTxt').textContent=!pick.b?'Choose the broker you use. Everything stays in practice mode.':!pick.i?'Pick the index you want to trade.':!pick.s?'Pick a strategy for the algo to follow.':'Start your first practice run.';
+}
+function paintDash(){
+  if(!me) return; paintHead();
+  const open=sim&&sim.pos?(sim.px.at(-1)-sim.entry)*sim.pos*qty():0;
+  const all=sum(hist)+open, day=sum(hist.filter(t=>isToday(t.d)))+open, cap=(sim&&sim.risk.cap)||risk().cap;
+  money('dAll',all); tagSet('dAllT',hist.length||open?sgn(all/cap*100)+' of capital':'Practice capital '+inr(cap),hist.length||open?(all>=0?'g':'r'):'');
+  money('dDay',day); const nd=hist.filter(t=>isToday(t.d)).length; tagSet('dDayT',`${nd} trade${nd===1?'':'s'} today`,'');
+  const sl=hist.filter(t=>t.why==='stop loss hit').length, wins=hist.filter(t=>t.p>0).length;
+  $('dN').textContent=hist.length; tagSet('dNT',sl?`${sl} stop loss${sl===1?'':'es'}`:'',sl?'r dot':'');
+  $('dWin').textContent=hist.length?Math.round(wins/hist.length*100)+'%':'–'; tagSet('dWinT',hist.length?`${wins} profitable`:'',  'g');
+  paintMarket(); paintStatus(); paintWatch(); paintIns(); paintActi();
+}
+function paintMarket(){
+  if(!dIdx) dIdx=pick.i||'NIFTY';
+  const tabs=IDX; $('mTabs').innerHTML=tabs.map(i=>`<button type="button" data-i="${i.id}" aria-pressed="${i.id===dIdx}">${i.name}</button>`).join('');
+  const ix=IDX.find(i=>i.id===dIdx), d=mdata(ix), last=d.pts.at(-1), ch=last-d.prev;
+  $('mStats').innerHTML=[[ix.crypto?'Price (₹)':'Last',fmt(last),''],['Change',`${ch>=0?'+':''}${fmt(ch)} (${sgn(pct(last,d.prev))})`,ch>=0?'up':'down'],[ix.crypto?'24h high':'Day high',fmt(Math.max(...d.pts)),''],[ix.crypto?'24h low':'Day low',fmt(Math.min(...d.pts)),'']].map(([a,b,c])=>`<div><span>${a}</span><b class="${c}">${b}</b></div>`).join('');
+  drawM();
+}
+function drawM(){
+  const svg=$("mChart"), W=svg.clientWidth||600, H=260, ix=IDX.find(i=>i.id===dIdx), d=mdata(ix), a=d.pts, N=375;
+  const lo=Math.min(...a,d.prev), hi=Math.max(...a,d.prev), r=(hi-lo)||1, pt=12, pb=6;
+  const X=j=>j*W/N, Y=v=>pt+(hi-v)/r*(H-pt-pb);
+  const line=a.map((v,j)=>(j?'L':'M')+X(j).toFixed(1)+','+Y(v).toFixed(1)).join('');
+  const upc=a.at(-1)>=d.prev?'var(--up)':'var(--down)';
+  let hatch=''; for(let x=0;x<=X(a.length-1);x+=6) hatch+=`M${x},${H}V${Y(a[Math.min(a.length-1,Math.round(x/W*N))]).toFixed(1)}`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path d="${hatch}" stroke="var(--ln)" stroke-width="1.4"/><line x1="0" x2="${W}" y1="${Y(d.prev)}" y2="${Y(d.prev)}" stroke="var(--mu)" stroke-dasharray="3 4" stroke-width="1"/><text x="${W-4}" y="${Y(d.prev)-5}" text-anchor="end" font-size="11" fill="var(--mu)">Prev close ${fmt(d.prev)}</text><path d="${line}" fill="none" stroke="var(--tx)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${X(a.length-1)}" cy="${Y(a.at(-1))}" r="4" fill="${upc}"/><g id="mHov" visibility="hidden"><line id="mHl" y1="0" y2="${H}" stroke="var(--mu)" stroke-dasharray="2 3"/><circle id="mHc" r="5" fill="var(--cd)" stroke="var(--tx)" stroke-width="2"/></g>`;
+  $('mX').innerHTML=(W<520?[0,188,375]:[0,75,150,225,300,375]).map(j=>`<span>${tlabel(ix,j)}</span>`).join('');
+  svg.onpointermove=e=>{
+    const b=svg.getBoundingClientRect(), j=Math.max(0,Math.min(a.length-1,Math.round((e.clientX-b.left)/b.width*N))), v=a[j];
+    $('mHov').setAttribute('visibility','visible'); $('mHl').setAttribute('x1',X(j)); $('mHl').setAttribute('x2',X(j)); $('mHc').setAttribute('cx',X(j)); $('mHc').setAttribute('cy',Y(v));
+    const tip=$('mTip'); tip.hidden=false;
+    tip.innerHTML=`<span class="t">${esc(ix.name)} · ${tlabel(ix,j)}</span><div><span>Price</span><b>${fmt(v)}</b></div><div><span>Vs prev close</span><b class="${v>=d.prev?'up':'down'}">${sgn(pct(v,d.prev))}</b></div><div><span>Vs open</span><b class="${v>=a[0]?'up':'down'}">${sgn(pct(v,a[0]))}</b></div>`;
+    const x=X(j)/W*b.width; tip.style.left=Math.min(Math.max(0,x+14),b.width-tip.offsetWidth)+'px'; tip.style.top='8px';
+    if(x+14+tip.offsetWidth>b.width) tip.style.left=Math.max(0,x-14-tip.offsetWidth)+'px';
+  };
+  svg.onpointerleave=()=>{ $('mHov').setAttribute('visibility','hidden'); $('mTip').hidden=true; };
+}
+const mro=new ResizeObserver(()=>{ if(me&&!$('dash').hidden) drawM(); }); mro.observe($('mWrap'));
+$('mTabs').onclick=e=>{ const b=e.target.closest('[data-i]'); if(b){ dIdx=b.dataset.i; paintMarket(); } };
+function paintStatus(){
+  const run=sim&&!sim.ended, s=sim&&STRATS.find(x=>x.id===sim.s), ix=sim&&IDX.find(x=>x.id===sim.i);
+  $('aPill').innerHTML=sim?`<span>${run?'Running':'Last run'}: <b>${esc(s.name)}</b> on <b>${esc(ix.name)}</b></span><em class="tag dot ${run?'g':''}">${run?'Live':'Stopped'}</em>`:`<span>No algo has run yet</span><em class="tag">Idle</em>`;
+  const w=hist.filter(t=>t.p>0).length, sl=hist.filter(t=>t.why==='stop loss hit').length, l=hist.filter(t=>t.p<=0&&t.why!=='stop loss hit').length, op=sim&&sim.pos?1:0;
+  const parts=[['Profit trades',w,'var(--acc)'],['Loss trades',l,'var(--acc2)'],['Stop losses hit',sl,'var(--accs)'],['Open position',op,'var(--gray)']];
+  const tot=w+l+sl+op;
+  $('aBlocks').innerHTML=tot?parts.filter(p=>p[1]).map(p=>`<i style="flex:${p[1]};background-color:${p[2]}" title="${p[0]}: ${p[1]}"></i>`).join(''):'<i style="flex:1;background-color:var(--soft)"></i>';
+  const rk=(sim&&sim.risk)||risk(), lossToday=Math.max(0,-(sum(hist.filter(t=>isToday(t.d)))+(sim&&sim.pos?(sim.px.at(-1)-sim.entry)*sim.pos*qty():0))), used=Math.min(100,lossToday/rk.day*100);
+  $('aCap').innerHTML=`<div class="t"><span>Daily loss cap used</span><b>${inr(lossToday)} of ${inr(rk.day)}</b></div><div class="meter" role="img" aria-label="${Math.round(used)}% of daily loss cap used"><i style="width:${used.toFixed(1)}%;background:${used>=75?'var(--down)':used>=40?'var(--acc2)':'var(--acc)'}"></i></div><div class="t"><span>Stop loss per trade</span><b>${rk.sl}%</b></div><div class="t"><span>Lots per trade</span><b>${rk.lots}</b></div>`;
+  $('aLeg').innerHTML=parts.map(p=>`<div><i style="background:${p[2]}"></i>${p[0]}<b>${p[1]}</b></div>`).join('');
+}
+function spark(ix){ const a=mdata(ix).pts, lo=Math.min(...a), hi=Math.max(...a), r=(hi-lo)||1; const st=Math.max(1,Math.floor(a.length/40)); const p=a.filter((_,j)=>j%st===0||j===a.length-1); return `<svg viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true"><path d="${p.map((v,j)=>(j?'L':'M')+(j*64/(p.length-1)).toFixed(1)+','+(2+(hi-v)/r*20).toFixed(1)).join('')}" fill="none" stroke="${a.at(-1)>=mdata(ix).prev?'var(--up)':'var(--down)'}" stroke-width="1.5"/></svg>`; }
+function paintWatch(){
+  const m=mkt(); $('mkStat').textContent=m.short; $('mkStat').className='tag dot '+(m.open?'g':'');
+  $('watch').innerHTML=WATCH.map(ix=>{ const d=mdata(ix), v=d.pts.at(-1), c=pct(v,d.prev);
+    return `<button type="button" ${IDX.some(i=>i.id===ix.id)?`data-i="${ix.id}"`:'disabled style="cursor:default"'}><span><b>${esc(ix.name)}</b><small>${esc(ix.ex)}${ix.crypto?' · 24h':''}</small></span>${spark(ix)}<span class="px"><span>${fmt(v)}</span><small class="${c>=0?'up':'down'}">${sgn(c)}</small></span></button>`; }).join('');
+}
+$('watch').onclick=e=>{ const b=e.target.closest('[data-i]'); if(b){ dIdx=b.dataset.i; paintMarket(); $('mTabs').scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+let insAct={};
+function paintIns(){
+  const out=[]; insAct={};
+  if(hist.length){
+    const by={}; hist.forEach(t=>{ (by[t.s]=by[t.s]||[]).push(t); });
+    const best=Object.entries(by).sort((a,b)=>sum(b[1])-sum(a[1]))[0], st=STRATS.find(x=>x.id===best[0]), ts=best[1], tot=sum(ts), wr=Math.round(ts.filter(t=>t.p>0).length/ts.length*100);
+    insAct.a=()=>{ flt.s=st.id; fsBox.paint(); shown=50; paintHist(); show('hist'); };
+    insAct.b=()=>{ pick.s=st.id; persist(); renderChoices(); show('desk'); };
+    out.push(`<div class="ins"><div class="hd">${ICON.spark}${tot>=0?'Best performer':'Least bad so far'} · ${esc(st.name)}</div><p>${esc(st.name)} has ${tot>=0?'made':'lost'} ${inr(Math.abs(tot))} over ${ts.length} practice trade${ts.length===1?'':'s'}, with ${wr}% of them in profit.</p><div class="mini"><div><b>${wr}%</b><small>Win rate</small></div><div><b class="${tot>=0?'up':'down'}">${inr(tot)}</b><small>Total P&amp;L</small></div><div><b>${inr(tot/ts.length)}</b><small>Per trade</small></div></div><div class="acts"><button type="button" class="btn sm" data-a="a">See its trades</button><button type="button" class="btn sm blue" data-a="b">Run it again</button></div></div>`);
+    const sl=hist.filter(t=>t.why==='stop loss hit').length, r=Math.round(sl/hist.length*100), hi=r>40;
+    insAct.c=()=>{ show('desk'); renderChoices(); $('rSl').focus(); };
+    out.push(`<button type="button" class="sub" data-a="c"><span class="ic" style="background:${hi?'var(--downbg)':'var(--upbg)'};color:${hi?'var(--down)':'var(--up)'}">${hi?ICON.warn:ICON.shield}</span><span><small class="${hi?'down':'up'}">Stop losses · ${r}% of trades</small>${hi?'Often stopped out. Try a slightly wider stop loss.':'Your stop losses are doing their job.'}</span>${ICON.chev}</button>`);
+  } else {
+    const ix=IDX.find(i=>i.id==='NIFTY');
+    insAct.a=()=>{ show('desk'); renderChoices(); };
+    insAct.b=()=>{ if(pick.b==='Delta Exchange') pick.b=null; pick.i='NIFTY'; pick.s='trend'; persist(); renderChoices(); show('desk'); };
+    out.push(`<div class="ins"><div class="hd">${ICON.spark}Getting started</div><p>You haven't run an algo yet. A trend follower on Nifty 50 is a simple first run: one lot, tight stop loss.</p><div class="mini"><div><b>${ix.lot}</b><small>Nifty lot size</small></div><div><b>${risk().sl}%</b><small>Stop loss</small></div><div><b>${inr(risk().day)}</b><small>Daily loss cap</small></div></div><div class="acts"><button type="button" class="btn sm" data-a="a">Set up algo</button><button type="button" class="btn sm blue" data-a="b">Use this setup</button></div></div>`);
+  }
+  const mv=IDX.filter(i=>!i.crypto).map(i=>{const d=mdata(i); return [i,pct(d.pts.at(-1),d.prev)];}).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+  insAct.d=()=>{ dIdx=mv[0].id; paintMarket(); };
+  out.push(`<button type="button" class="sub" data-a="d"><span class="ic" style="background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)">${mv[1]>=0?ICON.up:ICON.dn}</span><span><small style="color:var(--acc)">Biggest mover · ${esc(mv[0].name)}</small>${mv[1]>=0?'Up':'Down'} ${Math.abs(mv[1]).toFixed(2)}% from the previous close (simulated).</span>${ICON.chev}</button>`);
+  $('ins').innerHTML=out.join(''); tagSet('insN',`${out.length} insights`,'');
+  $('insN').style.cssText='background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)';
+}
+$('ins').onclick=e=>{ const b=e.target.closest('[data-a]'); if(b&&insAct[b.dataset.a]) insAct[b.dataset.a](); };
+function paintActi(){
+  const rows=[];
+  if(sim&&sim.pos){ const ix=IDX.find(i=>i.id===sim.i), o=(sim.px.at(-1)-sim.entry)*sim.pos*qty();
+    rows.push(`<button type="button" data-run="1"><span class="ic">${sim.pos>0?ICON.up:ICON.dn}</span><span><b>${esc(ix.name)} · ${sim.pos>0?'Long':'Short'} ${qty()}</b><small>${esc(STRATS.find(x=>x.id===sim.s).name)} · open since ${sim.entryT}</small></span><span class="r"><em class="tag dot g">Open</em><span class="${o>=0?'up':'down'}">${inr(o)}</span></span></button>`); }
+  hist.map((t,k)=>({...t,k})).slice(-5).reverse().forEach(t=>{
+    const lab=t.why==='stop loss hit'?['Stop loss','r']:t.why==='target reached'?['Target','g']:t.p>0?['Profit','g']:['Loss','r'];
+    rows.push(`<button type="button" data-k="${t.k}"><span class="ic">${t.side==='Buy'?ICON.up:ICON.dn}</span><span><b>${esc(nm(IDX,t.i))} · ${t.side} ${t.q}</b><small>${esc(nm(STRATS,t.s))} · ${ago(t.d)}</small></span><span class="r"><em class="tag ${lab[1]}">${lab[0]}</em><span class="${t.p>=0?'up':'down'}">${inr(t.p)}</span></span></button>`); });
+  $('acti').innerHTML=rows.slice(0,5).join('')||'<p class="empty">No trades yet. Start an algo and each trade shows up here.</p>';
+}
+$('acti').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.run){ paint(); show('run'); } else openTrade(+b.dataset.k); };
+$('toRun').onclick=()=>{ if(sim){ paint(); show('run'); } else { renderChoices(); show('desk'); } };
+$('toHist').onclick=()=>{ shown=50; paintHist(); show('hist'); };
+$('newAlgo').onclick=$('setupGo').onclick=()=>{ renderChoices(); show('desk'); };
+setInterval(()=>{ if(me&&!$('dash').hidden&&!(sim&&!sim.ended)) paintDash(); },60000);
+
+// header search: jump straight to an index or strategy
+const srch=combo($('cSearchBox'),{id:'cSearch',label:'Search indices and strategies',hint:'Search index or strategy',
+  options:()=>[...IDX.map(i=>({id:'i:'+i.id,name:i.name,key:i.id+' '+i.ex,sub:'Index · '+i.ex})),...STRATS.map(x=>({id:'s:'+x.id,name:x.name,key:x.tag,sub:'Strategy · '+x.tag}))],
+  get:()=>null,
+  set:v=>{ const [k,id]=v.split(':');
+    if(k==='i'){ const ix=IDX.find(i=>i.id===id); if(ix.crypto) pick.b='Delta Exchange'; else if(pick.b==='Delta Exchange') pick.b=null; pick.i=id; dIdx=id; }
+    else pick.s=id;
+    persist(); renderChoices(); show('desk'); }});
+$('cSearchBox').querySelector('.box').insertAdjacentHTML('afterbegin','<svg class="srch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>');
 
 const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
 })();
