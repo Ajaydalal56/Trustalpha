@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trust Alpha</title>
@@ -462,21 +462,29 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
   {
     const f = document.getElementById('cform'), out = document.getElementById('sent'), btn = f.querySelector('button');
     const say = t => { out.textContent = t; out.style.display = 'block'; };
+    if (/[?&]sent=1/.test(location.search)) say('Thanks. Your message has been sent. We’ll reply soon.');
     f.addEventListener('submit', async e => {
       e.preventDefault();
       if (f.elements['_honey'].value) { f.reset(); say('Thanks. Your message has been sent.'); return; }
       const d = { name: f.elements['name'].value.trim(), email: f.elements['email'].value.trim(), division: f.elements['topic'].value, message: f.elements['message'].value.trim().slice(0, 5000) };
       if (!d.name || !d.email || !d.message) { say('Please fill in your name, email and message.'); return; }
       btn.disabled = true; btn.textContent = 'Sending…';
+      const fields = { ...d, _subject: 'Website enquiry: ' + d.division, _replyto: d.email, _template: 'table', _captcha: 'false' };
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
       try {
-        const r = await fetch('https://formsubmit.co/ajax/trustalpha.in@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...d, _subject: 'Website enquiry: ' + d.division, _replyto: d.email, _template: 'table', _captcha: 'false' }) });
+        const r = await fetch('https://formsubmit.co/ajax/trustalpha.in@gmail.com', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(fields) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed');
         f.reset(); say('Thanks, ' + d.name + '. Your message has been sent. We’ll reply to ' + d.email + '.');
       } catch (err) {
-        say('Sorry, the message could not be sent from here. Please email us at trustalpha.in@gmail.com.');
-      } finally { btn.disabled = false; btn.textContent = 'Send message'; }
+        // Quick send didn't answer in time: fall back to a normal form post, which goes to FormSubmit's own page and back.
+        say('Still sending, one moment…');
+        const pf = document.createElement('form'); pf.method = 'POST'; pf.action = 'https://formsubmit.co/trustalpha.in@gmail.com'; pf.style.display = 'none';
+        for (const [k, v] of Object.entries({ ...fields, _next: 'https://trustalpha.in/?sent=1#contact' })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; pf.appendChild(i); }
+        document.body.appendChild(pf); pf.submit(); return;
+      } finally { clearTimeout(timer); }
+      btn.disabled = false; btn.textContent = 'Send message';
     });
   }
 }
