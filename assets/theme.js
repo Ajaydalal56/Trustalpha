@@ -1,7 +1,7 @@
 (function () {
-  // White by day (6 AM to 6 PM, visitor's local time), black by night.
+  // Always the white (day) look.
   function apply() {
-    var h = new Date().getHours(), mode = (h >= 6 && h < 18) ? 'day' : 'night';
+    var mode = 'day';
     var root = document.documentElement;
     if (root.getAttribute('data-tm') !== mode) root.setAttribute('data-tm', mode);
     var meta = document.querySelector('meta[name="theme-color"]');
