@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trust Alpha</title>
 <meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with seven businesses: Capital (financial markets), Consultancy (including AI), Global (export-import), Realty, Contracts (state and district government contracts), Research and Stays (hotels and Airbnb flats), plus a stock market section and contact form. White by day and black by night with gold accents, the gold alpha-arrow logo, serif headings and photos for each business. Conglomerate or holding company homepage.">
@@ -286,6 +288,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       </div>
       <label for="ctopic">Division<select id="ctopic" name="topic"></select></label>
       <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button class="btn solid" type="submit" style="justify-self:start">Send message</button>
       <p id="sent" role="status" aria-live="polite"></p>
     </form>
@@ -461,7 +464,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     const say = t => { out.textContent = t; out.style.display = 'block'; };
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const d = { name: f.elements['name'].value.trim(), email: f.elements['email'].value.trim(), division: f.elements['topic'].value, message: f.elements['message'].value.trim() };
+      if (f.elements['_honey'].value) { f.reset(); say('Thanks. Your message has been sent.'); return; }
+      const d = { name: f.elements['name'].value.trim(), email: f.elements['email'].value.trim(), division: f.elements['topic'].value, message: f.elements['message'].value.trim().slice(0, 5000) };
       if (!d.name || !d.email || !d.message) { say('Please fill in your name, email and message.'); return; }
       btn.disabled = true; btn.textContent = 'Sending…';
       try {
