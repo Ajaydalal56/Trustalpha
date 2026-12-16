@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustAlpha Capital · Trading desk</title>
 <meta name="claude:search" content="Practice trading desk for TrustAlpha Capital. Each person signs in, picks a trading strategy and an Indian index, sets risk limits and starts an algo that paper-trades on simulated prices with a live chart, activity log and trade list. Clean white card dashboard (black at night) with a sidebar, KPI row, market overview chart, algo status, market watch, insights and recent activity. Algo trading dashboard demo.">
@@ -304,7 +306,7 @@ html[data-tm] body .btn.stop:hover{color:#fff}
         <label>Password<input id="fPass" type="password" autocomplete="current-password" required minlength="6"></label>
         <p class="err" id="err" aria-live="polite"></p>
         <button class="btn solid" id="authBtn" type="submit">Sign in</button>
-        <p class="mute" style="font-size:13px">Practice mode. Prices are simulated and no real orders are placed. Accounts are saved only in this browser.</p>
+        <p class="mute" style="font-size:13px">Practice mode. Prices are simulated and no real orders are placed. Accounts are saved only in this browser. Please don’t reuse a password you use anywhere else.</p>
       </form>
     </div>
   </section>
@@ -568,6 +570,15 @@ async function hash(s){
   if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
   let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))|0; return 'x'+h;
 }
+// Salted, slow hash for new and upgraded accounts (practice accounts live only in this browser).
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function slowHash(pass, salt){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode(salt), iterations:150000}, k, 256));
+}
+const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+async function checkPass(rec, email, pass){ return rec.v===2 ? (await slowHash(pass, rec.s))===rec.h : (await hash(email+':'+pass))===rec.h; }
+if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch(e) { document.documentElement.style.display='none'; } }
 let me = null; // {email,name,setup}
 const userKey = () => 'ta_state_'+me.email;
 
@@ -579,12 +590,16 @@ $('auth').onsubmit = async e => {
   const email=$('fEmail').value.trim().toLowerCase(), pass=$('fPass').value, name=$('fName').value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return $('err').textContent='Please enter a valid email.';
   if (pass.length<6) return $('err').textContent='Password needs at least 6 characters.';
-  const u=users(), h=await hash(email+':'+pass);
+  const u=users(), canSlow=!!(crypto.subtle&&crypto.getRandomValues);
   if (mode==='up'){
     if (u[email]) return $('err').textContent='That email already has an account. Sign in instead.';
     if (!name) return $('err').textContent='Please add your name.';
-    u[email]={name,h}; saveUsers(u);
-  } else if (!u[email] || u[email].h!==h) return $('err').textContent='Email or password is wrong.';
+    if (canSlow){ const salt=newSalt(); u[email]={name,v:2,s:salt,h:await slowHash(pass,salt)}; } else u[email]={name,h:await hash(email+':'+pass)};
+    saveUsers(u);
+  } else {
+    if (!u[email] || !(await checkPass(u[email],email,pass))) return $('err').textContent='Email or password is wrong.';
+    if (u[email].v!==2 && canSlow){ const salt=newSalt(); Object.assign(u[email],{v:2,s:salt,h:await slowHash(pass,salt)}); saveUsers(u); }
+  }
   LS.setItem(SESSION,email); enter(email);
 };
 $('logout').onclick=$('logout2').onclick=()=>{ stopAlgo(true); sim=null; hist=[]; LS.removeItem(SESSION); me=null; show('login'); $('auth').reset(); };
