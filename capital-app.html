@@ -142,6 +142,7 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
 </style>
 <link rel="stylesheet" href="assets/theme.css">
 <script src="assets/theme.js"></script>
+<script src="assets/db-config.js"></script>
 </head>
 <body>
 <header>
@@ -152,7 +153,7 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
     <button class="btn" id="logout" hidden>Sign out</button>
   </nav>
 </header>
-<div class="demo" role="note">Practice mode. Prices are simulated and no real orders are placed. Accounts and trade history are saved only in this browser.</div>
+<div class="demo" role="note" id="demo">Practice mode. Prices are simulated and no real orders are placed. Accounts and trade history are saved only in this browser.</div>
 
 <main>
   <!-- LOGIN -->
@@ -179,6 +180,14 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
         <label>Password<input id="fPass" type="password" autocomplete="current-password" required minlength="6"></label>
         <p class="err" id="err" aria-live="polite"></p>
         <button class="btn solid" id="authBtn" type="submit">Sign in</button>
+        <button class="lnk" id="forgot" type="button" hidden>Forgot password?</button>
+        <p class="mute" id="authNote" aria-live="polite"></p>
+      </form>
+      <form id="reset" novalidate hidden style="display:grid;gap:14px">
+        <h2>Choose a new password</h2>
+        <label>New password<input id="fNew" type="password" autocomplete="new-password" required minlength="8"></label>
+        <p class="err" id="resetErr" aria-live="polite"></p>
+        <button class="btn solid" type="submit">Save password</button>
       </form>
     </div>
   </section>
@@ -188,6 +197,8 @@ footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);text-align:ce
     <button type="button" data-v="run" id="vRun">Live desk</button>
     <button type="button" data-v="hist">Trade history</button>
   </div>
+
+  <p class="mute" id="sync" role="status" style="margin:-16px 0 22px;font-size:14px" hidden></p>
 
   <!-- SETUP -->
   <section id="desk" aria-labelledby="dh">
@@ -343,6 +354,7 @@ function setMode(m){ mode=m; $('tIn').setAttribute('aria-selected',m==='in'); $(
 $('tIn').onclick=()=>setMode('in'); $('tUp').onclick=()=>setMode('up');
 $('auth').onsubmit = async e => {
   e.preventDefault();
+  if (DB) return cloudAuth();
   const email=$('fEmail').value.trim().toLowerCase(), pass=$('fPass').value, name=$('fName').value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return $('err').textContent='Please enter a valid email.';
   if (pass.length<6) return $('err').textContent='Password needs at least 6 characters.';
@@ -354,28 +366,138 @@ $('auth').onsubmit = async e => {
   } else if (!u[email] || u[email].h!==h) return $('err').textContent='Email or password is wrong.';
   LS.setItem(SESSION,email); enter(email);
 };
-$('logout').onclick=()=>{ stopAlgo(true); sim=null; hist=[]; LS.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
+$('logout').onclick=async()=>{ stopAlgo(true); if(DB) await cloudSignOut(); sim=null; hist=[]; LS.removeItem(SESSION); me=null; show('login'); $('who').hidden=$('logout').hidden=true; $('auth').reset(); };
 
 function show(id){
-  $('views').hidden = id==='login'; $('vRun').disabled = !sim;
+  $('views').hidden = id==='login'; $('sync').hidden = id==='login'||!DB; $('vRun').disabled = !sim;
   document.querySelectorAll('#views button').forEach(b=>b.dataset.v===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   for (const s of ['login','desk','run','hist']) $(s).style.display = s===id ? (s==='login'?'grid':'block') : 'none'; scrollTo(0,0);
 }
 $('views').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; if(b.dataset.v==='desk') renderChoices(); if(b.dataset.v==='run') paint(); if(b.dataset.v==='hist'){ shown=50; paintHist(); } show(b.dataset.v); };
 
+// ---- real accounts (Supabase), used when assets/db-config.js is filled in ----
+// Trades are written to this browser first, marked n:1, then copied to the account and unmarked.
+let DB=null, pushing=false, setupTimer=null, setupSaved='';
+const toRow=t=>({id:t.id,user_id:me.uid,traded_at:t.d?new Date(t.d).toISOString():null,index_id:t.i,strategy_id:t.s,side:t.side,qty:t.q,entry:t.e,exit:t.x,stop_loss:t.sl??null,target:t.tg??null,closed_by:t.why,pnl:t.p,market_in:t.t1||null,market_out:t.t2||null,events:t.ev||[]});
+const fromRow=r=>({id:r.id,d:r.traded_at?Date.parse(r.traded_at):0,i:r.index_id,s:r.strategy_id,side:r.side,q:+r.qty,e:+r.entry,x:+r.exit,sl:r.stop_loss==null?null:+r.stop_loss,tg:r.target==null?null:+r.target,why:r.closed_by,p:+r.pnl,t1:r.market_in||'',t2:r.market_out||'',ev:r.events||[]});
+function syncNote(t){
+  const n=hist.filter(x=>x.n).length;
+  $('sync').textContent = t || (n?`${n} trade${n===1?'':'s'} saved on this device, waiting to reach your account.`:'All trades are saved to your account.');
+}
+const saved=k=>JSON.parse(LS.getItem(k)||'[]');
+async function push(){
+  if(pushing||!me) return; pushing=true; const uid=me.uid, key=histKey();
+  try{
+    for(;;){
+      const wait=saved(key).filter(t=>t.n).slice(0,200); if(!wait.length) break;
+      const {error}=await DB.from('trades').upsert(wait.map(toRow),{onConflict:'id',ignoreDuplicates:true});
+      if(error) throw error;
+      if(!me||me.uid!==uid) break;
+      const done=new Set(wait.map(t=>t.id)), all=saved(key); all.forEach(t=>{ if(done.has(t.id)) delete t.n; });
+      LS.setItem(key,JSON.stringify(all)); hist=all;
+    }
+  }catch(e){ console.warn('Trades not synced yet:',e.message); }
+  pushing=false; if(me) syncNote();
+}
+setInterval(()=>{ if(DB&&me&&hist.some(t=>t.n)) push(); },30000);
+addEventListener('online',()=>{ if(DB&&me) push(); });
+const setupNow=()=>({s:pick.s,i:pick.i,b:pick.b,risk:risk()});
+function saveSetup(){
+  clearTimeout(setupTimer);
+  if(JSON.stringify(setupNow())===setupSaved) return;
+  setupTimer=setTimeout(flushSetup,1200);
+}
+async function flushSetup(){
+  clearTimeout(setupTimer); if(!me) return; const v=setupNow(), j=JSON.stringify(v); if(j===setupSaved) return;
+  const {error}=await DB.from('desk_settings').upsert({user_id:me.uid,settings:v,updated_at:new Date().toISOString()});
+  if(!error) setupSaved=j;
+}
+async function pull(who){
+  const hk='ta_hist_'+who.email, sk='ta_state_'+who.email, st=JSON.parse(LS.getItem(sk)||'{}');
+  const set=await DB.from('desk_settings').select('settings').maybeSingle(); if(set.error) throw set.error;
+  const rows=[]; for(let from=0;;from+=1000){
+    const {data,error}=await DB.from('trades').select('*').order('id').range(from,from+999); if(error) throw error;
+    rows.push(...data); if(data.length<1000) break;
+  }
+  const have=new Set(rows.map(r=>r.id));
+  // trades made in this browser that the account does not hold yet, older browser-only ones included
+  let local=saved(hk); if(!LS.getItem(hk)&&st.sim&&st.sim.trades.length) local=oldTrades(st);
+  local=local.filter(t=>(t.n||!t.id)&&!have.has(t.id)).map(t=>({...t,id:t.id||crypto.randomUUID(),n:1}));
+  LS.setItem(hk,JSON.stringify([...rows.map(fromRow),...local].sort((a,b)=>a.d-b.d)));
+  if(set.data&&!st.running) LS.setItem(sk,JSON.stringify({...st,...set.data.settings}));
+  setupSaved=set.data?JSON.stringify(set.data.settings):'';
+}
+async function cloudBegin(user){
+  const who={email:user.email,name:(user.user_metadata&&user.user_metadata.name)||user.email.split('@')[0],uid:user.id};
+  let off=false; try{ await pull(who); }catch(e){ off=true; console.warn('Could not load the account:',e.message); }
+  begin(who); syncNote(off?'Could not reach your account just now. Showing what is saved on this device.':''); if(!off) push();
+}
+async function cloudAuth(){
+  const email=$('fEmail').value.trim().toLowerCase(), password=$('fPass').value, name=$('fName').value.trim(), err=t=>$('err').textContent=t;
+  err(''); $('authNote').textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(email)) return err('Please enter a valid email.');
+  if(mode==='up'&&!name) return err('Please add your name.');
+  if(mode==='up'&&password.length<8) return err('Password needs at least 8 characters.');
+  if(!password) return err('Please enter your password.');
+  $('authBtn').disabled=true;
+  try{
+    const {data,error}= mode==='up' ? await DB.auth.signUp({email,password,options:{data:{name:name.slice(0,80)},emailRedirectTo:location.origin+location.pathname}}) : await DB.auth.signInWithPassword({email,password});
+    if(error) return err(authMsg(error));
+    if(!data.session){ setMode('in'); $('authNote').textContent=`Check ${email} for a link to confirm your account, then sign in. If you already have an account, just sign in.`; return; }
+    await cloudBegin(data.user);
+  }catch(e){ err('Could not reach the server. Check your connection and try again.'); }
+  finally{ $('authBtn').disabled=false; }
+}
+function authMsg(e){
+  return {invalid_credentials:'Email or password is wrong.',email_not_confirmed:'Please confirm your email first, using the link we sent you.',user_already_exists:'That email already has an account. Sign in instead.',weak_password:'Please choose a stronger password.',over_email_send_rate_limit:'Too many emails sent just now. Please try again in an hour.',over_request_rate_limit:'Too many tries. Please wait a few minutes.',signup_disabled:'New accounts are closed right now.',same_password:'That is your current password. Choose a new one.'}[e.code] || (e.name==='AuthRetryableFetchError'?'Could not reach the server. Check your connection and try again.':'Something went wrong: '+e.message);
+}
+async function cloudSignOut(){
+  await Promise.all([push(),flushSetup()]).catch(()=>{});
+  // leave nothing behind on a shared computer, unless a trade has not reached the account yet
+  if(!saved(histKey()).some(t=>t.n)){ LS.removeItem(histKey()); LS.removeItem(userKey()); }
+  clearTimeout(setupTimer); setupSaved=''; await DB.auth.signOut({scope:'local'}).catch(()=>{});
+}
+$('forgot').onclick=async()=>{
+  if(!DB) return;   const email=$('fEmail').value.trim().toLowerCase(); $('err').textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(email)) return $('err').textContent='Type your email above first, then choose Forgot password.';
+  const {error}=await DB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error) $('err').textContent=authMsg(error); else $('authNote').textContent=`If ${email} has an account, a link to set a new password is on its way.`;
+};
+$('reset').onsubmit=async e=>{
+  e.preventDefault(); const password=$('fNew').value; if(password.length<8) return $('resetErr').textContent='Password needs at least 8 characters.';
+  const {data,error}=await DB.auth.updateUser({password}); if(error) return $('resetErr').textContent=authMsg(error);
+  resetting(false); cloudBegin(data.user);
+};
+function resetting(on){ $('reset').hidden=!on; $('auth').hidden=on; document.querySelector('#login .tabs').hidden=on; }
+async function cloudStart(){
+  const hash=new URLSearchParams(location.hash.slice(1)), recover=hash.get('type')==='recovery', bad=hash.get('error_description');
+  show('login'); $('demo').textContent='Practice mode. Prices are simulated and no real orders are placed.'; $('forgot').hidden=false; $('fPass').minLength=8;
+  $('authBtn').disabled=true;
+  try{
+    await new Promise((ok,no)=>{ const t=document.createElement('script'); t.src='assets/supabase-2.120.1.js'; t.onload=ok; t.onerror=()=>no(new Error('library')); document.head.append(t); });
+    DB=supabase.createClient(window.TA_DB.url,window.TA_DB.key);
+    const {data}=await DB.auth.getSession();
+    if(bad) $('err').textContent='That link has expired or was already used. Please ask for a new one.';
+    if(data.session&&recover) resetting(true); else if(data.session) await cloudBegin(data.session.user);
+    $('authBtn').disabled=false;
+  }catch(e){ $('err').textContent='Accounts are not available right now. Please refresh the page in a moment.'; console.warn(e); }
+}
+
 // ---- recorded trades: one list per account, kept across runs ----
 let hist=[], shown=50;
 const histKey = () => 'ta_hist_'+me.email;
+const oldTrades=st=>st.sim.trades.map(t=>({d:0,i:st.sim.i,s:st.sim.s,side:t.side,q:t.q,e:t.e,x:t.x,sl:null,tg:null,why:t.why,p:t.p,t1:t.t,t2:'',ev:[]})).reverse();
 function loadHist(st){
   const raw=LS.getItem(histKey()); hist=raw?JSON.parse(raw):[];
   if(!raw && st.sim && st.sim.trades.length){ // trades made before history existed
-    hist=st.sim.trades.map(t=>({d:0,i:st.sim.i,s:st.sim.s,side:t.side,q:t.q,e:t.e,x:t.x,sl:null,tg:null,why:t.why,p:t.p,t1:t.t,t2:'',ev:[]})).reverse();
+    hist=oldTrades(st);
     LS.setItem(histKey(), JSON.stringify(hist));
   }
 }
 function record(t){ // re-read first, so a second open tab does not overwrite trades
   const raw=LS.getItem(histKey()); if(raw) hist=JSON.parse(raw);
-  hist.push(t); LS.setItem(histKey(), JSON.stringify(hist));
+  if(DB){ t.id=crypto.randomUUID(); t.n=1; }
+  hist.push(t); LS.setItem(histKey(), JSON.stringify(hist)); if(DB) push();
   if($('hist').style.display==='block') paintHist();
 }
 const isToday = d => d && new Date(d).toDateString()===new Date().toDateString();
@@ -383,8 +505,11 @@ const sum = a => a.reduce((n,t)=>n+t.p,0);
 
 function enter(email){
   const u=users()[email]; if(!u){ LS.removeItem(SESSION); return; }
-  me={email,name:u.name};
-  $('who').hidden=$('logout').hidden=false; $('whoName').textContent=u.name; $('hello').textContent=u.name.split(' ')[0];
+  begin({email,name:u.name});
+}
+function begin(who){
+  me=who;
+  $('who').hidden=$('logout').hidden=false; $('whoName').textContent=me.name; $('hello').textContent=me.name.split(' ')[0];
   const st=JSON.parse(LS.getItem(userKey())||'{}');
   pick.s=st.s||null; pick.i=st.i||null; pick.b=st.b||null;
   if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; $('rTg').value=st.risk.tg||''; }
@@ -441,7 +566,7 @@ function renderChoices(){
 }
 $('brokers').onclick=e=>{const b=e.target.closest('[data-b]'); if(b){pick.b=b.dataset.b; persist(); renderChoices();}};
 const risk=()=>({cap:+$('rCap').value||500000, lots:Math.max(1,+$('rLots').value||1), sl:+$('rSl').value||.5, tg:Math.max(0,+$('rTg').value||0), day:+$('rDay').value||15000});
-function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, b:pick.b, risk:risk(), ...extra})); }
+function persist(extra={}){ if(!me) return; const prev=JSON.parse(LS.getItem(userKey())||'{}'); LS.setItem(userKey(), JSON.stringify({...prev, s:pick.s, i:pick.i, b:pick.b, risk:risk(), ...extra})); if(DB) saveSetup(); }
 $('start').onclick=()=>{ if(sim&&!sim.ended) stopAlgo(true,'You started a new run.'); persist(); startAlgo(); };
 $('back').onclick=()=>{ renderChoices(); show('desk'); };
 $('stop').onclick=()=>stopAlgo(false,'You stopped the algo.');
@@ -602,7 +727,8 @@ $('dl').onclick=()=>{
   a.download='trustalpha-practice-trades.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 
-const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
+if(window.TA_DB&&window.TA_DB.url&&window.TA_DB.key) cloudStart();
+else { const s=LS.getItem(SESSION); if(s) enter(s); else show('login'); }
 })();
 </script>
 </body>
