@@ -71,6 +71,11 @@ html[data-tm=night] .demo{color:#e3c27a}
 .lv th{font-size:12px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.05em}.lv td.p,.lv th.p{text-align:right;font-variant-numeric:tabular-nums}
 .lv td.p{font-weight:600;font-size:16px}.lv td.p.up{color:var(--up)}.lv td.p.down{color:var(--down)}
 .lv .x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:14px;padding:4px 6px}
+.lv td.q{white-space:nowrap;text-align:right}.lv td.q input{width:64px;min-height:34px;padding:0 6px;text-align:right}
+.lv .bs{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);font:600 13px Inter,sans-serif;cursor:pointer;margin-left:4px}
+.lv .bs.b{background:var(--upbg);color:var(--up);border-color:transparent}.lv .bs.s{background:var(--downbg);color:var(--down);border-color:transparent}
+.lv .bs:disabled{opacity:.4;cursor:not-allowed}.lv td.up{color:var(--up)}.lv td.down{color:var(--down)}
+.lv h3{font:600 15px Inter,sans-serif;margin:26px 0 0}
 .lv-st{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:12px}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
 .pad{padding:clamp(18px,2.2vw,24px)}
@@ -288,6 +293,7 @@ html[data-tm] body .btn.stop:hover{color:#fff}
 
 <link rel="stylesheet" href="assets/theme.css?v=2">
 <script src="assets/theme.js?v=2"></script>
+<script src="assets/strategies.js?v=1"></script>
 </head>
 <body>
 <!-- SIGNED OUT -->
@@ -463,10 +469,14 @@ html[data-tm] body .btn.stop:hover{color:#fff}
                   <option value="CDS">NSE currency</option><option value="BCD">BSE currency</option>
                 </select></div>
               <div class="sb"><label for="lvSym">Search any instrument</label><input id="lvSym" placeholder="Type a name or symbol, e.g. NIFTY 24000 CE" autocomplete="off"><div id="lvRes" class="lv-res" hidden></div></div>
+              <div class="ex"><label for="lvStrat">Strategy</label><select id="lvStrat"></select></div>
               <button type="button" class="btn" id="lvOut">Lock</button>
             </form>
             <div class="lv-hint" id="lvHint"></div>
-            <table><thead><tr><th>Watchlist</th><th class="p">Last price (₹)</th><th></th></tr></thead><tbody id="lvRows"></tbody></table>
+            <table><thead><tr><th>Watchlist</th><th class="p">Last price (₹)</th><th class="p">Paper trade</th><th></th></tr></thead><tbody id="lvRows"></tbody></table>
+            <h3>Open paper positions</h3>
+            <table><thead><tr><th>Instrument</th><th class="p">Qty</th><th class="p">Avg price</th><th class="p">Last</th><th class="p">P&amp;L (₹)</th><th></th></tr></thead><tbody id="lvPos"></tbody><tfoot id="lvPosF"></tfoot></table>
+            <p class="lv-hint">Paper trading only. Orders fill at the live Zerodha price and nothing is sent to Zerodha. Closed trades go to Trade history and the dashboard.</p>
             <div class="lv-st"><span id="lvSt">Connecting…</span><span>Updates every 5 seconds · up to 500 instruments</span></div>
           </div>
           <div class="lv-err" id="lvErr"></div>
@@ -1007,8 +1017,8 @@ let insAct={};
 function paintIns(){
   const out=[]; insAct={};
   if(hist.length){
-    const by={}; hist.forEach(t=>{ (by[t.s]=by[t.s]||[]).push(t); });
-    const best=Object.entries(by).sort((a,b)=>sum(b[1])-sum(a[1]))[0], st=STRATS.find(x=>x.id===best[0]), ts=best[1], tot=sum(ts), wr=Math.round(ts.filter(t=>t.p>0).length/ts.length*100);
+    const by={}; hist.forEach(t=>{ if(STRATS.some(x=>x.id===t.s)) (by[t.s]=by[t.s]||[]).push(t); });
+    const best=Object.entries(by).sort((a,b)=>sum(b[1])-sum(a[1]))[0]||['',hist], st=STRATS.find(x=>x.id===best[0])||{id:'all',name:'Your paper trades'}, ts=best[1], tot=sum(ts), wr=Math.round(ts.filter(t=>t.p>0).length/ts.length*100);
     insAct.a=()=>{ flt.s=st.id; fsBox.paint(); shown=50; paintHist(); show('hist'); };
     insAct.b=()=>{ pick.s=st.id; persist(); renderChoices(); show('desk'); };
     out.push(`<div class="ins"><div class="hd">${ICON.spark}${tot>=0?'Best performer':'Least bad so far'} · ${esc(st.name)}</div><p>${esc(st.name)} has ${tot>=0?'made':'lost'} ${inr(Math.abs(tot))} over ${ts.length} practice trade${ts.length===1?'':'s'}, with ${wr}% of them in profit.</p><div class="mini"><div><b>${wr}%</b><small>Win rate</small></div><div><b class="${tot>=0?'up':'down'}">${inr(tot)}</b><small>Total P&amp;L</small></div><div><b>${inr(tot/ts.length)}</b><small>Per trade</small></div></div><div class="acts"><button type="button" class="btn sm" data-a="a">See its trades</button><button type="button" class="btn sm blue" data-a="b">Run it again</button></div></div>`);
@@ -1074,24 +1084,37 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
     $("lvDot").hidden = !connected;
     $("lvTag").textContent = connected ? "Live · Zerodha" : "Zerodha";
   }
+  let rowSig = "";
   function rows() {
-    if (!wl.length) { $("lvRows").innerHTML = `<tr><td colspan="3" style="color:var(--mu);text-align:center;padding:26px 8px">Your watchlist is empty. Pick a market and search above to add instruments.</td></tr>`; return; }
+    const sig = wl.join("|");
+    if (wl.length && sig === rowSig && $("lvRows").querySelector("[data-q]")) { // same list: update prices in place, so typing a quantity isn't interrupted
+      $("lvRows").querySelectorAll("tr").forEach((tr, k) => {
+        const s = wl[k], v = px[s], pv = prevPx[s], c = tr.children[1];
+        c.textContent = v == null ? "–" : fmt(v);
+        c.className = "p " + (v != null && pv != null && v !== pv ? (v > pv ? "up" : "down") : "");
+        tr.querySelectorAll(".bs").forEach((b) => { b.disabled = v == null; });
+      });
+      return;
+    }
+    rowSig = sig;
+    if (!wl.length) { $("lvRows").innerHTML = `<tr><td colspan="4" style="color:var(--mu);text-align:center;padding:26px 8px">Your watchlist is empty. Pick a market and search above to add instruments.</td></tr>`; return; }
     $("lvRows").innerHTML = wl.map((s) => {
       const v = px[s], pv = prevPx[s], cl = v != null && pv != null && v !== pv ? (v > pv ? "up" : "down") : "";
-      return `<tr><td>${esc(s.replace(":", " · "))}</td><td class="p ${cl}">${v == null ? "–" : fmt(v)}</td><td><button type="button" class="x" data-s="${esc(s)}" aria-label="Remove">✕</button></td></tr>`;
+      return `<tr><td>${esc(s.replace(":", " · "))}</td><td class="p ${cl}">${v == null ? "–" : fmt(v)}</td><td class="q"><input type="number" min="1" step="1" value="${qtyOf[s] || 1}" data-q="${esc(s)}" aria-label="Quantity"><button type="button" class="bs b" data-buy="${esc(s)}" ${v == null ? "disabled" : ""}>Buy</button><button type="button" class="bs s" data-sell="${esc(s)}" ${v == null ? "disabled" : ""}>Sell</button></td><td><button type="button" class="x" data-s="${esc(s)}" aria-label="Remove">✕</button></td></tr>`;
     }).join("");
   }
   async function poll() {
     clearTimeout(t);
     if (!ok()) { connected = false; ui(); return; }
-    const syms = [...new Set([...wl, ...Object.values(LIVE_IDX)])];
+    const syms = [...new Set([...wl, ...Object.keys(pos()), ...Object.values(LIVE_IDX)])];
     try {
       const r = await fetch(`${WORKER}/ltp?symbols=${encodeURIComponent(syms.join(","))}`, { headers: { Authorization: `Bearer ${lv.session}` } });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) { lock("Please unlock live prices again."); return; }
       if (d.needConnect) { connected = false; ui(); t = setTimeout(poll, 30000); return; }
       if (!r.ok) throw new Error(d.error || "No prices");
-      prevPx = px; px = d.prices || {}; connected = true; ui(); rows(); liveOverview();
+      prevPx = px; px = d.prices || {}; connected = true; ui(); rows(); liveOverview(); paintPos();
+      if (!$("dash").hidden && openPnl()) paintDash();
       $("lvSt").textContent = "Live · " + new Date(d.at).toLocaleTimeString("en-IN"); $("lvErr").textContent = "";
     } catch (e) { $("lvSt").textContent = "Not updating"; $("lvErr").textContent = e.message; }
     t = setTimeout(poll, document.hidden ? 30000 : 5000);
@@ -1119,7 +1142,66 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
     } catch (err) { $("lvErr").textContent = err.message; }
   };
   $("lvOut").onclick = () => lock();
-  $("lvRows").onclick = (e) => { const b = e.target.closest("[data-s]"); if (!b) return; wl = wl.filter((x) => x !== b.dataset.s); saveWl(); rows(); };
+  $("lvRows").onclick = (e) => {
+    const bu = e.target.closest("[data-buy]"), se = e.target.closest("[data-sell]");
+    if (bu || se) { const s = (bu || se).dataset[bu ? "buy" : "sell"]; trade(s, bu ? 1 : -1, Math.max(1, Math.floor(+qtyOf[s] || 1))); return; }
+    const b = e.target.closest("[data-s]"); if (!b) return; wl = wl.filter((x) => x !== b.dataset.s); saveWl(); rows();
+  };
+  $("lvRows").oninput = (e) => { const i = e.target.closest("[data-q]"); if (i) qtyOf[i.dataset.q] = i.value; };
+  $("lvPos").onclick = (e) => { const b = e.target.closest("[data-close]"); if (!b) return; const p = pos()[b.dataset.close]; if (p) trade(b.dataset.close, p.q > 0 ? -1 : 1, Math.abs(p.q)); };
+
+  // ---- strategy picker: "Manual" plus anything in assets/strategies.js ----
+  const REG = Array.isArray(window.TA_STRATEGIES) ? window.TA_STRATEGIES : [];
+  $("lvStrat").innerHTML = `<option value="">Manual</option>` + REG.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+  $("lvStrat").value = LS.getItem("ta_live_strat") || "";
+  $("lvStrat").onchange = () => LS.setItem("ta_live_strat", $("lvStrat").value);
+  const stratName = () => { const x = REG.find((y) => y.id === $("lvStrat").value); return x ? x.name : "Manual paper trade"; };
+
+  // ---- paper positions (per practice account, in this browser) ----
+  const qtyOf = {};
+  const posKey = () => "ta_paper_pos_" + (me ? me.email : "");
+  const pos = () => JSON.parse(LS.getItem(posKey()) || "{}");
+  const savePos = (o) => LS.setItem(posKey(), JSON.stringify(o));
+  const tnow = () => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  function trade(s, dir, q) {
+    const price = px[s];
+    if (!me || price == null || !connected) { $("lvErr").textContent = "No live price yet for " + s + ". Connect Zerodha first."; return; }
+    const all = pos(), p = all[s] || { q: 0, avg: 0, t: tnow(), d: Date.now() };
+    let left = q;
+    if (p.q && Math.sign(p.q) !== dir) { // closing (part of) an existing position
+      const c = Math.min(left, Math.abs(p.q)), side = p.q > 0 ? "Buy" : "Sell";
+      const pnl = (price - p.avg) * c * Math.sign(p.q);
+      record({ d: Date.now(), i: s, s: p.s || "Manual paper trade", side, q: c, e: p.avg, x: price, sl: null, tg: null, why: "closed manually", p: pnl, t1: p.t, t2: tnow(), ev: [] });
+      p.q += c * dir; left -= c;
+      if (!p.q) p.avg = 0;
+    }
+    if (left > 0) { // opening or adding
+      if (!p.q) { p.t = tnow(); p.d = Date.now(); p.s = stratName(); }
+      p.avg = (p.avg * Math.abs(p.q) + price * left) / (Math.abs(p.q) + left);
+      p.q += left * dir;
+    }
+    if (p.q) all[s] = p; else delete all[s];
+    savePos(all); $("lvErr").textContent = "";
+    $("lvSt").textContent = `${dir > 0 ? "Bought" : "Sold"} ${q} ${s} at ${fmt(price)} (paper)`;
+    paintPos(); if (typeof paintDash === "function" && !$("dash").hidden) paintDash();
+  }
+  function openPnl() { let n = 0; const all = pos(); for (const [s, p] of Object.entries(all)) if (px[s] != null) n += (px[s] - p.avg) * p.q; return n; }
+  function paintPos() {
+    const all = Object.entries(pos());
+    $("lvPos").innerHTML = all.length ? all.map(([s, p]) => {
+      const l = px[s], u = l == null ? null : (l - p.avg) * p.q;
+      return `<tr><td>${esc(s.replace(":", " · "))} <em class="tag ${p.q > 0 ? "g" : "r"}">${p.q > 0 ? "Long" : "Short"}</em></td><td class="p">${Math.abs(p.q)}</td><td class="p">${fmt(p.avg)}</td><td class="p">${l == null ? "–" : fmt(l)}</td><td class="p ${u > 0 ? "up" : u < 0 ? "down" : ""}">${u == null ? "–" : inr(u)}</td><td><button type="button" class="bs" data-close="${esc(s)}" ${l == null || !connected ? "disabled" : ""}>Close</button></td></tr>`;
+    }).join("") : `<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:22px 8px">No open paper positions. Use Buy or Sell on your watchlist.</td></tr>`;
+    const u = openPnl();
+    $("lvPosF").innerHTML = all.length ? `<tr><td colspan="4">Open P&amp;L</td><td class="p ${u > 0 ? "up" : u < 0 ? "down" : ""}"><b>${inr(u)}</b></td><td></td></tr>` : "";
+  }
+  // open paper P&L also counts in the dashboard's Overall and Today's P&L
+  const _pd = paintDash; paintDash = function () {
+    _pd(); if (!me) return;
+    const mo = openPnl(); if (!mo) return;
+    const so = sim && sim.pos ? (sim.px.at(-1) - sim.entry) * sim.pos * qty() : 0;
+    money("dAll", sum(hist) + so + mo); money("dDay", sum(hist.filter((t) => isToday(t.d))) + so + mo);
+  };
 
   // instrument search: the full Zerodha list for the chosen market
   const inst = {}; let hits = [], sel = 0, deb;
@@ -1162,7 +1244,8 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
   document.addEventListener("click", (e) => { if (!e.target.closest(".sb")) $("lvRes").hidden = true; });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ok()) poll(); });
 
-  ui(); rows(); if (ok()) poll();
+  $("views").addEventListener("click", () => setTimeout(paintPos, 0));
+  ui(); rows(); paintPos(); if (ok()) poll();
 })();
 
 })();
