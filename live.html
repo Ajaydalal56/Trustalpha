@@ -19,7 +19,7 @@ h1{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px;font-weight:600}.sub{color:va
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
 input:focus{outline:2px solid var(--gold);outline-offset:-1px}
-button{font:inherit;font-weight:600;padding:11px 18px;border-radius:9px;border:0;background:#111;color:#fff;cursor:pointer}
+button,.btn{display:inline-block;text-decoration:none;font:inherit;font-weight:600;padding:11px 18px;border-radius:9px;border:0;background:#111;color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
 .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
 .err{color:var(--down);font-size:14px;margin-top:10px;min-height:1em}
@@ -40,7 +40,7 @@ td .x{border:0;background:none;color:var(--mute);padding:0 4px;font-weight:400;c
 </header>
 <main>
   <h1>Live prices</h1>
-  <p class="sub">Private page for the TrustAlpha team. Prices come from our Groww account.</p>
+  <p class="sub">Private page for the TrustAlpha team. Prices come from our Zerodha account.</p>
 
   <section id="login" class="card">
     <form id="lf" class="row">
@@ -50,9 +50,16 @@ td .x{border:0;background:none;color:var(--mute);padding:0 4px;font-weight:400;c
     <div class="err" id="lerr"></div>
   </section>
 
+  <section id="connect" class="card hide" style="margin-bottom:16px">
+    <div class="row" style="align-items:center">
+      <div><strong>Zerodha isn't connected today.</strong><br><span style="color:var(--mute);font-size:14px">Zerodha needs one login each morning. Click below, log in to Kite, and you'll come straight back here.</span></div>
+      <a id="kbtn" class="btn" href="#">Connect Zerodha</a>
+    </div>
+  </section>
+
   <section id="desk" class="card hide">
     <form id="af" class="row">
-      <div><label for="sym">Add a stock or index</label><input id="sym" placeholder="e.g. NSE_RELIANCE or BSE_SENSEX" autocomplete="off"></div>
+      <div><label for="sym">Add a stock or index</label><input id="sym" placeholder="e.g. RELIANCE, NSE:NIFTY 50 or BSE:SENSEX" autocomplete="off"></div>
       <button type="submit">Add</button>
       <button type="button" class="ghost" id="out">Log out</button>
     </form>
@@ -69,18 +76,24 @@ const WORKER_URL = "";
 
 const $ = (id) => document.getElementById(id);
 let session = JSON.parse(localStorage.getItem("ta_live_session") || "null");
-let list = JSON.parse(localStorage.getItem("ta_live_list") || '["NSE_NIFTY","BSE_SENSEX","NSE_RELIANCE","NSE_HDFCBANK","NSE_TCS","NSE_INFY"]');
+let list = JSON.parse(localStorage.getItem("ta_live_list2") || '["NSE:NIFTY 50","BSE:SENSEX","NSE:RELIANCE","NSE:HDFCBANK","NSE:TCS","NSE:INFY"]');
+const saveList = () => localStorage.setItem("ta_live_list2", JSON.stringify(list));
+const qp = new URLSearchParams(location.search);
+if (qp.get("error") === "zerodha") setTimeout(() => { $("derr").textContent = "Zerodha login didn't finish. Please try again."; }, 0);
+if (qp.get("error") === "login") setTimeout(() => { $("lerr").textContent = "Please log in first."; }, 0);
+if (qp.toString()) history.replaceState(null, "", location.pathname);
 let last = {}, timer = null;
 
 function show() {
   const ok = session && session.expires * 1000 > Date.now();
   $("login").classList.toggle("hide", ok); $("desk").classList.toggle("hide", !ok);
-  if (ok) { draw(); poll(); } else { clearTimeout(timer); }
+  if (ok) { $("kbtn").href = `${WORKER_URL}/kite/login?s=${encodeURIComponent(session.session)}`; draw(); poll(); }
+  else { clearTimeout(timer); $("connect").classList.add("hide"); }
 }
 function draw() {
   $("rows").innerHTML = list.map((s) => {
     const p = last[s];
-    return `<tr><td>${s.replace("_", " · ")}</td><td class="p" id="p_${s}">${p == null ? "–" : p.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td><td><button class="x" data-s="${s}" aria-label="Remove ${s}">✕</button></td></tr>`;
+    return `<tr><td>${s.replace(":", " · ")}</td><td class="p" data-p="${s}">${p == null ? "–" : p.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td><td><button class="x" data-s="${s}" aria-label="Remove ${s}">✕</button></td></tr>`;
   }).join("");
 }
 async function poll() {
@@ -90,11 +103,16 @@ async function poll() {
     const r = await fetch(`${WORKER_URL}/ltp?symbols=${encodeURIComponent(list.join(","))}`, { headers: { Authorization: `Bearer ${session.session}` } });
     const d = await r.json();
     if (r.status === 401) { logout("Your login expired. Please log in again."); return; }
+    if (d.needConnect) {
+      $("connect").classList.remove("hide"); $("dot").classList.remove("on"); $("st").textContent = "Waiting for Zerodha login"; $("derr").textContent = "";
+      timer = setTimeout(poll, 30000); return;
+    }
+    $("connect").classList.add("hide");
     if (!r.ok) throw new Error(d.error || "No prices");
     const prev = last; last = d.prices || {};
     draw();
     for (const s of list) {
-      const el = $("p_" + s);
+      const el = document.querySelector(`[data-p="${CSS.escape(s)}"]`);
       if (el && prev[s] != null && last[s] != null && last[s] !== prev[s]) el.classList.add(last[s] > prev[s] ? "up" : "down");
     }
     $("dot").classList.add("on"); $("st").textContent = "Live · " + new Date(d.at).toLocaleTimeString("en-IN");
@@ -119,15 +137,15 @@ $("lf").onsubmit = async (e) => {
 };
 $("af").onsubmit = (e) => {
   e.preventDefault();
-  let s = $("sym").value.trim().toUpperCase().replace(/[\s:·]+/g, "_");
-  if (!/^(NSE|BSE)_/.test(s)) s = "NSE_" + s;
-  if (/^(NSE|BSE)_[A-Z0-9&\-]+$/.test(s) && !list.includes(s) && list.length < 50) {
-    list.push(s); localStorage.setItem("ta_live_list", JSON.stringify(list)); $("sym").value = ""; draw(); poll();
+  let s = $("sym").value.trim().toUpperCase().replace(/\s*[:·]\s*/, ":").replace(/\s+/g, " ");
+  if (!/^(NSE|BSE|NFO|BFO|MCX|CDS):/.test(s)) s = "NSE:" + s;
+  if (/^(NSE|BSE|NFO|BFO|MCX|CDS):[A-Z0-9&\- ]{1,40}$/.test(s) && !list.includes(s) && list.length < 100) {
+    list.push(s); saveList(); $("sym").value = ""; draw(); poll();
   }
 };
 $("rows").onclick = (e) => {
   const s = e.target.dataset && e.target.dataset.s; if (!s) return;
-  list = list.filter((x) => x !== s); localStorage.setItem("ta_live_list", JSON.stringify(list)); draw();
+  list = list.filter((x) => x !== s); saveList(); draw();
 };
 $("out").onclick = () => logout();
 show();
