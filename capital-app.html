@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co https://ancient-mouse-d50b.trustalpha-in.workers.dev; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustAlpha Capital · Trading desk</title>
@@ -59,6 +59,19 @@ html[data-tm=night] .demo{color:#e3c27a}
 .lwrap .lead{color:var(--mu);font-size:17px;max-width:50ch;margin-top:14px}
 .lwrap ol{margin:22px 0 0;padding-left:20px;display:grid;gap:6px}
 .kick{color:var(--mu);font-size:13px;font-weight:500;margin-bottom:10px}
+.lv-gate{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.lv-gate>div{flex:1;min-width:200px}
+.lv label{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
+.lv input,.lv select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:12px;font:inherit;background:var(--cd);color:var(--tx)}
+.lv-err{color:var(--down);font-size:14px;margin-top:10px;min-height:1em}.lv-hint{font-size:13px;color:var(--mu);margin-top:8px;min-height:1em}
+.lv-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.lv-bar .ex{flex:0 0 170px}.lv-bar .sb{flex:1;min-width:220px;position:relative}
+.lv-res{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);max-height:340px;overflow:auto;z-index:20}
+.lv-res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:10px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
+.lv-res button:hover,.lv-res button.on{background:var(--soft)}.lv-res small{color:var(--mu);font-weight:400}
+.lv table{width:100%;border-collapse:collapse;margin-top:14px}.lv th,.lv td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--ln)}
+.lv th{font-size:12px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.05em}.lv td.p,.lv th.p{text-align:right;font-variant-numeric:tabular-nums}
+.lv td.p{font-weight:600;font-size:16px}.lv td.p.up{color:var(--up)}.lv td.p.down{color:var(--down)}
+.lv .x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:14px;padding:4px 6px}
+.lv-st{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:12px}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
 .pad{padding:clamp(18px,2.2vw,24px)}
 #auth{display:grid;gap:14px}
@@ -319,6 +332,7 @@ html[data-tm] body .btn.stop:hover{color:#fff}
     <p class="grp">Trading</p>
     <nav class="nav" id="views" aria-label="Desk">
       <button type="button" data-v="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
+      <button type="button" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>Live prices<span class="live-dot" id="lvDot" hidden></span></button>
       <button type="button" data-v="run" id="vRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>Live desk<span class="live-dot" id="runDot" hidden></span></button>
       <button type="button" data-v="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Set up algo</button>
       <button type="button" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Trade history<span class="n" id="nHist">0</span></button>
@@ -420,6 +434,44 @@ html[data-tm] body .btn.stop:hover{color:#fff}
           <div class="cb"><div class="acti" id="acti"></div></div>
         </article>
       </div>
+    </section>
+
+    <!-- LIVE PRICES (Zerodha via the Cloudflare Worker) -->
+    <section id="live" class="lv" aria-labelledby="lvh" hidden>
+      <article class="card">
+        <div class="ch">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg></span>
+          <h2 id="lvh">Live prices</h2>
+          <em class="tag dot" id="lvTag">Zerodha</em>
+        </div>
+        <div class="cb">
+          <form id="lvGate" class="lv-gate">
+            <div><label for="lvPw">Live data password</label><input id="lvPw" type="password" autocomplete="current-password" required></div>
+            <button class="btn solid" type="submit">Unlock live prices</button>
+          </form>
+          <div id="lvConn" hidden>
+            <p style="margin:0 0 10px"><strong>Zerodha isn't connected today.</strong> Zerodha needs one login each morning. Log in to Kite and you'll come straight back here.</p>
+            <a class="btn solid" id="lvKite" href="#">Connect Zerodha</a>
+          </div>
+          <div id="lvMain" hidden>
+            <form id="lvAdd" class="lv-bar">
+              <div class="ex"><label for="lvEx">Market</label>
+                <select id="lvEx">
+                  <option value="NSE">NSE stocks</option><option value="BSE">BSE stocks</option>
+                  <option value="NFO">NSE F&amp;O</option><option value="BFO">BSE F&amp;O</option>
+                  <option value="MCX">MCX commodities</option><option value="NCO">NSE commodities</option>
+                  <option value="CDS">NSE currency</option><option value="BCD">BSE currency</option>
+                </select></div>
+              <div class="sb"><label for="lvSym">Search any instrument</label><input id="lvSym" placeholder="Type a name or symbol, e.g. NIFTY 24000 CE" autocomplete="off"><div id="lvRes" class="lv-res" hidden></div></div>
+              <button type="button" class="btn" id="lvOut">Lock</button>
+            </form>
+            <div class="lv-hint" id="lvHint"></div>
+            <table><thead><tr><th>Watchlist</th><th class="p">Last price (₹)</th><th></th></tr></thead><tbody id="lvRows"></tbody></table>
+            <div class="lv-st"><span id="lvSt">Connecting…</span><span>Updates every 5 seconds · up to 500 instruments</span></div>
+          </div>
+          <div class="lv-err" id="lvErr"></div>
+        </div>
+      </article>
     </section>
 
     <!-- SETUP -->
@@ -607,7 +659,7 @@ $('logout').onclick=$('logout2').onclick=()=>{ stopAlgo(true); sim=null; hist=[]
 function show(id){
   const inApp=id!=='login'; $('login').hidden=inApp; $('app').hidden=!inApp; $('vRun').disabled = !sim;
   document.querySelectorAll('#views button').forEach(b=>b.dataset.v===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  for (const s of ['dash','desk','run','hist']) $(s).hidden = s!==id;
+  for (const s of ['dash','live','desk','run','hist']) $(s).hidden = s!==id;
   if(inApp) id==='dash'?paintDash():paintHead();
   scrollTo(0,0);
 }
@@ -640,7 +692,7 @@ function enter(email){
   if (st.risk){ $('rCap').value=st.risk.cap; $('rLots').value=st.risk.lots; $('rSl').value=st.risk.sl; $('rDay').value=st.risk.day; $('rTg').value=st.risk.tg||''; }
   loadHist(st); sim=st.sim||null;
   renderChoices();
-  show('dash');
+  show(location.hash==='#live'?'live':'dash');
   if (st.running) startAlgo(st.sim);
 }
 
@@ -1002,6 +1054,117 @@ const srch=combo($('cSearchBox'),{id:'cSearch',label:'Search indices and strateg
 $('cSearchBox').querySelector('.box').insertAdjacentHTML('afterbegin','<svg class="srch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>');
 
 const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
+// ---- live prices from Zerodha (through the Cloudflare Worker) ----
+(() => {
+  const WORKER = "https://ancient-mouse-d50b.trustalpha-in.workers.dev";
+  const LIVE_IDX = { NIFTY: "NSE:NIFTY 50", BANKNIFTY: "NSE:NIFTY BANK", FINNIFTY: "NSE:NIFTY FIN SERVICE", SENSEX: "BSE:SENSEX" };
+  let lv = JSON.parse(LS.getItem("ta_live_session") || "null");
+  let wl = JSON.parse(LS.getItem("ta_live_watch") || "[]");
+  let px = {}, prevPx = {}, connected = false, t = null;
+  const saveWl = () => LS.setItem("ta_live_watch", JSON.stringify(wl));
+  const ok = () => lv && lv.expires * 1000 > Date.now();
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const q = new URLSearchParams(location.search);
+  if (q.get("error") === "zerodha") setTimeout(() => { $("lvErr").textContent = "Zerodha login didn't finish. Please try again."; }, 0);
+  if (q.toString()) history.replaceState(null, "", location.pathname + location.hash);
+
+  function ui() {
+    $("lvGate").hidden = ok(); $("lvMain").hidden = !ok() || !connected; $("lvConn").hidden = !ok() || connected;
+    if (ok()) $("lvKite").href = `${WORKER}/kite/login?s=${encodeURIComponent(lv.session)}`;
+    $("lvDot").hidden = !connected;
+    $("lvTag").textContent = connected ? "Live · Zerodha" : "Zerodha";
+  }
+  function rows() {
+    if (!wl.length) { $("lvRows").innerHTML = `<tr><td colspan="3" style="color:var(--mu);text-align:center;padding:26px 8px">Your watchlist is empty. Pick a market and search above to add instruments.</td></tr>`; return; }
+    $("lvRows").innerHTML = wl.map((s) => {
+      const v = px[s], pv = prevPx[s], cl = v != null && pv != null && v !== pv ? (v > pv ? "up" : "down") : "";
+      return `<tr><td>${esc(s.replace(":", " · "))}</td><td class="p ${cl}">${v == null ? "–" : fmt(v)}</td><td><button type="button" class="x" data-s="${esc(s)}" aria-label="Remove">✕</button></td></tr>`;
+    }).join("");
+  }
+  async function poll() {
+    clearTimeout(t);
+    if (!ok()) { connected = false; ui(); return; }
+    const syms = [...new Set([...wl, ...Object.values(LIVE_IDX)])];
+    try {
+      const r = await fetch(`${WORKER}/ltp?symbols=${encodeURIComponent(syms.join(","))}`, { headers: { Authorization: `Bearer ${lv.session}` } });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { lock("Please unlock live prices again."); return; }
+      if (d.needConnect) { connected = false; ui(); t = setTimeout(poll, 30000); return; }
+      if (!r.ok) throw new Error(d.error || "No prices");
+      prevPx = px; px = d.prices || {}; connected = true; ui(); rows(); liveOverview();
+      $("lvSt").textContent = "Live · " + new Date(d.at).toLocaleTimeString("en-IN"); $("lvErr").textContent = "";
+    } catch (e) { $("lvSt").textContent = "Not updating"; $("lvErr").textContent = e.message; }
+    t = setTimeout(poll, document.hidden ? 30000 : 5000);
+  }
+  function lock(msg) { lv = null; LS.removeItem("ta_live_session"); connected = false; clearTimeout(t); $("lvErr").textContent = msg || ""; ui(); liveOverview(); }
+
+  // Market overview on the dashboard: show the live last price when Zerodha is connected
+  function liveOverview() {
+    const sym = LIVE_IDX[dIdx]; const box = $("mStats"); if (!box || !box.firstElementChild) return;
+    const v = connected && sym ? px[sym] : null;
+    if (v == null) return;
+    const first = box.firstElementChild;
+    first.querySelector("span").textContent = "Live last (Zerodha)";
+    first.querySelector("b").textContent = fmt(v);
+  }
+  const _pm = paintMarket; paintMarket = function () { _pm(); liveOverview(); };
+
+  $("lvGate").onsubmit = async (e) => {
+    e.preventDefault(); $("lvErr").textContent = "";
+    try {
+      const r = await fetch(`${WORKER}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("lvPw").value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Couldn't unlock");
+      lv = d; LS.setItem("ta_live_session", JSON.stringify(d)); $("lvPw").value = ""; ui(); poll();
+    } catch (err) { $("lvErr").textContent = err.message; }
+  };
+  $("lvOut").onclick = () => lock();
+  $("lvRows").onclick = (e) => { const b = e.target.closest("[data-s]"); if (!b) return; wl = wl.filter((x) => x !== b.dataset.s); saveWl(); rows(); };
+
+  // instrument search: the full Zerodha list for the chosen market
+  const inst = {}; let hits = [], sel = 0, deb;
+  function csv(line) { const o = []; let c = "", qq = false; for (const ch of line.replace(/\r$/, "")) { if (ch === '"') qq = !qq; else if (ch === "," && !qq) { o.push(c); c = ""; } else c += ch; } o.push(c); return o; }
+  async function load(ex) {
+    if (inst[ex]) return inst[ex];
+    $("lvHint").textContent = "Loading every " + $("lvEx").selectedOptions[0].text + " instrument from Zerodha…";
+    const r = await fetch(`${WORKER}/instruments?exchange=${ex}`, { headers: { Authorization: `Bearer ${lv.session}` } });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); $("lvHint").textContent = d.error || "Couldn't load instruments."; return null; }
+    const L = (await r.text()).split("\n"), h = csv(L[0]), ix = (k) => h.indexOf(k);
+    const [iS, iN, iE, iK, iT] = [ix("tradingsymbol"), ix("name"), ix("expiry"), ix("strike"), ix("instrument_type")];
+    const out = [];
+    for (let i = 1; i < L.length; i++) { if (!L[i]) continue; const c = csv(L[i]);
+      out.push({ s: c[iS], n: c[iN] || "", e: c[iE] || "", t: c[iT] || "", u: [c[iS], c[iN], c[iT], c[iK] && c[iK] !== "0" ? String(+c[iK]) : ""].join(" ").toUpperCase() }); }
+    inst[ex] = out; $("lvHint").textContent = out.length.toLocaleString("en-IN") + " instruments available. Type to search.";
+    return out;
+  }
+  async function search() {
+    const ex = $("lvEx").value, qs = $("lvSym").value.trim().toUpperCase(), all = await load(ex);
+    if (!all || !qs) { $("lvRes").hidden = true; return; }
+    const w = qs.split(/\s+/); hits = [];
+    for (const x of all) { if (w.every((k) => x.u.includes(k))) { hits.push(x); if (hits.length > 400) break; } }
+    hits.sort((a, b) => (b.s.startsWith(qs) - a.s.startsWith(qs)) || a.e.localeCompare(b.e) || a.s.length - b.s.length);
+    hits = hits.slice(0, 40); sel = 0;
+    $("lvRes").innerHTML = hits.length ? hits.map((x, i) => `<button type="button" data-i="${i}" class="${i ? "" : "on"}"><span>${esc(x.s)}</span><small>${esc([x.n, x.t, x.e].filter(Boolean).join(" · "))}</small></button>`).join("")
+      : `<button type="button" disabled><small>No match</small></button>`;
+    $("lvRes").hidden = false;
+  }
+  function add(x) { const s = $("lvEx").value + ":" + x.s; if (!wl.includes(s) && wl.length < 500) { wl.push(s); saveWl(); rows(); poll(); } $("lvSym").value = ""; $("lvRes").hidden = true; }
+  $("lvSym").oninput = () => { clearTimeout(deb); deb = setTimeout(search, 120); };
+  $("lvSym").onfocus = () => load($("lvEx").value);
+  $("lvEx").onchange = () => { $("lvSym").value = ""; $("lvRes").hidden = true; load($("lvEx").value); };
+  $("lvSym").onkeydown = (e) => {
+    const b = $("lvRes").querySelectorAll("button[data-i]");
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && b.length) { e.preventDefault(); b[sel].classList.remove("on"); sel = (sel + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length; b[sel].classList.add("on"); b[sel].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Escape") $("lvRes").hidden = true;
+  };
+  $("lvAdd").onsubmit = (e) => { e.preventDefault(); if (hits[sel]) add(hits[sel]); };
+  $("lvRes").onclick = (e) => { const b = e.target.closest("button[data-i]"); if (b) add(hits[+b.dataset.i]); };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".sb")) $("lvRes").hidden = true; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && ok()) poll(); });
+
+  ui(); rows(); if (ok()) poll();
+})();
+
 })();
 </script>
 </body>
