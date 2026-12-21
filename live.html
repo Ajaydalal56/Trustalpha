@@ -30,7 +30,13 @@ td.p.up{color:var(--up)}td.p.down{color:var(--down)}
 td .x{border:0;background:none;color:var(--mute);padding:0 4px;font-weight:400;cursor:pointer}
 .status{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:14px;gap:10px;flex-wrap:wrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bbb;margin-right:6px}.dot.on{background:var(--up)}
-.hide{display:none}.note{font-size:12px;color:var(--mute);margin-top:22px}
+.hide{display:none}
+select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+.sbox{position:relative;flex:2!important}
+.res{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.08);max-height:340px;overflow:auto;z-index:5}
+.res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;font-weight:500}
+.res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mute);font-weight:400}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:1em}.note{font-size:12px;color:var(--mute);margin-top:22px}
 </style>
 </head>
 <body>
@@ -59,12 +65,20 @@ td .x{border:0;background:none;color:var(--mute);padding:0 4px;font-weight:400;c
 
   <section id="desk" class="card hide">
     <form id="af" class="row">
-      <div><label for="sym">Add a stock or index</label><input id="sym" placeholder="e.g. RELIANCE, NSE:NIFTY 50 or BSE:SENSEX" autocomplete="off"></div>
-      <button type="submit">Add</button>
+      <div style="flex:0 0 150px;min-width:130px"><label for="ex">Market</label>
+        <select id="ex">
+          <option value="NSE">NSE stocks</option><option value="BSE">BSE stocks</option>
+          <option value="NFO">NSE F&amp;O</option><option value="BFO">BSE F&amp;O</option>
+          <option value="MCX">MCX commodities</option><option value="NCO">NSE commodities</option>
+          <option value="CDS">NSE currency</option><option value="BCD">BSE currency</option>
+        </select></div>
+      <div class="sbox"><label for="sym">Search any instrument</label><input id="sym" placeholder="Type a name or symbol, e.g. NIFTY 24000 CE" autocomplete="off">
+        <div id="res" class="res hide"></div></div>
       <button type="button" class="ghost" id="out">Log out</button>
     </form>
+    <div class="hint" id="ihint"></div>
     <table><thead><tr><th>Symbol</th><th class="p">Last price (₹)</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-    <div class="status"><span><span class="dot" id="dot"></span><span id="st">Connecting…</span></span><span>Updates every 5 seconds</span></div>
+    <div class="status"><span><span class="dot" id="dot"></span><span id="st">Connecting…</span></span><span>Updates every 5 seconds · up to 500 instruments</span></div>
     <div class="err" id="derr"></div>
   </section>
 
@@ -76,8 +90,8 @@ const WORKER_URL = "https://ancient-mouse-d50b.trustalpha-in.workers.dev";
 
 const $ = (id) => document.getElementById(id);
 let session = JSON.parse(localStorage.getItem("ta_live_session") || "null");
-let list = JSON.parse(localStorage.getItem("ta_live_list2") || '["NSE:NIFTY 50","BSE:SENSEX","NSE:RELIANCE","NSE:HDFCBANK","NSE:TCS","NSE:INFY"]');
-const saveList = () => localStorage.setItem("ta_live_list2", JSON.stringify(list));
+let list = JSON.parse(localStorage.getItem("ta_live_watch") || "[]");
+const saveList = () => localStorage.setItem("ta_live_watch", JSON.stringify(list));
 const qp = new URLSearchParams(location.search);
 if (qp.get("error") === "zerodha") setTimeout(() => { $("derr").textContent = "Zerodha login didn't finish. Please try again."; }, 0);
 if (qp.get("error") === "login") setTimeout(() => { $("lerr").textContent = "Please log in first."; }, 0);
@@ -91,6 +105,7 @@ function show() {
   else { clearTimeout(timer); $("connect").classList.add("hide"); }
 }
 function draw() {
+  if (!list.length) { $("rows").innerHTML = `<tr><td colspan="3" style="color:var(--mute);text-align:center;padding:28px 8px">Your watchlist is empty. Pick a market and search above to add instruments.</td></tr>`; return; }
   $("rows").innerHTML = list.map((s) => {
     const p = last[s];
     return `<tr><td>${s.replace(":", " · ")}</td><td class="p" data-p="${s}">${p == null ? "–" : p.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td><td><button class="x" data-s="${s}" aria-label="Remove ${s}">✕</button></td></tr>`;
@@ -99,6 +114,7 @@ function draw() {
 async function poll() {
   clearTimeout(timer);
   if (!WORKER_URL) { $("st").textContent = "Live feed not connected yet"; return; }
+  if (!list.length) { $("st").textContent = "Add instruments to start"; timer = setTimeout(poll, 5000); return; }
   try {
     const r = await fetch(`${WORKER_URL}/ltp?symbols=${encodeURIComponent(list.join(","))}`, { headers: { Authorization: `Bearer ${session.session}` } });
     const d = await r.json();
@@ -135,14 +151,65 @@ $("lf").onsubmit = async (e) => {
     session = d; localStorage.setItem("ta_live_session", JSON.stringify(d)); $("pw").value = ""; show();
   } catch (err) { $("lerr").textContent = err.message; }
 };
-$("af").onsubmit = (e) => {
-  e.preventDefault();
-  let s = $("sym").value.trim().toUpperCase().replace(/\s*[:·]\s*/, ":").replace(/\s+/g, " ");
-  if (!/^(NSE|BSE|NFO|BFO|MCX|CDS):/.test(s)) s = "NSE:" + s;
-  if (/^(NSE|BSE|NFO|BFO|MCX|CDS):[A-Z0-9&\- ]{1,40}$/.test(s) && !list.includes(s) && list.length < 100) {
-    list.push(s); saveList(); $("sym").value = ""; draw(); poll();
+// ---- instrument search (full Kite list, loaded per market) ----
+const inst = {}; let hits = [], sel = 0;
+async function loadEx(ex) {
+  if (inst[ex]) return inst[ex];
+  $("ihint").textContent = "Loading every " + $("ex").selectedOptions[0].text + " instrument from Zerodha…";
+  const r = await fetch(`${WORKER_URL}/instruments?exchange=${ex}`, { headers: { Authorization: `Bearer ${session.session}` } });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); $("ihint").textContent = d.needConnect ? "Connect Zerodha first to search instruments." : (d.error || "Couldn't load instruments."); if (d.needConnect) $("connect").classList.remove("hide"); return null; }
+  const lines = (await r.text()).split("\n"); const head = splitCsv(lines[0]);
+  const ix = (k) => head.indexOf(k);
+  const [iS, iN, iE, iK, iT] = [ix("tradingsymbol"), ix("name"), ix("expiry"), ix("strike"), ix("instrument_type")];
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i]) continue; const c = splitCsv(lines[i]);
+    rows.push({ s: c[iS], n: c[iN] || "", e: c[iE] || "", k: c[iK], t: c[iT] || "", u: [c[iS], c[iN], c[iT], c[iK] && c[iK] !== "0" ? String(+c[iK]) : ""].join(" ").toUpperCase() });
   }
+  inst[ex] = rows;
+  $("ihint").textContent = rows.length.toLocaleString("en-IN") + " instruments available. Type to search.";
+  return rows;
+}
+function splitCsv(line) {
+  const out = []; let cur = "", q = false;
+  for (const ch of line.replace(/\r$/, "")) {
+    if (ch === '"') q = !q; else if (ch === "," && !q) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur); return out;
+}
+async function search() {
+  const ex = $("ex").value, q = $("sym").value.trim().toUpperCase();
+  const rows = await loadEx(ex);
+  if (!rows || !q) { $("res").classList.add("hide"); return; }
+  const words = q.split(/\s+/);
+  hits = [];
+  for (const x of rows) {
+    if (words.every((w) => x.u.includes(w))) { hits.push(x); if (hits.length > 400) break; }
+  }
+  hits.sort((a, b) => (b.s.startsWith(q) - a.s.startsWith(q)) || (a.e || "").localeCompare(b.e || "") || a.s.length - b.s.length);
+  hits = hits.slice(0, 40); sel = 0;
+  $("res").innerHTML = hits.length ? hits.map((x, i) =>
+    `<button type="button" data-i="${i}" class="${i === 0 ? "on" : ""}"><span>${esc(x.s)}</span><small>${esc([x.n, x.t, x.e].filter(Boolean).join(" · "))}</small></button>`).join("")
+    : `<button type="button" disabled><small>No match in ${esc($("ex").selectedOptions[0].text)}</small></button>`;
+  $("res").classList.remove("hide");
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function addSym(x) {
+  const s = $("ex").value + ":" + x.s;
+  if (!list.includes(s) && list.length < 500) { list.push(s); saveList(); draw(); poll(); }
+  $("sym").value = ""; $("res").classList.add("hide");
+}
+let st2; $("sym").oninput = () => { clearTimeout(st2); st2 = setTimeout(search, 120); };
+$("sym").onfocus = () => loadEx($("ex").value);
+$("ex").onchange = () => { $("sym").value = ""; $("res").classList.add("hide"); loadEx($("ex").value); };
+$("sym").onkeydown = (e) => {
+  const b = $("res").querySelectorAll("button[data-i]");
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!b.length) return; b[sel].classList.remove("on"); sel = (sel + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length; b[sel].classList.add("on"); b[sel].scrollIntoView({ block: "nearest" }); }
+  if (e.key === "Escape") $("res").classList.add("hide");
 };
+$("af").onsubmit = (e) => { e.preventDefault(); if (hits[sel]) addSym(hits[sel]); };
+$("res").onclick = (e) => { const b = e.target.closest("button[data-i]"); if (b) addSym(hits[+b.dataset.i]); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".sbox")) $("res").classList.add("hide"); });
 $("rows").onclick = (e) => {
   const s = e.target.dataset && e.target.dataset.s; if (!s) return;
   list = list.filter((x) => x !== s); saveList(); draw();

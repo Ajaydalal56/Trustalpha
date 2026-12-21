@@ -11,9 +11,11 @@ const SITE = "https://trustalpha.in";
 const ALLOWED_ORIGINS = ["https://trustalpha.in", "https://www.trustalpha.in"];
 const SESSION_HOURS = 12;
 const KITE_API = "https://api.kite.trade";
+const EXCHANGES = ["NSE", "BSE", "NFO", "BFO", "MCX", "CDS", "BCD", "NCO"];
+const SYMBOL_RE = /^(NSE|BSE|NFO|BFO|MCX|CDS|BCD|NCO):[A-Z0-9&\-. ]{1,60}$/;
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const cors = {
       "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
@@ -77,12 +79,34 @@ export default {
         return back("connected=1");
       }
 
-      // 5. Prices
+      // 5. Full instrument list for one exchange (CSV straight from Kite, cached for the day)
+      if (url.pathname === "/instruments" && req.method === "GET") {
+        if (!(await checkSession(req.headers.get("Authorization"), env))) return json({ error: "Please log in again" }, 401);
+        const ex = (url.searchParams.get("exchange") || "").toUpperCase();
+        if (!EXCHANGES.includes(ex)) return json({ error: "Unknown exchange" }, 400);
+        const t = await getToken(env);
+        if (!t) return json({ error: "Zerodha not connected today", needConnect: true }, 409);
+        const day = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+        const cacheKey = `https://instruments.internal/${day}/${ex}`;
+        let res = await caches.default.match(cacheKey);
+        if (!res) {
+          const r = await fetch(`${KITE_API}/instruments/${ex}`, {
+            headers: { "X-Kite-Version": "3", Authorization: `token ${env.KITE_API_KEY}:${t.access}` },
+          });
+          if (r.status === 403) { await env.KITE.delete("token"); return json({ error: "Zerodha session ended", needConnect: true }, 409); }
+          if (!r.ok) return json({ error: "Zerodha did not return the instrument list" }, 502);
+          res = new Response(r.body, { headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "max-age=21600" } });
+          ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+        }
+        return new Response(res.body, { headers: { ...cors, "Content-Type": "text/csv; charset=utf-8" } });
+      }
+
+      // 6. Prices
       if (url.pathname === "/ltp" && req.method === "GET") {
         if (!(await checkSession(req.headers.get("Authorization"), env))) return json({ error: "Please log in again" }, 401);
         const symbols = (url.searchParams.get("symbols") || "")
           .split(",").map((x) => x.trim().toUpperCase())
-          .filter((x) => /^(NSE|BSE|NFO|BFO|MCX|CDS):[A-Z0-9&\- ]{1,40}$/.test(x)).slice(0, 100);
+          .filter((x) => SYMBOL_RE.test(x)).slice(0, 500);
         if (!symbols.length) return json({ error: "No valid symbols" }, 400);
         const t = await getToken(env);
         if (!t) return json({ error: "Zerodha not connected today", needConnect: true }, 409);
