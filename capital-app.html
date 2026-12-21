@@ -451,6 +451,7 @@ html[data-tm] body .btn.stop:hover{color:#fff}
           <em class="tag dot" id="lvTag">Zerodha</em>
         </div>
         <div class="cb">
+          <p class="lv-hint" id="lvGateHint" style="margin:0 0 12px">Unlock to see live prices and paper trade with Buy and Sell. Use the SITE_PASSWORD you set in Cloudflare.</p>
           <form id="lvGate" class="lv-gate">
             <div><label for="lvPw">Live data password</label><input id="lvPw" type="password" autocomplete="current-password" required></div>
             <button class="btn solid" type="submit">Unlock live prices</button>
@@ -1079,7 +1080,7 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
   if (q.toString()) history.replaceState(null, "", location.pathname + location.hash);
 
   function ui() {
-    $("lvGate").hidden = ok(); $("lvMain").hidden = !ok() || !connected; $("lvConn").hidden = !ok() || connected;
+    $("lvGate").hidden = ok(); $("lvGateHint").hidden = ok(); $("lvMain").hidden = !ok(); $("lvConn").hidden = !ok() || connected;
     if (ok()) $("lvKite").href = `${WORKER}/kite/login?s=${encodeURIComponent(lv.session)}`;
     $("lvDot").hidden = !connected;
     $("lvTag").textContent = connected ? "Live · Zerodha" : "Zerodha";
@@ -1092,15 +1093,14 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
         const s = wl[k], v = px[s], pv = prevPx[s], c = tr.children[1];
         c.textContent = v == null ? "–" : fmt(v);
         c.className = "p " + (v != null && pv != null && v !== pv ? (v > pv ? "up" : "down") : "");
-        tr.querySelectorAll(".bs").forEach((b) => { b.disabled = v == null; });
       });
       return;
     }
     rowSig = sig;
-    if (!wl.length) { $("lvRows").innerHTML = `<tr><td colspan="4" style="color:var(--mu);text-align:center;padding:26px 8px">Your watchlist is empty. Pick a market and search above to add instruments.</td></tr>`; return; }
+    if (!wl.length) { $("lvRows").innerHTML = `<tr><td colspan="4" style="color:var(--mu);text-align:center;padding:26px 8px">Your watchlist is empty. Pick a market and search above to add instruments. Each one gets Buy and Sell buttons here.</td></tr>`; return; }
     $("lvRows").innerHTML = wl.map((s) => {
       const v = px[s], pv = prevPx[s], cl = v != null && pv != null && v !== pv ? (v > pv ? "up" : "down") : "";
-      return `<tr><td>${esc(s.replace(":", " · "))}</td><td class="p ${cl}">${v == null ? "–" : fmt(v)}</td><td class="q"><input type="number" min="1" step="1" value="${qtyOf[s] || 1}" data-q="${esc(s)}" aria-label="Quantity"><button type="button" class="bs b" data-buy="${esc(s)}" ${v == null ? "disabled" : ""}>Buy</button><button type="button" class="bs s" data-sell="${esc(s)}" ${v == null ? "disabled" : ""}>Sell</button></td><td><button type="button" class="x" data-s="${esc(s)}" aria-label="Remove">✕</button></td></tr>`;
+      return `<tr><td>${esc(s.replace(":", " · "))}</td><td class="p ${cl}">${v == null ? "–" : fmt(v)}</td><td class="q"><input type="number" min="1" step="1" value="${qtyOf[s] || 1}" data-q="${esc(s)}" aria-label="Quantity"><button type="button" class="bs b" data-buy="${esc(s)}">Buy</button><button type="button" class="bs s" data-sell="${esc(s)}">Sell</button></td><td><button type="button" class="x" data-s="${esc(s)}" aria-label="Remove">✕</button></td></tr>`;
     }).join("");
   }
   async function poll() {
@@ -1165,7 +1165,7 @@ const s=LS.getItem(SESSION); if(s) enter(s); else show('login');
   const tnow = () => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
   function trade(s, dir, q) {
     const price = px[s];
-    if (!me || price == null || !connected) { $("lvErr").textContent = "No live price yet for " + s + ". Connect Zerodha first."; return; }
+    if (!me || price == null || !connected) { $("lvErr").textContent = connected ? "No live price yet for " + s + ". Try again in a few seconds." : "Connect Zerodha first, so trades fill at the live price."; return; }
     const all = pos(), p = all[s] || { q: 0, avg: 0, t: tnow(), d: Date.now() };
     let left = q;
     if (p.q && Math.sign(p.q) !== dir) { // closing (part of) an existing position
