@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live prices · TrustAlpha Capital</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#6b6b6b;--line:#e6e4de;--bg:#fff;--soft:#f6f5f1;--gold:#946b17;--up:#0a7a3d;--down:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--soft)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);background:#fff;border-bottom:1px solid var(--line)}
+header img{height:30px}header a{color:var(--mute);text-decoration:none;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px)}
+h1{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px;font-weight:600}.sub{color:var(--mute);margin:0 0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+input:focus{outline:2px solid var(--gold);outline-offset:-1px}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:9px;border:0;background:#111;color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+.err{color:var(--down);font-size:14px;margin-top:10px;min-height:1em}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+td.p{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:17px}th.p{text-align:right}
+td.p.up{color:var(--up)}td.p.down{color:var(--down)}
+td .x{border:0;background:none;color:var(--mute);padding:0 4px;font-weight:400;cursor:pointer}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:14px;gap:10px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bbb;margin-right:6px}.dot.on{background:var(--up)}
+.hide{display:none}.note{font-size:12px;color:var(--mute);margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha"></a>
+  <a href="capital.html">← Stock market</a>
+</header>
+<main>
+  <h1>Live prices</h1>
+  <p class="sub">Private page for the TrustAlpha team. Prices come from our Groww account.</p>
+
+  <section id="login" class="card">
+    <form id="lf" class="row">
+      <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <button type="submit">Log in</button>
+    </form>
+    <div class="err" id="lerr"></div>
+  </section>
+
+  <section id="desk" class="card hide">
+    <form id="af" class="row">
+      <div><label for="sym">Add a stock or index</label><input id="sym" placeholder="e.g. NSE_RELIANCE or BSE_SENSEX" autocomplete="off"></div>
+      <button type="submit">Add</button>
+      <button type="button" class="ghost" id="out">Log out</button>
+    </form>
+    <table><thead><tr><th>Symbol</th><th class="p">Last price (₹)</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="status"><span><span class="dot" id="dot"></span><span id="st">Connecting…</span></span><span>Updates every 5 seconds</span></div>
+    <div class="err" id="derr"></div>
+  </section>
+
+  <p class="note">For our own use only. Not investment advice.</p>
+</main>
+<script>
+// Set this to your Cloudflare Worker address once it's deployed.
+const WORKER_URL = "";
+
+const $ = (id) => document.getElementById(id);
+let session = JSON.parse(localStorage.getItem("ta_live_session") || "null");
+let list = JSON.parse(localStorage.getItem("ta_live_list") || '["NSE_NIFTY","BSE_SENSEX","NSE_RELIANCE","NSE_HDFCBANK","NSE_TCS","NSE_INFY"]');
+let last = {}, timer = null;
+
+function show() {
+  const ok = session && session.expires * 1000 > Date.now();
+  $("login").classList.toggle("hide", ok); $("desk").classList.toggle("hide", !ok);
+  if (ok) { draw(); poll(); } else { clearTimeout(timer); }
+}
+function draw() {
+  $("rows").innerHTML = list.map((s) => {
+    const p = last[s];
+    return `<tr><td>${s.replace("_", " · ")}</td><td class="p" id="p_${s}">${p == null ? "–" : p.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td><td><button class="x" data-s="${s}" aria-label="Remove ${s}">✕</button></td></tr>`;
+  }).join("");
+}
+async function poll() {
+  clearTimeout(timer);
+  if (!WORKER_URL) { $("st").textContent = "Live feed not connected yet"; return; }
+  try {
+    const r = await fetch(`${WORKER_URL}/ltp?symbols=${encodeURIComponent(list.join(","))}`, { headers: { Authorization: `Bearer ${session.session}` } });
+    const d = await r.json();
+    if (r.status === 401) { logout("Your login expired. Please log in again."); return; }
+    if (!r.ok) throw new Error(d.error || "No prices");
+    const prev = last; last = d.prices || {};
+    draw();
+    for (const s of list) {
+      const el = $("p_" + s);
+      if (el && prev[s] != null && last[s] != null && last[s] !== prev[s]) el.classList.add(last[s] > prev[s] ? "up" : "down");
+    }
+    $("dot").classList.add("on"); $("st").textContent = "Live · " + new Date(d.at).toLocaleTimeString("en-IN");
+    $("derr").textContent = "";
+  } catch (e) {
+    $("dot").classList.remove("on"); $("st").textContent = "Not updating"; $("derr").textContent = e.message;
+  }
+  timer = setTimeout(poll, 5000);
+}
+function logout(msg) {
+  session = null; localStorage.removeItem("ta_live_session"); $("lerr").textContent = msg || ""; show();
+}
+$("lf").onsubmit = async (e) => {
+  e.preventDefault(); $("lerr").textContent = "";
+  if (!WORKER_URL) { $("lerr").textContent = "The live feed isn't connected yet."; return; }
+  try {
+    const r = await fetch(`${WORKER_URL}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("pw").value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Login failed");
+    session = d; localStorage.setItem("ta_live_session", JSON.stringify(d)); $("pw").value = ""; show();
+  } catch (err) { $("lerr").textContent = err.message; }
+};
+$("af").onsubmit = (e) => {
+  e.preventDefault();
+  let s = $("sym").value.trim().toUpperCase().replace(/[\s:·]+/g, "_");
+  if (!/^(NSE|BSE)_/.test(s)) s = "NSE_" + s;
+  if (/^(NSE|BSE)_[A-Z0-9&\-]+$/.test(s) && !list.includes(s) && list.length < 50) {
+    list.push(s); localStorage.setItem("ta_live_list", JSON.stringify(list)); $("sym").value = ""; draw(); poll();
+  }
+};
+$("rows").onclick = (e) => {
+  const s = e.target.dataset && e.target.dataset.s; if (!s) return;
+  list = list.filter((x) => x !== s); localStorage.setItem("ta_live_list", JSON.stringify(list)); draw();
+};
+$("out").onclick = () => logout();
+show();
+</script>
+</body>
+</html>
