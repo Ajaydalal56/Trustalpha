@@ -229,6 +229,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .btn{min-height:44px}.btn.sm{min-height:40px}.ab{height:40px;min-width:44px;padding:0 12px}.seg button{padding:10px 14px}
   .side{position:sticky;top:0;z-index:20;padding:10px 14px;flex-wrap:nowrap}
   .brand .tal{font-size:10px}
+  #lgErr:empty{min-height:0;margin-top:-12px}
+  #login{place-items:start center;padding:16px 14px}#login .card{padding:20px 18px}
   .me button{padding:10px 0 10px 6px}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);overflow:visible}
   .nav button{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;min-height:48px;font-size:14px;text-align:center}
@@ -620,7 +622,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false; // resetMode: a locked admin sets a new password with the setup key
   async function showLogin(msg) {
-    document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
+    document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
     resetMode = false; paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
@@ -641,6 +643,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("lgAdmin").onclick = () => { resetMode = !resetMode; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; pwBoxes.forEach((see) => see(false)); paintLogin(); };
   $("lgForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("lgErr").textContent = ""; $("lgBtn").disabled = true;
+    if (document.activeElement) document.activeElement.blur(); // closes a phone's keypad
     try {
       const body = { email: $("lgEmail").value.trim(), password: $("lgPass").value };
       const r = setupMode
@@ -649,6 +652,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         : await api("/auth/login", { method: "POST", body });
       S.token = r.token; sessionStorage.setItem("ta_tok", r.token); active(); $("lgPass").value = ""; $("lgKey").value = "";
       await start();
+      // A phone moves the page while its keypad closes, so go back to the top until that is over or the user scrolls
+      const wait = [100, 300, 600].map((ms) => setTimeout(() => scrollTo(0, 0), ms)), stop = () => wait.forEach(clearTimeout);
+      ["touchstart", "wheel", "keydown"].forEach((t) => addEventListener(t, stop, { once: true, passive: true }));
     } catch (err) { $("lgErr").textContent = err.message; }
     $("lgBtn").disabled = false;
   });
@@ -704,13 +710,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // ---------------- Views ----------------
   const TITLES = { term: "Watchlist", dash: "Dashboard", strat: "Strategies", algo: "Algo", admin: "Admin" };
+  history.scrollRestoration = "manual"; // the desk decides where a page opens, not the browser
   function show(v) {
     if (v === "book") v = "dash"; // old links
     if (!TITLES[v] || (v === "admin" && S.me.role !== "admin")) v = "term";
     S.view = v;
     for (const k of Object.keys(TITLES)) $("v-" + k).hidden = k !== v;
     document.querySelectorAll("#nav button, #navAdmin").forEach((b) => { if ((b.dataset.v || "admin") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    $("vTitle").textContent = TITLES[v];
+    $("vTitle").textContent = TITLES[v]; scrollTo(0, 0); // every page opens at its top
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
     if (v === "dash") { renderKpis(); renderTrades(); loadBook(); }
     if (v === "strat") { loadResults(); loadCustom(); }
@@ -1078,19 +1085,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   // On a phone or small tablet the chart is a page of its own. The phone's back button closes it, like the Back button on top.
   const small = matchMedia("(max-width:980px)"), chartOn = () => document.documentElement.classList.contains("chart-on");
-  function showChart(sym, from = "term") {
+  function showChart(sym, from = "term", y = scrollY) {
     if (small.matches) {
       if (!chartOn()) history.pushState({ chart: from }, "");
-      document.documentElement.classList.add("chart-on"); chartFrom = from; $("cPane").scrollTop = 0;
+      document.documentElement.classList.add("chart-on"); chartFrom = from; $("cPane").scrollTop = 0; chartY = y;
       $("cBackTxt").textContent = "Back to " + TITLES[from].toLowerCase(); $("cBack").focus({ preventScroll: true });
     }
     openChart(sym);
   }
-  let chartFrom = "term";
+  let chartFrom = "term", chartY = 0;
   function closeChart() {
     if (!chartOn()) return;
     document.documentElement.classList.remove("chart-on");
-    if (chartFrom !== "term") return show(chartFrom);
+    if (chartFrom !== "term") show(chartFrom);
+    scrollTo(0, chartY); // back to the same place in the list
+    if (chartFrom !== "term") return;
     const row = document.querySelector("#wl .wr.sel"); if (row) row.focus({ preventScroll: true });
   }
   $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
@@ -1362,7 +1371,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         toast(`Exited at ${px(r.order.exit_price)}. P&L ${signed(r.order.pnl)}`);
       } else if (b.dataset.act === "cancel") {
         await api("/orders/cancel", { method: "POST", body: { id } }); toast("Order cancelled.");
-      } else if (b.dataset.act === "chart" && o) { const from = S.view; show("term"); showChart(o.symbol, from); b.disabled = false; return; }
+      } else if (b.dataset.act === "chart" && o) { const from = S.view, y = scrollY; show("term"); showChart(o.symbol, from, y); b.disabled = false; return; }
       await loadOrders();
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
