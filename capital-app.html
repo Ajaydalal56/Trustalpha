@@ -137,6 +137,11 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .ivs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln)}
 .ivs button{border:0;background:none;color:var(--mu);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .ivs button:hover{background:var(--soft)}.ivs button[aria-pressed=true]{background:var(--btn);color:var(--btntx)}
+.cu{display:grid;gap:12px}.cu h3{font-size:16px}
+.rl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 14px;margin:0;font-size:14px}.rl dt,.rl dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ln)}.rl dt{color:var(--mu)}
+.cu .note{margin:0}.cu .note ul{margin:4px 0 0;padding-left:18px}.cu .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.cu .row label{flex:1 1 220px}
+.cs{padding:14px 18px;border-bottom:1px solid var(--ln);display:grid;gap:10px}.cs:last-child{border-bottom:0}.cs .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cs .row b{margin-right:auto;overflow-wrap:anywhere;min-width:0}
+.cs q{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
 .wl-search.gs{padding:0}.gs .res{left:0;right:auto;width:max(100%,min(400px,calc(100vw - 56px)))}
 @media(min-width:981px){#res{right:auto;width:max(calc(100% - 24px),360px)}}
 .sg td{background:var(--soft);font-weight:500}
@@ -178,6 +183,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .wl{max-height:none}.wr .acts .ab{flex:1}
   .chart-empty{height:260px}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
+  .rl{grid-template-columns:104px minmax(0,1fr)}#cuRead{width:100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
   .form .gs{grid-column:1/-1;order:-1}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
   .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
@@ -352,6 +358,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- STRATEGIES: how well each one does, then by index or stock (S1, S2) -->
     <section id="v-strat" hidden>
+      <div class="card" id="cuCard" style="margin-bottom:14px">
+        <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
+        <form class="pad cu" id="cuForm">
+          <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
+          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. You check the rules before anything is saved.</p>
+          <p class="err" id="cuErr" aria-live="polite" hidden></p>
+          <div><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
+        </form>
+        <div class="pad cu" id="cuOut" aria-live="polite" hidden></div>
+      </div>
+      <div class="card" id="cuListCard" style="margin-bottom:14px" hidden>
+        <div class="ch"><h2 id="cuListH">Strategies people added</h2></div>
+        <div id="cuList"></div>
+      </div>
       <div class="card">
         <div class="ch"><h2>How each strategy is doing</h2>
           <select id="sWhen" aria-label="Period" style="width:auto"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select>
@@ -571,7 +591,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("vTitle").textContent = TITLES[v];
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
     if (v === "dash") { renderKpis(); renderTrades(); loadBook(); }
-    if (v === "strat") loadResults();
+    if (v === "strat") { loadResults(); loadCustom(); }
     if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
     if (v === "admin") loadAdmin();
   }
@@ -906,7 +926,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     // No strategy: a plain trade of your own. With one: it takes its own trades on this instrument.
     const own = S.strategies.filter((x) => x.status === "active" && !x.auto && x.id !== "manual"), auto = S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !c.options || isIndex(sym)) : [];
     $("owStrat").innerHTML = `<option value="manual">None, I place this trade myself</option>`
-      + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "")
+      + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}${x.own === "mine" ? " (yours)" : ""}</option>`).join("")}</optgroup>` : "")
       + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
     const shut = marketShut(ex);
     $("owShut").hidden = !shut; $("owShut").textContent = shut ? `${shut} You can start a strategy now; it waits for the market to open.` : "";
@@ -1095,7 +1115,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try { const r = await api("/bots"); S.bots = r.bots ? r : null; } catch { S.bots = null; } // an older server does not know this address
     renderBots(); renderAlgoForm();
   }
-  const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.strategy }).name;
+  const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.name || b.strategy }).name;
   // S3-S5: what each strategy is doing now, and whether it trades in my account
   function renderBots() {
     const t = $("sBots"), warn = $("sWarn");
@@ -1133,7 +1153,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const list = algoList(), was = $("gStrat").value, ids = list.map((c) => c.id).join();
     if ($("gStrat").dataset.ids !== ids) {
       $("gStrat").dataset.ids = ids;
-      $("gStrat").innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+      $("gStrat").innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.own === "mine" ? " (yours)" : ""}</option>`).join("");
       if (list.some((c) => c.id === was)) $("gStrat").value = was;
     }
     $("gGo").disabled = !list.length;
@@ -1213,6 +1233,70 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   $("sTable").addEventListener("click", (e) => { const b = e.target.closest("[data-rules]"); if (!b) return; const id = b.dataset.rules; if (!rulesOpen.delete(id)) rulesOpen.add(id); renderResults(); });
   $("sWhen").onchange = $("sWho").onchange = loadResults;
+
+  // ---------------- Strategies people write in plain words ----------------
+  let draft = null; // what the server understood: { spec, lines, ... }, with the text it came from
+  const rulesList = (lines) => `<dl class="rl">${lines.map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.text)}</dd>`).join("")}</dl>`;
+  const noteList = (title, list) => (list.length ? `<div class="note"><b>${title}</b><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
+  const cuErr = (t) => { $("cuErr").textContent = t; $("cuErr").hidden = !t; };
+  async function loadCustom() {
+    let r; try { r = await api("/my-strategies"); } catch { r = {}; }
+    const ready = Array.isArray(r.strategies); // an older server does not know this address
+    $("cuRead").disabled = !ready || !r.ai;
+    cuErr(!ready ? "This works after the new server code is in Cloudflare." : r.ai ? "" : S.me.role === "admin" ? "One step left: in Cloudflare, add a Workers AI binding named AI to your Worker." : "The admin still has to connect the AI that reads strategies.");
+    const list = r.strategies || []; $("cuListCard").hidden = !list.length;
+    $("cuList").innerHTML = list.map((c) => `<div class="cs" data-id="${esc(c.id)}">
+      <div class="row"><b>${esc(c.name)}</b><span class="tag ${c.shared ? "g" : ""}">${c.shared ? "For everyone" : c.mine ? "Only you" : "Private"}</span>${c.mine ? "" : `<small class="mute">by ${esc(c.owner)}</small>`}</div>
+      <details><summary class="lnk" style="display:inline-block">Rules</summary>${c.text ? `<p style="margin:10px 0 4px"><q>${esc(c.text)}</q></p>` : ""}${rulesList(c.lines)}</details>
+      <div class="row">${c.mine || c.shared ? `<button class="btn sm solid" data-c="use" type="button">Use in Algo</button>` : ""}${S.me.role === "admin" ? `<button class="btn sm" data-c="share" data-on="${c.shared ? 1 : 0}" type="button">${c.shared ? "Make private again" : "Add for everyone"}</button>` : ""}${c.mine || S.me.role === "admin" ? `<button class="btn sm" data-c="del" type="button">Delete</button>` : ""}</div></div>`).join("");
+  }
+  $("cuForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); cuErr(""); draft = null; $("cuOut").hidden = true;
+    const text = $("cuText").value.trim(), b = $("cuRead"); b.disabled = true; b.textContent = "Reading… this can take up to a minute";
+    try {
+      const r = await api("/my-strategies/read", { method: "POST", body: { text } });
+      if (!r.understood) {
+        $("cuOut").innerHTML = noteList("I couldn't turn this into rules:", r.problems) + `<p class="mute" style="font-size:14px">Change the text above and read it again.</p>`;
+      } else {
+        r.unused = r.unused.filter((x) => !r.missing.some((m) => m.includes(x))); // already named above it
+        draft = { ...r, text };
+        const fix = r.missing.length || r.unused.length;
+        $("cuOut").innerHTML = `<h3>This is how I understood it</h3>${rulesList(r.lines)}`
+          + noteList("Not included, because the desk can't do it:", r.missing)
+          + (r.unused.length ? noteList("Please check. These numbers from your text are in none of the rules:", r.unused) : "")
+          + noteList("I assumed:", r.assumptions)
+          + (r.volume ? noteList("Good to know:", ["It uses volume, which an index doesn't have. Run it on a stock or a future."]) : "")
+          + `<div class="row"><label>Name<input id="cuName" maxlength="60" value="${esc(r.name)}"></label><button class="btn solid" id="cuSave" type="button">${fix ? "Save it without these" : "These rules are right, save it"}</button></div>
+          <p class="err" id="cuSaveErr" aria-live="polite" hidden></p><p class="mute" style="font-size:13px">Something wrong? Change the text above and read it again. Saving doesn't start any trade.</p>`;
+        $("cuSave").onclick = saveCustom;
+      }
+      $("cuOut").hidden = false; $("cuOut").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (err) { cuErr(err.message); }
+    b.disabled = false; b.textContent = "Read my strategy";
+  });
+  $("cuText").addEventListener("input", () => { if (draft) { draft = null; $("cuOut").hidden = true; } }); // the rules shown always belong to the text shown
+  async function saveCustom() {
+    if (!draft) return;
+    const b = $("cuSave"), err = $("cuSaveErr"); b.disabled = true; err.hidden = true;
+    try {
+      await api("/my-strategies", { method: "POST", body: { name: $("cuName").value, text: draft.text, spec: draft.spec } });
+      draft = null; $("cuText").value = ""; $("cuOut").hidden = true;
+      toast("Saved. Start it with Use in Algo."); loadCustom(); loadBots(); loadResults();
+    } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; }
+  }
+  $("cuList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-c]"); if (!b) return;
+    const id = b.closest(".cs").dataset.id, name = b.closest(".cs").querySelector("b").textContent;
+    if (b.dataset.c === "use") { await loadBots(); show("algo"); $("gStrat").value = id; renderAlgoForm(); $("gQ").focus(); return; }
+    if (b.dataset.c === "del" && !confirm(`Delete "${name}"? Its past trades stay in your history.`)) return;
+    if (b.dataset.c === "share" && b.dataset.on === "0" && !confirm(`Add "${name}" to everyone's list? All users will see its rules and can start it.`)) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.c === "del") await api("/my-strategies/delete", { method: "POST", body: { id } });
+      else await api("/admin/my-strategies/share", { method: "POST", body: { id, shared: b.dataset.on === "0" } });
+      toast(b.dataset.c === "del" ? "Deleted." : b.dataset.on === "0" ? "Added for everyone." : "Private again. Other people get no new trades from it."); loadCustom(); loadBots(); loadResults();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
+  });
 
   // ---------------- Admin (L3) ----------------
   async function loadAdmin() {
