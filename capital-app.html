@@ -150,6 +150,17 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .cu .note{margin:0}.cu .note ul{margin:4px 0 0;padding-left:18px}.cu .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.cu .row label{flex:1 1 220px}
 .cs{padding:14px 18px;border-bottom:1px solid var(--ln);display:grid;gap:10px}.cs:last-child{border-bottom:0}.cs .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cs .row b{margin-right:auto;overflow-wrap:anywhere;min-width:0}
 .cs q{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+/* holdings and trades, three short lines a row like a broker's app */
+.hr{border-bottom:1px solid var(--ln)}.hr:last-child{border-bottom:0}
+.hb{display:grid;gap:4px;width:100%;padding:14px 18px;border:0;background:none;color:var(--tx);font:14px/1.4 Inter,sans-serif;text-align:left;font-variant-numeric:tabular-nums}
+button.hb{cursor:pointer}button.hb:hover{background:var(--soft)}button.hb *{pointer-events:none}
+.ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ln>:first-child{min-width:0}.ln>:last-child{flex:none;text-align:right;white-space:nowrap}#gpSym{outline:0}
+.hb b{font-size:17px;font-weight:500;overflow-wrap:anywhere}.hb small{font-size:13px;color:var(--mu)}.hb small i{font-style:normal;color:var(--tx)}.hb small.up,.hb small .up,.hb b.up{color:var(--up)}.hb small.down,.hb small .down,.hb b.down{color:var(--down)}
+.ha{display:flex;gap:8px;padding:0 18px 14px}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln)}.gsum div{padding:10px 18px;display:grid;gap:2px}.gsum span{font-size:12px;color:var(--mu)}.gsum b{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.gback{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 18px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:500 15px Inter,sans-serif;cursor:pointer}
+.gbar{position:sticky;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:var(--cd);border:1px solid var(--ln);border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:15px;font-variant-numeric:tabular-nums}
+.gbar small{font-size:12px;color:var(--mu)}.gbar span:first-child small{display:block}.gbar b{font-size:18px;font-weight:500}.gbar>:last-child{white-space:nowrap}.gbar small.up{color:var(--up)}.gbar small.down{color:var(--down)}
 .wl-search.gs{padding:0}.gs .res{left:0;right:auto;width:max(100%,min(400px,calc(100vw - 56px)))}
 @media(min-width:981px){#res{right:auto;width:max(calc(100% - 24px),360px)}}
 .sg td{background:var(--soft);font-weight:500}
@@ -191,6 +202,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .wl{max-height:none}.wr .acts .ab{flex:1}
   .chart-empty{height:260px}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
+  .gbar{bottom:calc(57px + env(safe-area-inset-bottom));margin:0 -12px;border-width:1px 0;border-radius:0}.hb{padding:14px}.ha{padding:0 14px 14px}.ha .ab{flex:1}.gsum div{padding:10px 14px}
   .rl{grid-template-columns:104px minmax(0,1fr)}#cuRead{width:100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
   .form .gs{grid-column:1/-1;order:-1}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
@@ -394,12 +406,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- ALGO (S3-S5): start one, what it is doing, what it did -->
     <section id="v-algo" hidden>
+      <div id="gMain">
       <div class="kpis">
         <div><span>Overall algo P&amp;L</span><b id="gTot">₹0</b></div>
         <div><span>Live trades P&amp;L</span><b id="gOpen">₹0</b></div>
         <div><span>Closed today</span><b id="gDay">₹0</b></div>
         <div><span>All closed trades</span><b id="gBook">₹0</b></div>
         <div><span>Win rate</span><b id="gWin">–</b></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h2>My algo trades</h2><div class="seg" id="gTabs"><button type="button" data-g="open" class="on">Holdings (<span id="gnOpen">0</span>)</button><button type="button" data-g="hist">History</button></div></div>
+        <div id="gRows"></div>
       </div>
       <div class="card" style="overflow:visible">
         <div class="ch"><h2>Start an algo</h2><span class="mute" style="font-size:13px">It then buys, sells and exits on paper by itself</span></div>
@@ -419,16 +436,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
         <div class="tw"><table id="sBots"></table></div>
       </div>
-      <div class="card trades">
-        <div class="ch"><h2>Live algo trades</h2></div>
-        <div class="tw"><table id="gLive"></table></div>
+      <p class="mute" style="font-size:13px;margin:10px 0 14px">Click a row in My algo trades to see all its trades. If you stop an algo while its trade is open, it still closes that trade, or you can exit it yourself. P&amp;L is before charges.</p>
       </div>
-      <div class="card trades">
-        <div class="ch"><h2>Algo trade history</h2><span class="mute" style="font-size:13px" id="gHistTxt"></span></div>
-        <div class="tw"><table id="gHist"></table></div>
-        <p style="padding:10px 16px" id="gMoreR" hidden><button class="btn sm" id="gMore" type="button">Show all</button></p>
+      <!-- one index or stock under one strategy: all its trades -->
+      <div id="gPair" hidden>
+        <div class="card" style="margin-bottom:14px">
+          <button class="gback" id="gBack" type="button"><span aria-hidden="true">←</span> Back to algo</button>
+          <div class="hr"><div class="hb"><div class="ln"><b id="gpSym" tabindex="-1"></b><b id="gpTot"></b></div><div class="ln"><small id="gpStrat"></small><small>Total P&amp;L</small></div></div></div>
+          <div class="gsum"><div><span>Live P&amp;L</span><b id="gpLive"></b></div><div><span>Closed P&amp;L</span><b id="gpBook"></b></div><div><span>Win rate</span><b id="gpWin"></b></div></div>
+        </div>
+        <div class="card trades"><div class="ch"><h2>Open now</h2></div><div id="gpOpen"></div></div>
+        <div class="card trades"><div class="ch"><h2>Closed trades</h2><span class="mute" style="font-size:13px" id="gpTxt"></span></div><div id="gpHist"></div>
+          <p style="padding:10px 16px" id="gMoreR" hidden><button class="btn sm" id="gMore" type="button">Show all</button></p></div>
+        <p class="mute" style="font-size:13px;margin:10px 0 14px">P&amp;L is before charges.</p>
       </div>
-      <p class="mute" style="font-size:13px;margin-top:10px">If you stop an algo while its trade is open, it still closes that trade, or you can exit it yourself. P&amp;L is before charges.</p>
+      <div class="gbar" aria-label="Account profit and loss"><span>Account P&amp;L<small>algo and your own trades</small></span><span><b id="gAcc"></b> <small id="gAccPct"></small></span></div>
     </section>
 
     <!-- ADMIN (L3, P3, S1) -->
@@ -581,7 +603,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     }
     const wl = await api("/watchlists"); S.lists = wl.lists; S.li = 0;
     await Promise.all([loadStatus(), loadStrategies(), loadOrders(), loadBots()]);
-    if (history.state && history.state.chart) history.replaceState(null, ""); // reloaded with a chart open
+    if (history.state) history.replaceState(null, ""); // reloaded with a chart or a list of trades open
     show(location.hash.replace("#", "") || "term");
     renderWl();
     if (S.lists[0].symbols[0]) openChart(S.lists[0].symbols[0]);
@@ -607,7 +629,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (v === "admin") loadAdmin();
   }
   $("navAdmin").onclick = () => show("admin");
-  $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) show(b.dataset.v); });
+  $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { closePair(); show(b.dataset.v); } });
 
   // ---------------- Zerodha status (P3, P4) ----------------
   async function loadStatus() {
@@ -853,7 +875,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
   addEventListener("popstate", () => {
-    if (!chartOn()) return;
+    if (!chartOn()) return closePair(true);
     if ($("ow").open) { $("ow").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
     closeChart();
   });
@@ -1099,7 +1121,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const tradeClick = async (e) => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
-    const tr = b.closest("tr"), id = +tr.dataset.id, o = S.orders.find((x) => x.id === id);
+    const tr = b.closest("[data-id]"), id = +tr.dataset.id, o = S.orders.find((x) => x.id === id);
     b.disabled = true;
     try {
       if (b.dataset.act === "save") { // E2
@@ -1115,7 +1137,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
   };
-  $("tTable").addEventListener("click", tradeClick); $("gLive").addEventListener("click", tradeClick);
+  $("tTable").addEventListener("click", tradeClick); $("gpOpen").addEventListener("click", tradeClick);
 
   // ---------------- Trade book (T5) ----------------
   let bookRows = [];
@@ -1148,7 +1170,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // ---------------- Strategies (S1, S2) ----------------
   async function loadStrategies() {
-    try { S.strategies = (await api("/strategies")).strategies; } catch {}
+    try { const r = await api("/strategies"); S.strategies = r.strategies; S.detail = r.detail || null; } catch {}
   }
   async function loadBots() {
     try { const r = await api("/bots"); S.bots = r.bots ? r : null; } catch { S.bots = null; } // an older server does not know this address
@@ -1167,7 +1189,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why;
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><b>${esc(b.symbol.split(":")[1])}</b><small class="mute" style="display:block">${esc(botName(b))} · ${IV[b.interval] || esc(b.interval)}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${IV[b.interval] || esc(b.interval)}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
@@ -1175,6 +1197,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         : `<tr><td colspan="7" class="empty">No algo is running for you. Start one above.</td></tr>`) + "</tbody>";
   }
   $("sBots").addEventListener("click", async (e) => {
+    if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
     const b = e.target.closest("button[data-f]"); if (!b) return;
     const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
     b.disabled = true;
@@ -1228,28 +1251,97 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v, txt) => { $(id).textContent = txt || signed(v); $(id).className = cls(v); };
     put("gTot", t.p + live); put("gOpen", live, unknown && !live ? "–" : ""); put("gDay", day); put("gBook", t.p);
     $("gWin").textContent = t.n ? `${Math.round((t.w / t.n) * 1000) / 10}% (${t.w}/${t.n})` : "–";
-    $("gLive").innerHTML = `<thead><tr><th>Instrument</th><th>Strategy</th><th>Side</th><th class="n">Qty</th><th>Opened</th><th class="n">Entry</th><th class="n">LTP</th><th class="n">Stop loss</th><th class="n">P&amp;L</th><th></th></tr></thead><tbody>` +
-      (open.length ? open.map((o) => { const v = livePnl(o); return `<tr data-id="${o.id}"><td><b>${esc(o.symbol.split(":")[1])}</b></td><td>${tagOf(o)}</td><td><span class="tag ${o.side === "BUY" ? "g" : "r"}">${o.side}</span></td><td class="n">${o.qty - (o.closed_qty || 0)}</td><td>${dIST(o.entry_at)}</td><td class="n">${px(o.entry_price)}</td><td class="n">${px(S.prices[o.symbol])}</td><td class="n">${px(o.sl)}</td><td class="n ${cls(v)}">${signed(v)}</td>
-        <td><span style="display:flex;gap:4px;justify-content:flex-end"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span></td></tr>`; }).join("")
-        : `<tr><td colspan="10" class="empty">No algo trade is open now.</td></tr>`) + "</tbody>";
+    renderHoldings();
   }
-  let hist = [], histAll = false;
+  // Holdings and history: one row per index or stock and strategy. A row opens all trades of that pair.
+  const baseOf = (o) => o.base || o.symbol, pairKey = (o) => o.strategy + "|" + baseOf(o), short = (sym) => sym.split(":")[1];
+  const pct = (v) => (v == null || !isFinite(v) ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%");
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  // Rows are updated in place, so a click is never lost while prices change
+  function setRows(box, rows, empty) {
+    if (!rows.length) { if (box.dataset.empty !== empty) { box.innerHTML = `<p class="empty" style="padding:26px 18px;text-align:center;color:var(--mu)">${empty}</p>`; box.dataset.empty = empty; } return; }
+    if (box.dataset.empty) { box.innerHTML = ""; delete box.dataset.empty; }
+    const old = new Map([...box.children].map((e) => [e.dataset.k, e]));
+    rows.forEach((r, i) => {
+      let el = old.get(r.k); old.delete(r.k);
+      if (!el) { el = document.createElement("div"); el.className = "hr"; el.dataset.k = r.k; if (r.id) el.dataset.id = r.id; if (r.pair) el.dataset.pair = r.pair; el.innerHTML = (r.pair ? `<button class="hb" type="button"></button>` : `<div class="hb"></div>`) + (r.acts || ""); }
+      const hb = el.firstElementChild; if (hb.dataset.h !== r.html) { hb.innerHTML = r.html; hb.dataset.h = r.html; }
+      if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    });
+    old.forEach((e) => e.remove());
+  }
+  const row3 = (l1, l2, l3, r1, r2, r3) => `<div class="ln"><small>${l1}</small>${r1}</div><div class="ln"><b>${l2}</b>${r2}</div><div class="ln"><small>${l3}</small><small>${r3}</small></div>`;
+  const ltpOf = (sym) => { const c = chg(sym); return `LTP <i>${px(S.prices[sym])}</i>${c ? ` <span class="${cls(c.abs)}">(${pct(c.pct)})</span>` : ""}`; };
+  const money = (v) => `<b class="${cls(v)}">${signed(v)}</b>`, tiny = (v, t) => `<small class="${cls(v)}">${t || "&nbsp;"}</small>`;
+  const left = (o) => o.qty - (o.closed_qty || 0);
+  // P&L of open trades, or null when a price is missing; cost is what the trades were opened for
+  function worth(list) { const v = list.map(livePnl), cost = list.reduce((a, o) => a + o.entry_price * o.qty, 0); return v.includes(null) ? { v: null, p: null } : { v: v.reduce((a, x) => a + x, 0), p: (v.reduce((a, x) => a + x, 0) / cost) * 100 }; }
+  const openAlgo = () => S.orders.filter((o) => o.bot_id && o.status === "OPEN");
+  function pairStats(st, base) { // closed trades, all time; the server counts them all, the list on this page is limited
+    if (S.detail) return S.detail.filter((d) => d.strategy === st && d.symbol === base).reduce((a, d) => ({ n: a.n + d.trades, w: a.w + d.wins, p: a.p + (d.pnl || 0) }), { n: 0, w: 0, p: 0 });
+    return hist.filter((o) => o.strategy === st && baseOf(o) === base).reduce((a, o) => ({ n: a.n + 1, w: a.w + (o.pnl > 0), p: a.p + o.pnl }), { n: 0, w: 0, p: 0 });
+  }
+  let gTab = "open", pair = null, pairRows = [], histAll = false;
+  function renderHoldings() {
+    const open = openAlgo(), groups = new Map();
+    open.forEach((o) => { const k = pairKey(o); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    $("gnOpen").textContent = groups.size;
+    let acc = S.summary ? S.summary.booked : 0; S.orders.forEach((o) => { if (o.status === "OPEN") acc += livePnl(o) || 0; });
+    $("gAcc").textContent = signed(acc); $("gAcc").className = cls(acc); $("gAccPct").textContent = S.summary && S.summary.capital ? pct((acc / S.summary.capital) * 100) : ""; $("gAccPct").className = cls(acc);
+    if (pair) return renderPair();
+    if (gTab === "open") return setRows($("gRows"), [...groups].map(([k, l]) => {
+      const o = l[0], one = l.every((x) => x.symbol === o.symbol && x.side === o.side), q = l.reduce((a, x) => a + left(x), 0), inv = l.reduce((a, x) => a + x.entry_price * left(x), 0), w = worth(l);
+      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(inv / q)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
+        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? ` · ${esc(short(o.symbol))}` : ""}<br>Invested <i>${px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
+    }), "No algo trade is open now.");
+    const done = new Map(); hist.forEach((o) => { const k = pairKey(o); if (!done.has(k)) done.set(k, o); }); // newest trade first
+    setRows($("gRows"), [...done].map(([k, o]) => { const s = pairStats(o.strategy, baseOf(o));
+      return { k: "h" + k, pair: k, html: row3(`<i>${plural(s.n, "trade")}</i> &nbsp;•&nbsp; Won <i>${s.w}</i>`, esc(short(baseOf(o))), esc(stratName(o.strategy)), tiny(0, `Win rate ${s.n ? Math.round((s.w / s.n) * 100) : 0}%`), money(Math.round(s.p * 100) / 100), `Last ${dIST(o.exit_at)}`) };
+    }), "No algo trade has closed yet.");
+  }
+  function renderPair() {
+    const open = openAlgo().filter((o) => pairKey(o) === pair.k), w = worth(open), s = pairStats(pair.st, pair.base), booked = Math.round(s.p * 100) / 100, live = open.length ? w.v : 0;
+    const put = (id, v) => { $(id).textContent = signed(v); $(id).className = cls(v); };
+    $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
+    put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
+    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(IV[o.tf] || o.tf) + " · " : "");
+    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price)}</i>`, `Invested ${px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty)) * 100)), money(v), ltpOf(o.symbol)),
+      acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
+    const rows = histAll ? pairRows : pairRows.slice(0, 20);
+    $("gpTxt").textContent = s.n ? plural(s.n, "trade") + (pairRows.length && pairRows.length < s.n && pairRows.length >= 1000 ? `, latest ${pairRows.length} shown` : "") : "";
+    $("gMoreR").hidden = histAll || pairRows.length <= 20; $("gMore").textContent = `Show all ${pairRows.length}`;
+    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price)} → ${px(o.exit_price)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty)) * 100)), money(o.pnl), "") })), "No trade has closed yet.");
+  }
+  async function loadPair() {
+    const p = pair, pick = (l) => l.filter((o) => o.bot_id && o.status === "CLOSED" && pairKey(o) === p.k).sort((a, b) => b.exit_at.localeCompare(a.exit_at));
+    pairRows = pick(hist);
+    if (hist.length >= 1000 || !hist.length) try { const r = await api(`/orders?status=closed&algo=1&strategy=${encodeURIComponent(p.st)}`); if (pair === p) pairRows = pick(r.orders); } catch (e) { toast(e.message, true); }
+    if (pair === p) renderHoldings();
+  }
+  let mainY = 0;
+  function openPair(st, base) {
+    pair = { st, base, k: st + "|" + base }; histAll = false; mainY = scrollY;
+    ["gpOpen", "gpHist"].forEach((id) => { $(id).innerHTML = ""; delete $(id).dataset.empty; });
+    history.pushState({ pair: 1 }, ""); $("gMain").hidden = true; $("gPair").hidden = false; scrollTo(0, 0); $("gpSym").focus({ preventScroll: true });
+    loadPair();
+  }
+  function closePair(back) {
+    if (!pair) return;
+    pair = null; $("gPair").hidden = true; $("gMain").hidden = false; renderAlgo();
+    if (back) scrollTo(0, mainY);
+  }
+  $("gBack").onclick = () => (history.state && history.state.pair ? history.back() : closePair(true));
+  $("gTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-g]"); if (!b) return; gTab = b.dataset.g; $("gTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); renderHoldings(); });
+  $("gRows").addEventListener("click", (e) => { const el = e.target.closest(".hr"); if (!el) return; const k = el.dataset.pair, i = k.indexOf("|"); openPair(k.slice(0, i), k.slice(i + 1)); });
+  let hist = [];
   async function loadAlgo() {
     try {
       const [o] = await Promise.all([api("/orders?status=closed&algo=1"), loadStrategies()]);
       hist = o.orders.filter((x) => x.bot_id && x.status === "CLOSED").sort((a, b) => b.exit_at.localeCompare(a.exit_at));
-      renderHist(); renderAlgo();
+      if (pair) loadPair(); renderAlgo();
     } catch (e) { toast(e.message, true); }
   }
-  function renderHist() {
-    const rows = histAll ? hist : hist.slice(0, 20);
-    $("gHistTxt").textContent = hist.length >= 1000 ? "Latest 1,000 trades" : hist.length ? `${hist.length} trade${hist.length > 1 ? "s" : ""}` : "";
-    $("gMoreR").hidden = histAll || hist.length <= 20; $("gMore").textContent = `Show all ${hist.length}`;
-    $("gHist").innerHTML = `<thead><tr><th>Instrument</th><th>Strategy</th><th>Side</th><th class="n">Qty</th><th>Opened</th><th class="n">Entry</th><th>Closed</th><th class="n">Exit</th><th>Reason</th><th class="n">P&amp;L</th></tr></thead><tbody>` +
-      (rows.length ? rows.map((o) => `<tr><td><b>${esc(o.symbol.split(":")[1])}</b></td><td>${tagOf(o)}</td><td><span class="tag ${o.side === "BUY" ? "g" : "r"}">${o.side}</span></td><td class="n">${o.qty}</td><td>${dIST(o.entry_at)}</td><td class="n">${px(o.entry_price)}</td><td>${dIST(o.exit_at)}</td><td class="n">${px(o.exit_price)}</td><td>${esc(o.exit_reason)}</td><td class="n ${cls(o.pnl)}">${signed(o.pnl)}</td></tr>`).join("")
-        : `<tr><td colspan="10" class="empty">No algo trade has closed yet.</td></tr>`) + "</tbody>";
-  }
-  $("gMore").onclick = () => { histAll = true; renderHist(); };
+  $("gMore").onclick = () => { histAll = true; renderPair(); };
   // Results: one line per strategy, then one per index or stock and timeframe it traded
   let R = null; const rulesOpen = new Set();
   async function loadResults() {
@@ -1419,7 +1511,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { pollPrices(); loadOrders(); } });
 
   // On phones each table row is shown as a card, so every cell needs its column name
-  ["tTable", "bTable", "sBots", "gLive", "gHist", "uTable", "abTable"].forEach((id) => {
+  ["tTable", "bTable", "sBots", "uTable", "abTable"].forEach((id) => {
     const t = $(id); t.classList.add("cards");
     new MutationObserver(() => {
       const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent);
