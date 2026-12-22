@@ -104,7 +104,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .wl-search{position:relative;padding:10px 12px}
 .wl-search .row{display:flex;gap:6px}.wl-search select{flex:0 0 128px}.wl-search input{min-width:0}
 .res{position:absolute;left:12px;right:12px;top:100%;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto;z-index:30}
-.res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
+.res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.res button>*{min-width:0;overflow-wrap:anywhere}.res small{grid-column:1/-1;font-size:13px}.res em{font:500 12px Inter,sans-serif;background:var(--soft);border:1px solid var(--ln);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mu);font-weight:400}
 .res p{padding:12px;color:var(--mu);font-size:14px}
 .wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
@@ -136,7 +137,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .ivs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln)}
 .ivs button{border:0;background:none;color:var(--mu);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .ivs button:hover{background:var(--soft)}.ivs button[aria-pressed=true]{background:var(--btn);color:var(--btntx)}
-.wl-search.gs{padding:0}.gs .res{left:0;right:0}
+.wl-search.gs{padding:0}.gs .res{left:0;right:auto;width:max(100%,min(400px,calc(100vw - 56px)))}
+@media(min-width:981px){#res{right:auto;width:max(calc(100% - 24px),360px)}}
 .sg td{background:var(--soft);font-weight:500}
 .sg .lnk{font-size:13px;font-weight:400;margin-left:8px}
 td.sub{padding-left:24px}.ph{display:none}
@@ -176,6 +178,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .wl{max-height:none}.wr .acts .ab{flex:1}
   .chart-empty{height:260px}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
+  .form .gs{grid-column:1/-1;order:-1}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
   .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
   .ph{display:block}#sTable th:nth-child(n+3):nth-child(-n+5),#sTable td:nth-child(n+3):nth-child(-n+5){display:none}#sTable td,#sTable th{white-space:normal;padding:10px}#sTable .sub{padding-left:20px}#sTable .sg .lnk{display:block;margin:2px 0 0;padding:6px 0}
@@ -252,7 +255,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <div class="wl-search">
             <div class="row">
               <select id="exSel" aria-label="Market">
-                <option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option>
+                <option value="ALL">All markets</option><option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option>
               </select>
               <input id="q" placeholder="e.g. RELIANCE" autocomplete="off" aria-label="Search instruments">
             </div>
@@ -371,8 +374,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <div class="card" style="overflow:visible">
         <div class="ch"><h2>Start an algo</h2><span class="mute" style="font-size:13px">It then buys, sells and exits on paper by itself</span></div>
         <form class="pad form" id="gForm">
-          <label>Market<select id="gEx"><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option></select></label>
-          <div class="wl-search gs"><label>Index or stock<input id="gQ" placeholder="e.g. NIFTY 50" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
+          <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option></select></label>
+          <div class="wl-search gs"><label>Index, stock or commodity<input id="gQ" placeholder="e.g. NIFTY, RELIANCE, GOLD" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
           <label>Strategy<select id="gStrat"></select></label>
           <label>Timeframe<select id="gInt"></select></label>
           <label><span>Lots <small id="gLotTxt"></small></span><input id="gLots" type="number" min="1" max="100" step="1" value="1"></label>
@@ -634,15 +637,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
 
   // ---------------- Instruments (W1) ----------------
-  async function instruments(ex) {
-    if (S.inst[ex]) return S.inst[ex];
+  const loading = {};
+  const instruments = (ex) => S.inst[ex] ? Promise.resolve(S.inst[ex]) : (loading[ex] = loading[ex] || loadInst(ex).finally(() => delete loading[ex]));
+  async function loadInst(ex) {
     const csv = await api("/instruments?exchange=" + ex, { text: true });
-    const lines = csv.split("\n"), head = lines[0].split(","), ix = (k) => head.indexOf(k);
-    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type");
+    const lines = csv.split("\n"), head = lines[0].trim().split(","), ix = (k) => head.indexOf(k);
+    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment");
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const c = lines[i].split(","); if (c.length < head.length) continue;
-      out.push({ s: c[iSym], n: (c[iName] || "").replace(/"/g, ""), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iType], ex });
+      out.push({ s: c[iSym], n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex });
     }
     return (S.inst[ex] = out);
   }
@@ -661,36 +665,64 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const dayOf = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
   // One search box, used by the watchlist and by the algo form
+  const MARKETS = ["NSE", "BSE", "MCX", "NFO", "BFO", "CDS"];
+  const INDEX_OF = { "NIFTY 50": "NIFTY", "NIFTY BANK": "BANKNIFTY", "NIFTY FIN SERVICE": "FINNIFTY", "NIFTY MID SELECT": "MIDCPNIFTY", "NIFTY NEXT 50": "NIFTYNXT50", SENSEX: "SENSEX", BANKEX: "BANKEX" };
+  const INDEX_NAMES = new Set(Object.values(INDEX_OF));
+  const isOpt = (r) => r.t === "CE" || r.t === "PE";
+  function kindOf(r) { // what a search result is, in plain words
+    if (r.t === "INDEX") return "Index";
+    if (r.t === "FUT" || isOpt(r)) return (r.ex === "MCX" ? "Commodity" : r.ex === "CDS" ? "Currency" : INDEX_NAMES.has(r.n) || /^(NIFTY|SENSEX)/.test(r.n) ? "Index" : "Stock") + (isOpt(r) ? " option" : " future");
+    if (/-(GB|GS|TB|SG|N\d|N[A-Z]|Y\w|Z\w)$|^\d{3,}[A-Z]+\d\d$/.test(r.s)) return "Bond";
+    return /ETF|BEES|\bFUND\b|\bAMC\b|AMC -/.test(r.s + " " + r.n) ? "ETF" : "Stock";
+  }
+  const FULL = { GOLDM: "Gold Mini", GOLDPETAL: "Gold Petal", GOLDGUINEA: "Gold Guinea", GOLDTEN: "Gold Ten", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", CRUDEOIL: "Crude Oil", CRUDEOILM: "Crude Oil Mini", NATURALGAS: "Natural Gas", NATGASMINI: "Natural Gas Mini" };
+  const aboutOf = (r) => (r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
+  // Lower comes first: main indices and exact matches, then futures of exactly that name, then names that start with it
+  function rank(r, t) {
+    const alias = r.t === "INDEX" && INDEX_OF[r.s];
+    if (r.s === t || alias === t) return 0;
+    if (isOpt(r)) return r.s.startsWith(t) ? 6 : 7;
+    if (r.t === "FUT" && r.n === t) return 1;
+    if (alias && (alias.startsWith(t) || r.s.startsWith(t))) return 2;
+    if (r.s.startsWith(t)) return r.t === "FUT" ? 3 : 4;
+    return 5;
+  }
   function finder(qId, exId, resId, onPick, { keep, onType } = {}) {
-    const q = $(qId), exSel = $(exId), res = $(resId); let timer, hits = [], on = 0;
-    const text = () => q.value.trim().toUpperCase(), low = (b) => (b ? 0 : 1);
-    const paint = () => {
-      res.innerHTML = hits.length
-        ? hits.map((r, i) => `<button type="button" data-i="${i}" class="${i === on ? "on" : ""}"><span>${esc(r.s)}</span><small>${r.exp ? (r.t === "FUT" ? "Future" : "Option") + " · " + dayOf(r.exp) : esc(r.n)}${r.lot > 1 ? " · lot " + r.lot : ""}</small></button>`).join("")
-        : "<p>No match.</p>";
+    const q = $(qId), exSel = $(exId), res = $(resId); let timer, hits = [], on = 0, moved = false;
+    const text = () => q.value.trim().toUpperCase().replace(/\s+/g, " ");
+    const paint = (more) => {
+      res.innerHTML = hits.map((r, i) => `<button type="button" data-i="${i}" class="${i === on ? "on" : ""}"><span>${esc(r.s)}</span><em>${kindOf(r)}</em><small>${esc(aboutOf(r))}</small></button>`).join("")
+        + (more ? "<p>Loading more markets…</p>" : hits.length ? "" : "<p>No match.</p>");
     };
+    const mark = () => res.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
     const choose = (it) => { res.hidden = true; hits = []; onPick(it); };
     async function search() {
       const t = text(), ex = exSel.value;
       if (t.length < 2) { res.hidden = true; return; }
       res.hidden = false;
       if (!S.connected) { res.innerHTML = "<p>Search needs Zerodha to be connected today.</p>"; return; }
-      if (!S.inst[ex]) res.innerHTML = "<p>Loading the " + esc(ex) + " list…</p>";
-      try {
-        const list = await instruments(ex);
-        if (t !== text() || ex !== exSel.value) return; // the search changed while the list was loading
-        const hit = list.filter((it) => (!keep || keep(it)) && (it.s.includes(t) || it.n.toUpperCase().includes(t)));
-        // best match first; in F&O, futures come before options and the nearest expiry comes first
-        hits = hit.sort((a, b) => low(a.s === t) - low(b.s === t) || low(a.n === t) - low(b.n === t) || low(a.s.startsWith(t)) - low(b.s.startsWith(t)) || low(a.t === "FUT") - low(b.t === "FUT") || (a.exp || "").localeCompare(b.exp || "") || a.s.length - b.s.length).slice(0, 40);
-        on = 0; paint();
-      } catch (e) { res.innerHTML = "<p>" + esc(e.message) + "</p>"; }
+      const list = ex === "ALL" ? MARKETS : [ex], left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
+      const show = () => {
+        if (t !== text() || ex !== exSel.value || res.hidden) return; // the search changed while a list was loading
+        const nse = ex === "ALL" && S.inst.NSE ? new Set(S.inst.NSE.map((x) => x.s)) : null, perName = {};
+        const found = list.flatMap((x) => S.inst[x] || []).filter((it) => (!it.exp || it.exp >= istDay()) && (!keep || keep(it)) && (it.s.includes(t) || it.n.toUpperCase().includes(t) || (it.t === "INDEX" && (INDEX_OF[it.s] || "").includes(t)))
+          && !(nse && it.ex === "BSE" && it.t !== "INDEX" && nse.has(it.s))); // a stock on both exchanges shows once
+        found.forEach((it) => (it.r = rank(it, t)));
+        const at = hits[on]; // keep the marked row while more markets load
+        hits = found.sort((a, b) => a.r - b.r || (a.exp || "").localeCompare(b.exp || "") || a.s.length - b.s.length || a.s.localeCompare(b.s))
+          .filter((it) => ex !== "ALL" || it.t !== "FUT" || (perName[it.ex + it.n] = (perName[it.ex + it.n] || 0) + 1) <= (it.n === t ? 3 : 1)).slice(0, 40); // nearest expiries only
+        on = Math.max(0, moved ? hits.indexOf(at) : 0);
+        if (!hits.length && !left.size && failed) res.innerHTML = "<p>" + esc(failed) + "</p>"; else paint(left.size);
+      };
+      show();
+      await Promise.all([...left].map((x) => instruments(x).catch((e) => { failed = e.message; }).then(() => { left.delete(x); show(); })));
     }
-    q.addEventListener("input", () => { clearTimeout(timer); hits = []; res.innerHTML = ""; if (onType) onType(); timer = setTimeout(search, 200); });
+    q.addEventListener("input", () => { clearTimeout(timer); hits = []; moved = false; res.innerHTML = ""; if (onType) onType(); timer = setTimeout(search, 200); });
     exSel.addEventListener("change", search);
     q.addEventListener("keydown", (e) => {
       if (res.hidden) return;
-      if (e.key === "ArrowDown") { on = Math.min(on + 1, hits.length - 1); paint(); e.preventDefault(); }
-      if (e.key === "ArrowUp") { on = Math.max(on - 1, 0); paint(); e.preventDefault(); }
+      if (e.key === "ArrowDown") { moved = true; on = Math.min(on + 1, hits.length - 1); mark(); e.preventDefault(); }
+      if (e.key === "ArrowUp") { moved = true; on = Math.max(on - 1, 0); mark(); e.preventDefault(); }
       if (e.key === "Enter") { e.preventDefault(); if (hits[on]) choose(hits[on]); }
       if (e.key === "Escape") res.hidden = true;
     });
@@ -1116,11 +1148,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   finder("gQ", "gEx", "gRes", (it) => {
     const sym = it.ex + ":" + it.s; saveMeta(sym, it); ga = { sym, lot: it.lot, exp: it.exp || null };
     $("gQ").value = it.s; algoErr(""); renderAlgoForm();
-  }, { keep: (it) => it.t !== "CE" && it.t !== "PE", onType: () => { ga = null; } });
-  $("gEx").addEventListener("change", () => { ga = null; $("gQ").value = ""; $("gRes").hidden = true; });
+  }, { keep: (it) => !isOpt(it) && kindOf(it) !== "Bond", onType: () => { ga = null; } });
+  $("gEx").addEventListener("change", () => { ga = null; });
   $("gForm").addEventListener("submit", async (e) => {
     e.preventDefault(); algoErr("");
-    if (!ga) return algoErr("Search for an index or stock and pick it from the list.");
+    if (!ga) return algoErr("Search for an index, stock or commodity and pick it from the list.");
     const c = algoList().find((x) => x.id === $("gStrat").value); if (!c) return;
     $("gGo").disabled = true;
     try { await startAlgo(c, ga, $("gInt").value, Number($("gLots").value)); } catch (err) { algoErr(err.message); }
