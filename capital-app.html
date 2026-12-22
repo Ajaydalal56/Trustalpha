@@ -1681,7 +1681,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const r = await api("/admin/users");
       $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
         r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active && !u.locked ? "g" : "r"}">${!u.active ? "Off" : u.locked ? "Locked" : "Active"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
-          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" + (u.locked ? ` <button class="btn sm" data-u="pw" type="button">Reset password</button>` : "") : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button></td></tr>`).join("") + "</tbody>";
+          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" + (u.locked ? ` <button class="btn sm" data-u="pw" type="button">Reset password</button>` : "") : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button>${r.canDelete && u.id !== S.me.id ? ` <button class="btn sm" data-u="del" data-name="${esc(u.name)}" data-email="${esc(u.email)}" style="color:var(--down)" type="button">Delete</button>` : ""}</td></tr>`).join("") + "</tbody>";
     } catch (e) { $("uErr").textContent = e.message; }
   }
   $("uForm").addEventListener("submit", async (e) => {
@@ -1695,6 +1695,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("uTable").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-u]"); if (!b) return;
     const id = +b.closest("tr").dataset.id, body = { id };
+    if (b.dataset.u === "del") {
+      const { name, email } = b.dataset;
+      if (!confirm(`Delete ${name} (${email}) for good?\n\nTheir login, watchlists, paper trades, trade history, running algos and private strategies are deleted. This can't be undone.\n\nTo only block their login and keep the history, press Cancel and use Turn off.`)) return;
+      b.disabled = true;
+      try { await api("/admin/users/delete", { method: "POST", body: { id, email } }); toast(`${name} is deleted.`); } catch (err) { toast(err.message, true); }
+      loadAdmin(); loadStrategies(); loadCustom(); loadBots(); return;
+    }
     if (b.dataset.u === "toggle") body.active = b.dataset.on !== "1";
     if (b.dataset.u === "pw") { const p = prompt("New temporary password (8 or more characters)"); if (!p) return; body.password = p; }
     if (b.dataset.u === "cap") { const c = prompt("Paper capital in ₹", "1000000"); if (!c) return; body.capital = Number(c.replace(/[, ₹]/g, "")); }
