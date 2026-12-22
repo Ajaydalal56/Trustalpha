@@ -128,6 +128,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 /* top gainers and losers: side by side on a computer, one at a time on a phone */
 .mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
 .mv .wr{padding:12px 16px;gap:16px}.mv .wr:last-child{border-bottom:0}.mv .sp5{width:110px;height:34px}.mv .nm{font-size:15px}.mv .px{font-size:15px;min-width:84px}.mv .px small{color:var(--tx)}
+.mvm{display:flex;gap:8px;padding:10px 16px 14px}.mvm:empty{display:none}.mvm .btn{flex:1}
 .mvf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--ln);color:var(--mu);font-size:12px}.wview{display:none}
 @media(max-width:980px){
   .wview{display:flex;margin-bottom:12px}.wview button{flex:1}.mv{margin-top:0}.mvs{grid-template-columns:minmax(0,1fr)}.mvc+.mvc{border-left:0}.mvc h3{display:none}
@@ -253,10 +254,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <form id="lgForm" novalidate>
       <label id="lgNameR" hidden>Your name<input id="lgName" autocomplete="name"></label>
       <label>Email<input id="lgEmail" type="email" autocomplete="username" required></label>
-      <label>Password<input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <label><span id="lgPassT">Password</span><input id="lgPass" type="password" autocomplete="current-password" required></label>
       <label id="lgKeyR" hidden>Setup key (the site password set in Cloudflare)<input id="lgKey" type="password" autocomplete="off"></label>
       <p class="err" id="lgErr" aria-live="polite"></p>
       <button class="btn solid" id="lgBtn" type="submit">Log in</button>
+      <button class="btn" id="lgAdmin" type="button" hidden>I'm the admin, let me back in</button>
     </form>
     <p class="mute" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
   </div>
@@ -360,7 +362,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
       <div class="card mv" id="mv">
         <div class="ch"><h2>Top movers today</h2><span class="mute" id="mvAt"></span></div>
-        <div class="mvs"><div class="mvc" data-m="up"><h3>Top gainers</h3><div id="mvUp"></div></div><div class="mvc" data-m="dn"><h3>Top losers</h3><div id="mvDn"></div></div></div>
+        <div class="mvs"><div class="mvc" data-m="up"><h3>Top gainers</h3><div id="mvUp"></div><div class="mvm" id="mvUpM"></div></div><div class="mvc" data-m="dn"><h3>Top losers</h3><div id="mvDn"></div><div class="mvm" id="mvDnM"></div></div></div>
         <div class="mvf"><span>Lines show the last 5 trading days</span><span id="mvSet">NSE stocks that have futures</span></div>
       </div>
     </section>
@@ -574,28 +576,36 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
 
   // ---------------- Login (L1) ----------------
-  let setupMode = false;
+  let setupMode = false, resetMode = false; // resetMode: a locked admin sets a new password with the setup key
   async function showLogin(msg) {
     document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
+    resetMode = false; $("lgAdmin").hidden = true; paintLogin();
     try {
       const st = await api("/auth/state");
       setupMode = st.needsSetup;
     } catch (e) { $("lgErr").textContent = "Can't reach the desk server. " + e.message; }
-    $("lgNameR").hidden = $("lgKeyR").hidden = !setupMode;
-    $("lgH").textContent = setupMode ? "Create the admin account" : "Trading desk login";
-    $("lgBtn").textContent = setupMode ? "Create admin" : "Log in";
-    $("lgPass").autocomplete = setupMode ? "new-password" : "current-password";
+    paintLogin();
   }
+  function paintLogin() {
+    $("lgNameR").hidden = !setupMode; $("lgKeyR").hidden = !setupMode && !resetMode;
+    $("lgH").textContent = setupMode ? "Create the admin account" : resetMode ? "Set a new admin password" : "Trading desk login";
+    $("lgBtn").textContent = setupMode ? "Create admin" : resetMode ? "Save and log in" : "Log in";
+    $("lgPassT").textContent = resetMode ? "New password (8 or more characters)" : "Password";
+    $("lgAdmin").textContent = resetMode ? "Back to login" : "I'm the admin, let me back in";
+    $("lgPass").autocomplete = setupMode || resetMode ? "new-password" : "current-password";
+  }
+  $("lgAdmin").onclick = () => { resetMode = !resetMode; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; $("lgAdmin").hidden = !resetMode; paintLogin(); };
   $("lgForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("lgErr").textContent = ""; $("lgBtn").disabled = true;
     try {
       const body = { email: $("lgEmail").value.trim(), password: $("lgPass").value };
       const r = setupMode
         ? await api("/auth/setup", { method: "POST", body: { ...body, name: $("lgName").value.trim(), setupKey: $("lgKey").value } })
+        : resetMode ? await api("/auth/admin-reset", { method: "POST", body: { ...body, setupKey: $("lgKey").value } })
         : await api("/auth/login", { method: "POST", body });
       S.token = r.token; localStorage.setItem("ta_tok", r.token); $("lgPass").value = ""; $("lgKey").value = "";
       await start();
-    } catch (err) { $("lgErr").textContent = err.message; }
+    } catch (err) { $("lgErr").textContent = err.message; if (err.data && err.data.locked) $("lgAdmin").hidden = false; }
     $("lgBtn").disabled = false;
   });
   function logout(msg) {
@@ -886,7 +896,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         (r.candles || []).forEach((c) => (days[istDay(new Date(c[0]))] = days[istDay(new Date(c[0]))] || []).push(c[4]));
         const last = Object.keys(days).sort().slice(-5);
         sparks[sym] = { at: Date.now(), shut: !!marketShut(ex), day: last[4] || last[last.length - 1] || "", d: last.map((k) => { const a = days[k], n = Math.min(4, a.length); return Array.from({ length: n }, (_, i) => a[Math.ceil(((i + 1) * a.length) / n) - 1]); }) };
-        const keep = Object.entries(sparks).sort((a, b) => b[1].at - a[1].at); keep.slice(120).forEach(([k]) => delete sparks[k]);
+        const keep = Object.entries(sparks).sort((a, b) => b[1].at - a[1].at); keep.slice(300).forEach(([k]) => delete sparks[k]);
         try { localStorage.setItem("ta_sp", JSON.stringify(sparks)); } catch {}
         document.querySelectorAll("#v-term .wr").forEach((row) => row.dataset.s === sym && drawSpark(row));
       } catch {} finally { await new Promise((ok) => setTimeout(ok, 500)); }
@@ -908,7 +918,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Top gainers and losers ----------------
   // Zerodha has no ready list, so the desk ranks the NSE stocks that have futures (about 200) by today's change.
   // Their names come from Zerodha's own list once a day; their prices ride along with the normal price request.
-  const mv = { all: [], shown: [], at: 0, day: "", key: "" };
+  const mv = { all: [], shown: [], at: 0, day: "", key: "", n: { up: 10, dn: 10 } };
   const moversDue = () => mv.all.length && Date.now() - mv.at > (marketShut("NSE") ? 6e5 : 2e4);
   async function loadMovers() {
     const day = istDay(); if (mv.day === day || mv.busy || !S.connected) return;
@@ -929,7 +939,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   setInterval(() => { if (S.me && S.view === "term" && !document.hidden) loadMovers(); }, 3000);
   const dayName = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
   function renderMovers() {
-    const box = { up: $("mvUp"), dn: $("mvDn") }, say = (t) => { mv.key = ""; mv.shown = []; box.up.innerHTML = box.dn.innerHTML = `<div class="wl-empty">${t}</div>`; $("mvAt").textContent = ""; };
+    const box = { up: $("mvUp"), dn: $("mvDn") }, say = (t) => { mv.key = ""; mv.shown = []; box.up.innerHTML = box.dn.innerHTML = `<div class="wl-empty">${t}</div>`; $("mvUpM").innerHTML = $("mvDnM").innerHTML = ""; $("mvAt").textContent = ""; };
     if (!S.connected) return say("Prices are disconnected. The admin needs to connect Zerodha.");
     const all = mv.all.map((x) => ({ s: x.s, n: x.n, c: chg(x.s) })).filter((x) => x.c);
     if (!mv.at || !all.length) return say("Loading…");
@@ -940,12 +950,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (!old) return say("The list fills in when the market opens at 9:15 AM.");
       up = old.up; dn = old.dn;
     } else {
-      const s = moved.sort((a, b) => b.c.pct - a.c.pct), row = (x) => ({ s: x.s, n: x.n, p: S.prices[x.s], pct: x.c.pct });
-      up = s.filter((x) => x.c.pct > 0).slice(0, 5).map(row); dn = s.filter((x) => x.c.pct < 0).slice(-5).reverse().map(row);
+      // The order changes only when all prices are read (every 20 seconds), so rows don't jump under a finger; prices stay live
+      if (mv.rankAt !== mv.at) { mv.rankAt = mv.at; moved.sort((a, b) => b.c.pct - a.c.pct); mv.rank = { up: moved.filter((x) => x.c.pct > 0).map((x) => x.s), dn: moved.filter((x) => x.c.pct < 0).map((x) => x.s).reverse() }; }
+      const by = Object.fromEntries(all.map((x) => [x.s, x])), row = (k) => ({ s: k, n: by[k].n, p: S.prices[k], pct: by[k].c.pct });
+      up = mv.rank.up.filter((k) => by[k]).map(row); dn = mv.rank.dn.filter((k) => by[k]).map(row);
     }
     // the day of the newest candle: an earlier day during market hours means today is a holiday
+    const total = { up: up.length, dn: dn.length }, full = { up, dn }; up = up.slice(0, mv.n.up); dn = dn.slice(0, mv.n.dn);
     const k = [...up, ...dn].map((x) => sparks[x.s]).find((x) => x && x.day), day = old ? old.day : k ? k.day : "", live = !old && !shut && !(k && k.day < istDay() && !k.shut && new Date(k.at + 198e5).getUTCHours() >= 10);
-    if (!old && day && mv.saved !== mv.at + day) mv.saved = mv.at + day, localStorage.setItem("ta_mvlast", JSON.stringify({ day, up, dn }));
+    if (!old && day && mv.saved !== mv.at + day) mv.saved = mv.at + day, localStorage.setItem("ta_mvlast", JSON.stringify({ day, ...full }));
     $("mvAt").textContent = live ? "Live" : "Market closed" + (day ? " · result of " + dayName(day) : "");
     const key = [...up, 0, ...dn].map((x) => x.s).join();
     if (key !== mv.key) {
@@ -954,10 +967,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       box.up.innerHTML = html(up, "No stock is up today."); box.dn.innerHTML = html(dn, "No stock is down today.");
       $("mv").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
     }
+    for (const [d, el] of [["up", $("mvUpM")], ["dn", $("mvDnM")]]) {
+      const left = total[d] - mv.n[d], h = (left > 0 ? `<button class="btn sm" type="button" data-more="${d}">Show next ${Math.min(10, left)}</button>` : "") + (mv.n[d] > 10 ? `<button class="btn sm" type="button" data-less="${d}">Show less</button>` : "");
+      if (el.dataset.h !== h || !el.innerHTML) { el.dataset.h = h; el.innerHTML = h; }
+    }
     const by = Object.fromEntries([...up, ...dn].map((x) => [x.s, x]));
     $("mv").querySelectorAll(".wr").forEach((r) => { const x = by[r.dataset.s], el = r.querySelector(".px"); el.className = "px " + cls(x.pct); el.innerHTML = `${px(x.p)}<small>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(2)}%</small>`; drawSpark(r); });
   }
-  const openMover = (e) => { const r = e.target.closest(".wr"); if (!r) return; showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  const openMover = (e) => {
+    const m = e.target.closest("[data-more],[data-less]");
+    if (m) { if (e.type === "keydown") return; const d = m.dataset.more || m.dataset.less; mv.n[d] = m.dataset.more ? mv.n[d] + 10 : 10; renderMovers(); if (m.dataset.less) $(d === "up" ? "mvUp" : "mvDn").closest(small.matches ? "#v-term" : ".mv").scrollIntoView({ block: "start" }); return; }
+    const r = e.target.closest(".wr"); if (!r) return; showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   $("mv").addEventListener("click", openMover);
   $("mv").addEventListener("keydown", (e) => { if (e.key === "Enter") openMover(e); });
   $("wView").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("v-term").dataset.w = b.dataset.w; $("wView").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
@@ -1562,8 +1582,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try {
       const r = await api("/admin/users");
       $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
-        r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active ? "g" : "r"}">${u.active ? "Active" : "Off"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
-          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button></td></tr>`).join("") + "</tbody>";
+        r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active && !u.locked ? "g" : "r"}">${!u.active ? "Off" : u.locked ? "Locked" : "Active"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
+          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" + (u.locked ? ` <button class="btn sm" data-u="pw" type="button">Reset password</button>` : "") : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button></td></tr>`).join("") + "</tbody>";
     } catch (e) { $("uErr").textContent = e.message; }
   }
   $("uForm").addEventListener("submit", async (e) => {
