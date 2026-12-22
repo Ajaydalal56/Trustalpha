@@ -236,17 +236,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <aside class="side">
     <a class="brand" href="index.html"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"><small>Capital · Paper desk</small></a>
     <nav class="nav" id="nav" aria-label="Desk">
-      <button type="button" data-v="term">Trade</button>
+      <button type="button" data-v="term">Watchlist</button>
+      <button type="button" data-v="algo">Algo</button>
       <button type="button" data-v="dash">Dashboard</button>
       <button type="button" data-v="strat">Strategies</button>
-      <button type="button" data-v="algo">Algo</button>
     </nav>
     <div class="me"><b id="meName"></b><small id="meRole"></small><button type="button" id="navAdmin" hidden>Admin</button><button type="button" id="logout">Log out</button></div>
   </aside>
 
   <main class="mainc">
     <div class="top">
-      <h1 id="vTitle">Trade</h1>
+      <h1 id="vTitle">Watchlist</h1>
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
     </div>
@@ -582,7 +582,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
 
   // ---------------- Views ----------------
-  const TITLES = { term: "Trade", dash: "Dashboard", strat: "Strategies", algo: "Algo", admin: "Admin" };
+  const TITLES = { term: "Watchlist", dash: "Dashboard", strat: "Strategies", algo: "Algo", admin: "Admin" };
   function show(v) {
     if (v === "book") v = "dash"; // old links
     if (!TITLES[v] || (v === "admin" && S.me.role !== "admin")) v = "term";
@@ -1057,7 +1057,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           ${o.bot_id ? `<td class="n">${px(o.sl)}</td><td class="mute">By strategy</td>` : `<td><input class="in" data-f="sl" type="number" step="0.05" value="${o.sl ?? ""}" aria-label="Stop loss"></td><td><input class="in" data-f="target" type="number" step="0.05" value="${o.target ?? ""}" aria-label="Target"></td>`}
           <td>${esc(sn(o.strategy))}</td><td class="n ${cls(v)}" data-pnl="${o.id}">${signed(v)}</td>
           <td><span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span></td></tr>`; }).join("")
-          : `<tr><td colspan="10" class="empty">No open trades. Buy or sell on the Trade page, or start an algo on the Algo page.</td></tr>`) + "</tbody>";
+          : `<tr><td colspan="10" class="empty">No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page.</td></tr>`) + "</tbody>";
     } else if (S.tTab === "pend") {
       t.innerHTML = `<thead><tr><th>Placed</th><th>Instrument</th><th>Side</th><th class="n">Qty</th><th class="n">Limit</th><th class="n">LTP</th><th class="n">SL</th><th class="n">Target</th><th>Strategy</th><th></th></tr></thead><tbody>` +
         (pend.length ? pend.map((o) => `<tr data-id="${o.id}"><td>${tIST(o.created_at)}</td><td>${name(o)}</td><td>${side(o)}</td><td class="n">${o.qty}</td><td class="n">${px(o.limit_price)}</td><td class="n">${px(S.prices[o.symbol])}</td><td class="n">${px(o.sl)}</td><td class="n">${px(o.target)}</td><td>${esc(sn(o.strategy))}</td>
