@@ -99,7 +99,15 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 
 /* terminal */
 .term{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:14px;align-items:start}
-@media(max-width:980px){.term{grid-template-columns:minmax(0,1fr)}}
+.cback{display:none}
+@media(max-width:980px){ /* the list alone; tapping a name opens its chart over the whole screen */
+  .term{grid-template-columns:minmax(0,1fr)}.cpane{display:none}
+  .chart-on{overflow:hidden}
+  .chart-on .cpane{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;background:var(--cd);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .cpane .card{border:0;border-radius:0;box-shadow:none}
+  .cback{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--ln);background:var(--cd);color:var(--tx);font:500 15px Inter,sans-serif;cursor:pointer;position:sticky;top:0;z-index:1}
+  .chart-on .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+}
 .wl-tabs{padding:10px 12px 0}
 .wl-search{position:relative;padding:10px 12px}
 .wl-search .row{display:flex;gap:6px}.wl-search select{flex:0 0 128px}.wl-search input{min-width:0}
@@ -110,7 +118,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .res p{padding:12px;color:var(--mu);font-size:14px}
 .wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
 .wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
-.wr:hover,.wr.sel{background:var(--soft)}
+.wr:hover,.wr.sel{background:var(--soft)}@media(max-width:980px){.wr.sel:not(:hover){background:none}}
 .wr .nm{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .wr .px{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.wr .px small{display:block;font-size:12px}
 .wr .acts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;gap:4px;background:var(--soft);padding-left:6px}
@@ -270,7 +278,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <div class="wl" id="wl"></div>
         </div>
 
-        <div>
+        <div class="cpane" id="cPane">
+          <button class="cback" id="cBack" type="button"><span aria-hidden="true">←</span> <span id="cBackTxt">Back to watchlist</span></button>
           <div class="card">
             <div class="chart-h">
               <div><b id="cSym">Chart</b> <small class="mute" id="cEx"></small></div>
@@ -527,7 +536,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Login (L1) ----------------
   let setupMode = false;
   async function showLogin(msg) {
-    $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
+    document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
     try {
       const st = await api("/auth/state");
       setupMode = st.needsSetup;
@@ -572,6 +581,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     }
     const wl = await api("/watchlists"); S.lists = wl.lists; S.li = 0;
     await Promise.all([loadStatus(), loadStrategies(), loadOrders(), loadBots()]);
+    if (history.state && history.state.chart) history.replaceState(null, ""); // reloaded with a chart open
     show(location.hash.replace("#", "") || "term");
     renderWl();
     if (S.lists[0].symbols[0]) openChart(S.lists[0].symbols[0]);
@@ -824,7 +834,29 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (iv[0] === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off;
     return day * D + (open + Math.floor(((ist % D) / 6e4 - open) / iv[2]) * iv[2]) * 6e4 - off;
   }
-  function showChart(sym) { openChart(sym); if (innerWidth <= 980) $("cSym").closest(".card").scrollIntoView({ behavior: "smooth" }); }
+  // On a phone or small tablet the chart is a page of its own. The phone's back button closes it, like the Back button on top.
+  const small = matchMedia("(max-width:980px)"), chartOn = () => document.documentElement.classList.contains("chart-on");
+  function showChart(sym, from = "term") {
+    if (small.matches) {
+      if (!chartOn()) history.pushState({ chart: from }, "");
+      document.documentElement.classList.add("chart-on"); chartFrom = from; $("cPane").scrollTop = 0;
+      $("cBackTxt").textContent = "Back to " + TITLES[from].toLowerCase(); $("cBack").focus({ preventScroll: true });
+    }
+    openChart(sym);
+  }
+  let chartFrom = "term";
+  function closeChart() {
+    if (!chartOn()) return;
+    document.documentElement.classList.remove("chart-on");
+    if (chartFrom !== "term") return show(chartFrom);
+    const row = document.querySelector("#wl .wr.sel"); if (row) row.focus({ preventScroll: true });
+  }
+  $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
+  addEventListener("popstate", () => {
+    if (!chartOn()) return;
+    if ($("ow").open) { $("ow").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
+    closeChart();
+  });
   async function openChart(sym) {
     S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
@@ -869,7 +901,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     drawChart();
   }
   function drawChart() {
-    const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
+    const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = small.matches && chartOn() ? Math.max(240, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
     const pl = 10, pr = 96, pt = 14, pb = 26, cs = S.candles.slice(-Math.floor((W - pl - pr) / 4)); // as many as stay readable
     $("cSrc").textContent = S.chartSrc;
     if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : S.connected ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
@@ -1078,7 +1110,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         toast(`Exited at ${px(r.order.exit_price)}. P&L ${signed(r.order.pnl)}`);
       } else if (b.dataset.act === "cancel") {
         await api("/orders/cancel", { method: "POST", body: { id } }); toast("Order cancelled.");
-      } else if (b.dataset.act === "chart" && o) { show("term"); showChart(o.symbol); b.disabled = false; return; }
+      } else if (b.dataset.act === "chart" && o) { const from = S.view; show("term"); showChart(o.symbol, from); b.disabled = false; return; }
       await loadOrders();
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
