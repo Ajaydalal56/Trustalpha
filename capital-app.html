@@ -137,6 +137,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 /* top gainers and losers: side by side on a computer, one at a time on a phone */
 .mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
 .mv .wr{padding:12px 16px;gap:16px}.mv .wr:last-child{border-bottom:0}.mv .sp5{width:110px;height:34px}.mv .nm{font-size:15px}.mv .px{font-size:15px;min-width:84px}.mv .px small{color:var(--tx)}
+.mv .wr{grid-template-columns:minmax(0,1fr) auto auto auto}.mv .add{width:36px;min-width:36px;height:36px;padding:0;font-size:18px;font-weight:500}.mv .add.in{border-color:transparent;background:none;color:var(--up);font-size:16px}
 .mvm{display:flex;gap:8px;padding:10px 16px 14px}.mvm:empty{display:none}.mvm .btn{flex:1}
 .mvf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--ln);color:var(--mu);font-size:12px}.wview{display:none}
 @media(max-width:980px){
@@ -144,7 +145,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
   [data-w=list] .mv,[data-w=up] .term>.card,[data-w=dn] .term>.card,[data-w=up] .mvc[data-m=dn],[data-w=dn] .mvc[data-m=up]{display:none}
   .wr .sp5{width:84px}
 }
-@media(max-width:420px){.wview button{padding:10px 6px}.mv .sp5{width:96px}.mv .wr{gap:10px}}
+@media(max-width:420px){.wview button{padding:10px 6px}}
+@media(max-width:420px){.mv .wr{gap:8px;padding:12px}.mv .sp5{width:60px}.mv .px{min-width:70px}}@media(max-width:350px){.mv .sp5{width:32px}.mv .nm,.mv .px{font-size:14px}}
 .ab{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:600 13px Inter,sans-serif;cursor:pointer;padding:0 8px}
 .ab.b{background:var(--up);border-color:var(--up);color:#fff}.ab.s{background:var(--down);border-color:var(--down);color:#fff}
 .wl-empty{padding:28px 16px;color:var(--mu);text-align:center;font-size:14px}
@@ -865,7 +867,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("q").value = ""; $("res").hidden = true; renderWl(); openChart(sym); pollPrices();
   }
   async function saveLists() {
-    try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; } catch (e) { toast(e.message, true); }
+    try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; return true; } catch (e) { toast(e.message, true); return false; }
   }
 
   // ---------------- Watchlist (W2-W7) ----------------
@@ -995,7 +997,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const key = [...up, 0, ...dn].map((x) => x.s).join();
     if (key !== mv.key) {
       mv.key = key; mv.shown = [...up, ...dn].map((x) => x.s);
-      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>NSE${x.n ? " · " + esc(x.n) : ""}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div></div>`).join("") || `<div class="wl-empty">${none}</div>`;
+      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>NSE${x.n ? " · " + esc(x.n) : ""}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div><button class="ab add" type="button"></button></div>`).join("") || `<div class="wl-empty">${none}</div>`;
       box.up.innerHTML = html(up, "No stock is up today."); box.dn.innerHTML = html(dn, "No stock is down today.");
       $("mv").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
     }
@@ -1004,12 +1006,27 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (el.dataset.h !== h || !el.innerHTML) { el.dataset.h = h; el.innerHTML = h; }
     }
     const by = Object.fromEntries([...up, ...dn].map((x) => [x.s, x]));
-    $("mv").querySelectorAll(".wr").forEach((r) => { const x = by[r.dataset.s], el = r.querySelector(".px"); el.className = "px " + cls(x.pct); el.innerHTML = `${px(x.p)}<small>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(2)}%</small>`; drawSpark(r); });
+    const list = S.lists[S.li];
+    $("mv").querySelectorAll(".wr").forEach((r) => {
+      const x = by[r.dataset.s], el = r.querySelector(".px"), add = r.querySelector(".add"), has = list.symbols.includes(x.s), t = has ? "✓" : "+";
+      if (add.textContent !== t) { add.textContent = t; add.classList.toggle("in", has); }
+      add.title = `${has ? "Already in" : "Add to"} ${list.name}`; add.setAttribute("aria-label", `${x.s.slice(4)}: ${add.title}`);
+      el.className = "px " + cls(x.pct); el.innerHTML = `${px(x.p)}<small>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(2)}%</small>`; drawSpark(r); });
+  }
+  async function addMover(sym) { // into the watchlist that is open now
+    const l = S.lists[S.li], name = sym.slice(4), at = S.li;
+    if (l.symbols.includes(sym)) return toast(`${name} is already in ${l.name}.`);
+    if (l.symbols.length >= 250) return toast("A watchlist can hold 250 items.", true);
+    l.symbols.unshift(sym); renderWl(); // shows at once
+    if (await saveLists()) toast(`${name} added to ${S.lists[at].name}.`);
+    else { l.symbols = l.symbols.filter((x) => x !== sym); renderWl(); }
   }
   const openMover = (e) => {
     const m = e.target.closest("[data-more],[data-less]");
     if (m) { if (e.type === "keydown") return; const d = m.dataset.more || m.dataset.less; mv.n[d] = m.dataset.more ? mv.n[d] + 10 : 10; renderMovers(); if (m.dataset.less) $(d === "up" ? "mvUp" : "mvDn").closest(small.matches ? "#v-term" : ".mv").scrollIntoView({ block: "start" }); return; }
-    const r = e.target.closest(".wr"); if (!r) return; showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+    const r = e.target.closest(".wr"); if (!r) return;
+    if (e.target.closest(".add")) { if (e.type === "click") addMover(r.dataset.s); return; }
+    showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   $("mv").addEventListener("click", openMover);
   $("mv").addEventListener("keydown", (e) => { if (e.key === "Enter") openMover(e); });
   $("wView").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("v-term").dataset.w = b.dataset.w; $("wView").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
