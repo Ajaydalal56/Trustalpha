@@ -40,6 +40,8 @@ p{margin:0}
 input,select,textarea{font:15px/1.4 Inter,sans-serif;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
 textarea{min-height:80px;resize:vertical}
 label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.pw{position:relative;display:block}.pw input{padding-right:70px}.pw input::-ms-reveal{display:none}
+.pw button{position:absolute;right:1px;top:1px;bottom:1px;min-width:60px;border:0;border-radius:10px;background:none;color:var(--acc);font:500 14px Inter,sans-serif;cursor:pointer}
 .err{color:var(--down);font-size:14px;min-height:1.3em}
 .tag{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:999px;background:var(--chip);color:var(--mu);white-space:nowrap}
 .tag.g{background:var(--upbg);color:var(--up)}.tag.r{background:var(--downbg);color:var(--down)}.tag.y{background:var(--goldbg);color:#8a6414}
@@ -575,11 +577,23 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return j;
   }
 
+  // Every password box gets a Show button. Typing is hidden again when the form is sent or the login page opens.
+  const pwBoxes = [...document.querySelectorAll('input[type="password"]')].map((box) => {
+    const wrap = document.createElement("span"), btn = document.createElement("button"); wrap.className = "pw"; btn.type = "button";
+    const see = (on) => { box.type = on ? "text" : "password"; btn.textContent = on ? "Hide" : "Show"; btn.setAttribute("aria-label", (on ? "Hide" : "Show") + " what is typed"); };
+    box.autocapitalize = "off"; box.spellcheck = false; box.setAttribute("autocorrect", "off");
+    box.replaceWith(wrap); wrap.append(box, btn); see(false);
+    btn.addEventListener("pointerdown", (e) => e.preventDefault()); // keeps the keypad as it is
+    btn.onclick = (e) => { e.preventDefault(); see(box.type === "password"); };
+    box.form.addEventListener("submit", () => see(false));
+    return see;
+  });
+
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false; // resetMode: a locked admin sets a new password with the setup key
   async function showLogin(msg) {
     document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
-    resetMode = false; $("lgAdmin").hidden = true; paintLogin();
+    resetMode = false; $("lgAdmin").hidden = true; paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
       setupMode = st.needsSetup;
