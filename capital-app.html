@@ -101,7 +101,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 @media(max-width:980px){.term{grid-template-columns:minmax(0,1fr)}}
 .wl-tabs{padding:10px 12px 0}
 .wl-search{position:relative;padding:10px 12px}
-.wl-search .row{display:flex;gap:6px}.wl-search select{flex:0 0 84px}
+.wl-search .row{display:flex;gap:6px}.wl-search select{flex:0 0 128px}.wl-search input{min-width:0}
 .res{position:absolute;left:12px;right:12px;top:100%;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto;z-index:30}
 .res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
 .res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mu);font-weight:400}
@@ -238,15 +238,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- TERMINAL -->
     <section id="v-term">
+      <p class="note" id="pickBar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap" hidden><span id="pickTxt" style="flex:1 1 220px"></span><button class="btn sm" id="pickNse" type="button">Stocks and indices</button><button class="btn sm" id="pickNfo" type="button">Futures</button><button class="lnk" id="pickX" type="button">Cancel</button></p>
       <div class="term">
         <div class="card">
           <div class="wl-tabs"><div class="seg" id="wlTabs"></div></div>
           <div class="wl-search">
             <div class="row">
               <select id="exSel" aria-label="Market">
-                <option>NSE</option><option>BSE</option><option>NFO</option><option>BFO</option><option>MCX</option><option>CDS</option>
+                <option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option>
               </select>
-              <input id="q" placeholder="Search to add, e.g. INFY" autocomplete="off" aria-label="Search instruments">
+              <input id="q" placeholder="e.g. RELIANCE" autocomplete="off" aria-label="Search instruments">
             </div>
             <div class="res" id="res" hidden></div>
           </div>
@@ -320,15 +321,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <!-- STRATEGIES (S1, S2) -->
     <section id="v-strat" hidden>
       <div class="card" style="margin-bottom:14px">
-        <div class="ch"><h2>Trading by themselves</h2><button class="btn sm solid" id="sNew" type="button">Start a strategy</button></div>
+        <div class="ch"><h2>My running strategies</h2><span class="mute" style="font-size:13px">They buy and sell on paper by themselves</span></div>
         <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
         <div class="tw"><table id="sBots"></table></div>
       </div>
       <div class="card">
-        <div class="ch"><h2>Strategies</h2><span class="mute" style="font-size:13px">Rules are shown to everyone (white box)</span></div>
+        <div class="ch"><h2>Choose a strategy to trade with</h2><span class="mute" style="font-size:13px">Then pick any index, stock or future</span></div>
         <div class="tw"><table id="sTable"></table></div>
       </div>
-      <p class="mute" style="font-size:13px;margin-top:10px">Turn a strategy on for your account to get its paper trades. If you turn it off while a trade is open, the strategy still closes that trade, or you can exit it in the Terminal. P&amp;L is before charges.</p>
+      <p class="mute" style="font-size:13px;margin-top:10px">Trades and P&amp;L above are your own. If you stop a strategy while a trade is open, it still closes that trade, or you can exit it in the Terminal. P&amp;L is before charges.</p>
     </section>
 
     <!-- ADMIN (L3, P3, S1) -->
@@ -396,6 +397,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button type="button" class="sw" id="owSwap">Switch to Sell</button>
     </div>
     <div class="ow-b">
+      <p class="full mute" id="owInfo" style="font-size:13px" hidden></p>
       <label class="full">Strategy<select id="owStrat"></select></label>
       <label class="full" id="owIntR" hidden>Timeframe<select id="owInt"></select></label>
       <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
@@ -531,7 +533,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
     if (v === "dash") { renderIdx(); loadActivity(); }
     if (v === "book") loadBook();
-    if (v === "strat") { loadStrategies().then(renderStrat); loadBots(); }
+    if (v === "strat") Promise.all([loadStrategies(), loadBots()]).then(renderStrat);
     if (v === "admin") loadAdmin();
   }
   $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) show(b.dataset.v); });
@@ -619,9 +621,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return S.meta[sym] || { n: "", lot: 1, tok: null };
   }
   function saveMeta(sym, it) {
-    S.meta[sym] = { n: it.n, lot: it.lot, tok: it.tok };
+    S.meta[sym] = { n: it.n, lot: it.lot, tok: it.tok, exp: it.exp || null };
     localStorage.setItem("ta_meta", JSON.stringify(S.meta));
   }
+  const dayOf = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
   let qTimer, results = [], resOn = 0;
   $("q").addEventListener("input", () => { clearTimeout(qTimer); results = []; $("res").innerHTML = ""; qTimer = setTimeout(search, 200); });
   $("exSel").addEventListener("change", search);
@@ -641,18 +644,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!S.inst[ex]) $("res").innerHTML = "<p>Loading the " + esc(ex) + " list…</p>";
     try {
       const list = await instruments(ex);
-      const starts = [], has = [];
-      for (const it of list) {
-        if (it.s.startsWith(q)) starts.push(it); else if (it.s.includes(q) || it.n.toUpperCase().includes(q)) has.push(it);
-        if (starts.length > 40) break;
-      }
-      results = [...starts.sort((a, b) => a.s.length - b.s.length), ...has].slice(0, 40); resOn = 0;
+      const hit = list.filter((it) => it.s.includes(q) || it.n.toUpperCase().includes(q)), low = (b) => (b ? 0 : 1);
+      // best match first; in F&O, futures come before options and the nearest expiry comes first
+      results = hit.sort((a, b) => low(a.n === q) - low(b.n === q) || low(a.s.startsWith(q)) - low(b.s.startsWith(q)) || low(a.t === "FUT") - low(b.t === "FUT") || (a.exp || "").localeCompare(b.exp || "") || a.s.length - b.s.length).slice(0, 40);
+      resOn = 0;
       paintRes();
     } catch (e) { $("res").innerHTML = "<p>" + esc(e.message) + "</p>"; }
   }
   function paintRes() {
     $("res").innerHTML = results.length
-      ? results.map((r, i) => `<button type="button" data-i="${i}" class="${i === resOn ? "on" : ""}"><span>${esc(r.s)}</span><small>${esc(r.n)}${r.lot > 1 ? " · lot " + r.lot : ""}</small></button>`).join("")
+      ? results.map((r, i) => `<button type="button" data-i="${i}" class="${i === resOn ? "on" : ""}"><span>${esc(r.s)}</span><small>${r.exp ? (r.t === "FUT" ? "Future" : "Option") + " · " + dayOf(r.exp) : esc(r.n)}${r.lot > 1 ? " · lot " + r.lot : ""}</small></button>`).join("")
       : "<p>No match.</p>";
   }
   $("res").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) addSym(results[+b.dataset.i]); });
@@ -665,6 +666,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       l.symbols.unshift(sym); await saveLists();
     }
     $("q").value = ""; $("res").hidden = true; renderWl(); openChart(sym); pollPrices();
+    if (S.pick) openOrder(sym, "BUY"); // came from the Strategies page
   }
   async function saveLists() {
     try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; } catch (e) { toast(e.message, true); }
@@ -788,6 +790,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     ow = { sym, side, lot: m.lot || 1 };
     const ex = sym.split(":")[0];
     $("owSym").textContent = sym.split(":")[1] + " · " + ex;
+    $("owInfo").textContent = (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
     $("owQty").value = ow.lot; $("owQty").step = ow.lot; $("owQty").min = ow.lot;
     $("owLotTxt").textContent = ow.lot > 1 ? `(lot ${ow.lot})` : "";
     $("owType").value = "MARKET"; $("owLimit").value = ""; $("owLimit").disabled = true;
@@ -798,12 +801,18 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "")
       + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
     $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    if (S.pick) {
+      const v = "auto:" + S.pick;
+      if ([...$("owStrat").options].some((o) => o.value === v)) $("owStrat").value = v;
+      else toast(`${stratName(S.pick)} buys index options, so it works only on an index such as NIFTY 50.`, true);
+    }
     $("owStrat").onchange();
     renderOwPrice();
     $("ow").showModal(); $("owQty").focus();
   }
   // Call-Put buys options, so it is offered only on indices that have them, or their futures
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
+  const stratName = (id) => (S.strategies.find((x) => x.id === id) || { name: id }).name;
   const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
   const IV = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
   $("owStrat").onchange = () => {
@@ -824,7 +833,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const [ex, ts] = ow.sym.split(":"); let expiry = null;
       if (ex !== "NSE" && ex !== "BSE") expiry = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || null; // it must close before a future expires
       await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: ow.sym, interval, lots, lot: ow.lot, expiry } });
-      $("ow").close(); toast(`${c.name} started on ${ts}, ${IV[interval] || interval}. It trades at its next signal.`);
+      setPick(null); $("ow").close(); toast(`${c.name} started on ${ts}, ${IV[interval] || interval}. It trades at its next signal.`);
       show("strat");
     } catch (err) { $("owErr").textContent = err.message; }
     $("owGo").disabled = false;
@@ -999,37 +1008,45 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // S3-S5: what each strategy is doing now, and whether it trades in my account
   function renderBots() {
     const t = $("sBots"), warn = $("sWarn");
-    $("sNew").hidden = !(S.bots && S.bots.canStart); // needs the newer server
     if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
     if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
     const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval) + 6) * 6e4);
     const why = !S.connected ? "Strategies are waiting: Zerodha is not connected today." : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
-    const inUse = S.bots.bots.filter((b) => b.followers !== 0 || b.side !== "FLAT"); // hide the ones nobody uses
+    const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
+    const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why;
-    t.innerHTML = `<thead><tr><th>Strategy</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">My P&amp;L today</th><th>My account</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b><small class="mute" style="display:block">${esc(b.symbol.split(":")[1])} · ${esc(b.interval)}</small>${b.enabled ? "" : ` <span class="tag">Stopped</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+    t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><b>${esc(b.symbol.split(":")[1])}</b><small class="mute" style="display:block">${esc(botName(b))} · ${IV[b.interval] || esc(b.interval)}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
-          ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Turn off</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
-        : `<tr><td colspan="7" class="empty">No strategy is running. Press Start a strategy.</td></tr>`) + "</tbody>";
+          ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Stop</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
+        : `<tr><td colspan="7" class="empty">Nothing is running for you yet. Choose a strategy below.</td></tr>`) + "</tbody>";
   }
-  $("sNew").onclick = () => { show("term"); $("q").focus(); toast("Search for an index or stock, click it in the watchlist, then pick a strategy and timeframe."); };
+  // From the Strategies page: strategy first, then the instrument, then the order window with both filled in
+  function setPick(id) {
+    S.pick = id; $("pickBar").hidden = !id;
+    if (id) $("pickTxt").textContent = `Trade with ${stratName(id)}: search below, or click something in your watchlist.`;
+  }
+  const pickIn = (ex) => { $("exSel").value = ex; $("q").value = ""; $("res").hidden = true; $("q").focus(); };
+  $("pickNse").onclick = () => pickIn("NSE"); $("pickNfo").onclick = () => pickIn("NFO"); $("pickX").onclick = () => setPick(null);
+  $("sTable").addEventListener("click", (e) => { const b = e.target.closest("button[data-pick]"); if (!b) return; setPick(b.dataset.pick); show("term"); scrollTo(0, 0); pickIn("NSE"); });
   $("sBots").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-f]"); if (!b) return;
     const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
     b.disabled = true;
     try {
       await api("/bots/follow", { method: "POST", body: { id: +tr.dataset.id, on, lots: on ? lots : 1 } });
-      toast(b.dataset.f === "off" ? "Turned off. No new trades from this strategy in your account." : `${b.dataset.f === "on" ? "Turned on" : "Saved"}: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
+      toast(b.dataset.f === "off" ? "Stopped. It opens no new trades in your account." : `${b.dataset.f === "on" ? "Turned on" : "Saved"}: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
       await loadBots();
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
   });
   function renderStrat() {
-    $("sTable").innerHTML = `<thead><tr><th>Strategy</th><th>Rules</th><th>Status</th><th class="n">Trades</th><th class="n">Win ratio</th><th class="n">P&amp;L</th></tr></thead><tbody>` +
-      S.strategies.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td style="white-space:normal;min-width:240px;max-width:420px">${esc(s.rules)}</td><td><span class="tag ${s.status === "active" ? "g" : ""}">${s.auto ? (s.status === "active" ? "Running" : "Not running") : s.status === "active" ? "Active" : "Paused"}</span>${s.open ? ` <small class="mute">${s.open} open</small>` : ""}</td><td class="n">${s.trades}</td><td class="n">${s.winRate == null ? "–" : s.winRate + "%"}</td><td class="n ${cls(s.pnl)}">${signed(s.pnl)}</td></tr>`).join("") + "</tbody>";
+    const can = S.bots && S.bots.canStart;
+    $("sTable").innerHTML = `<thead><tr><th>Strategy</th><th>Rules</th><th class="n">Trades</th><th class="n">Win ratio</th><th class="n">P&amp;L</th><th></th></tr></thead><tbody>` +
+      S.strategies.map((s) => `<tr><td><b>${esc(s.name)}</b>${s.open ? `<small class="mute" style="display:block">${s.open} open</small>` : ""}</td><td style="white-space:normal;min-width:240px;max-width:460px">${esc(s.rules)}</td><td class="n">${s.trades}</td><td class="n">${s.winRate == null ? "–" : s.winRate + "%"}</td><td class="n ${cls(s.pnl)}">${signed(s.pnl)}</td><td>${s.auto && can ? `<button class="btn sm solid" data-pick="${esc(s.id)}" type="button">Trade with this</button>` : ""}</td></tr>`).join("") + "</tbody>";
   }
 
   // ---------------- Admin (L3) ----------------
@@ -1121,7 +1138,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       t.querySelectorAll("tbody tr").forEach((r) => [...r.cells].forEach((c, i) => {
         if (c.colSpan > 1) return;
         c.dataset.l = heads[i] || "";
-        if (i === 0 || ["Rules", "My account", ""].includes(heads[i])) c.classList.add("wide");
+        if (i === 0 || ["Rules", "Size", ""].includes(heads[i])) c.classList.add("wide");
       }));
     }).observe(t, { childList: true });
   });
