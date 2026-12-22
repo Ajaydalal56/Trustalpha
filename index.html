@@ -13,6 +13,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="var(--c000000)">
+<!-- Stops dark-mode tools (Dark Reader, Brave night mode) from recolouring the page -->
+<meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,7 +44,9 @@ a:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,se
 header{position:sticky;top:0;z-index:10;background:rgba(var(--bgrgb),.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,3vw,40px);padding:14px max(5vw,16px);flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
-.logo .wm{height:clamp(38px,4.4vw,52px);width:auto;display:block}
+/* The company name is real text, not part of a picture, so it stays readable when a browser recolours the page */
+.tal{display:inline-flex;align-items:center;gap:.62em;font:500 20px/1 Inter,sans-serif;letter-spacing:.235em;white-space:nowrap;color:var(--ink)}.tal img{height:2.36em!important;width:auto;display:block}.tal span{margin-right:-.235em}
+.logo .tal{font-size:clamp(16px,1.86vw,22px)}.logo .tal.sm{font-size:17px}
 .links{display:flex;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap}
 .links a{text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--cc5ccd8);min-height:44px;display:inline-flex;align-items:center;border-bottom:1.5px solid transparent}
 .links a:hover{color:var(--ink);border-color:var(--gold)}
@@ -178,7 +182,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 
 <header>
   <nav aria-label="Main">
-    <a class="logo" href="#top" aria-label="Trust Alpha home"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120" class="wm">
+    <a class="logo" href="#top" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span>
     </a>
     <div class="links">
       <a href="#top">Home</a>
@@ -300,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
 <footer>
   <div class="fgrid">
     <div>
-      <a class="logo" href="#top" aria-label="Trust Alpha home" style="display:inline-flex"><img src="assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120" class="wm" style="height:40px">
+      <a class="logo" href="#top" aria-label="Trust Alpha home" style="display:inline-flex"><span class="tal sm"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span>
       </a>
       <p>Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels and Airbnb flats.</p>
     </div>

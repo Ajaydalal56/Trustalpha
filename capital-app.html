@@ -11,6 +11,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
+<!-- Stops dark-mode tools (Dark Reader, Brave night mode) from recolouring the page -->
+<meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -39,7 +41,7 @@ p{margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input,select,textarea{font:15px/1.4 Inter,sans-serif;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
 /* Safari ignores the height of its own select boxes, so they are drawn like the other boxes */
-select{-webkit-appearance:none;appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236c6c68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236c6c68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:11px!important}
 input[type="date"]{-webkit-appearance:none;appearance:none;height:40px}
 textarea{min-height:80px;resize:vertical}
 label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
@@ -69,14 +71,16 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 /* login */
 #login{min-height:100vh;display:grid;place-items:center;padding:24px}
 #login .card{width:min(420px,100%);padding:26px;display:grid;gap:14px}
-#login img{height:30px;width:auto}
+/* The company name is real text, not part of a picture, so it stays readable when a browser recolours the page */
+.tal{display:inline-flex;align-items:center;gap:.62em;font:500 20px/1 Inter,sans-serif;letter-spacing:.235em;white-space:nowrap;color:var(--tx)}.tal img{height:2.36em!important;width:auto;display:block}.tal span{margin-right:-.235em}
+#login .tal{font-size:13px}
 #login form{display:grid;gap:12px}
 
 /* shell */
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--ln);background:var(--cd)}
 .brand{display:grid;gap:2px;padding:0 8px 14px;text-decoration:none;color:inherit}
-.brand img{height:26px;width:auto}.brand small{color:var(--mu);font-size:12px}
+.brand .tal,.tbrand .tal{font-size:11px}.brand small{color:var(--mu);font-size:12px}
 .nav{display:grid;gap:2px}
 .nav button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
 .nav button:hover{background:var(--soft)}
@@ -86,13 +90,13 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .me #navAdmin[aria-current=page]{color:var(--tx);font-weight:600}
 .me button{justify-self:start;background:none;border:0;padding:4px 0;color:var(--mu);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
 .mh{align-self:start;margin:0 0 6px;border:0;background:none;color:var(--mu);font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}.mh:hover{background:var(--soft);color:var(--tx)}
-.tbrand{display:none;align-items:center;gap:14px;flex:1 0 100%}.tbrand img{height:26px;width:auto;display:block}
+.tbrand{display:none;align-items:center;gap:14px;flex:1 0 100%}
 @media(min-width:901px){.nomenu.app{grid-template-columns:minmax(0,1fr)}.nomenu .side{display:none}.nomenu .tbrand{display:flex}}@media(max-width:900px){.mh{display:none}}
 .mainc{padding:20px clamp(14px,2.4vw,28px) 40px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .top h1{margin-right:auto}
 @media(max-width:900px){
-  .app{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--ln)}
   .brand{padding:0 8px 0 0}.brand small{display:none}
   .nav{display:flex;overflow-x:auto;flex:1 1 100%;order:3}.nav button{flex:none}
@@ -100,11 +104,11 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 }
 
 /* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kpis div{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:10px 14px}
+.kpis{display:flex;align-items:center;gap:10px 28px;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px 18px;margin-bottom:14px}
 .kpis span{display:block;font-size:12px;color:var(--mu)}
-.kpis b{display:block;font:600 19px/1.3 Inter,sans-serif;font-variant-numeric:tabular-nums}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis b{display:block;font:600 16px/1.35 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis>div:first-child{flex:1.4}.kpis>div{flex:1;min-width:0}.kpis>div:first-child b{font-size:25px}
+@media(max-width:1200px){.kpis{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.kpis>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--ln);padding-bottom:10px}}
 
 /* terminal */
 .term{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:14px;align-items:start}
@@ -192,7 +196,7 @@ button.hb{cursor:pointer}button.hb:hover{background:var(--soft)}button.hb *{poin
 .ha{display:flex;gap:8px;padding:0 18px 14px}
 .gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln)}.gsum div{padding:10px 18px;display:grid;gap:2px}.gsum span{font-size:12px;color:var(--mu)}.gsum b{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
 .gback{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 18px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:500 15px Inter,sans-serif;cursor:pointer}
-.gbar{position:sticky;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:var(--cd);border:1px solid var(--ln);border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:15px;font-variant-numeric:tabular-nums}
+.gbar{position:sticky;bottom:0;z-index:15;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:var(--cd);border:1px solid var(--ln);border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:15px;font-variant-numeric:tabular-nums}
 .gbar small{font-size:12px;color:var(--mu)}.gbar span:first-child small{display:block}.gbar b{font-size:18px;font-weight:500}.gbar>:last-child{white-space:nowrap}.gbar small.up{color:var(--up)}.gbar small.down{color:var(--down)}
 .wl-search.gs{padding:0}.gs .res{left:0;right:auto;width:max(100%,min(400px,calc(100vw - 56px)))}
 @media(min-width:981px){#res{right:auto;width:max(calc(100% - 24px),360px)}}
@@ -224,14 +228,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   input,select,textarea{font-size:16px;min-height:44px}input[type="date"]{height:44px} /* 16px stops the iPhone from zooming in */
   .btn{min-height:44px}.btn.sm{min-height:40px}.ab{height:40px;min-width:44px;padding:0 12px}.seg button{padding:10px 14px}
   .side{position:sticky;top:0;z-index:20;padding:10px 14px;flex-wrap:nowrap}
-  .brand img{height:22px}
+  .brand .tal{font-size:10px}
   .me button{padding:10px 0 10px 6px}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);overflow:visible}
   .nav button{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;min-height:48px;font-size:14px;text-align:center}
   .mainc{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
   .top{margin-bottom:10px}.top h1{font-size:22px}
   .note{padding:8px 12px;margin-bottom:10px;font-size:12px}
-  .kpis{gap:8px;margin-bottom:10px}.kpis div{padding:8px 12px}.kpis b{font-size:16px}.kpis div:first-child{grid-column:1/-1}.kpis div:first-child b{font-size:22px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 16px;margin-bottom:10px}.kpis>div:not(:first-child) b{font-size:15px}
   .wl{max-height:none}.wr .acts .ab{flex:1}
   .chart-empty{height:260px}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
@@ -267,7 +271,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <!-- LOGIN (BRD L1). First visit ever: create the admin with the setup key. -->
 <div id="login">
   <div class="card">
-    <a href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a>
+    <a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a>
     <div>
       <h1 id="lgH">Trading desk login</h1>
       <p class="mute" id="lgP" style="margin-top:6px;font-size:14px">TrustAlpha Capital · paper trading. No real orders are placed.</p>
@@ -288,7 +292,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <!-- APP -->
 <div class="app" id="app" hidden>
   <aside class="side">
-    <a class="brand" href="index.html"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"><small>Capital · Paper desk</small></a>
+    <a class="brand" href="index.html"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span><small>Capital · Paper desk</small></a>
     <button class="mh" id="menuHide" type="button">← Hide menu</button>
     <nav class="nav" id="nav" aria-label="Desk">
       <button type="button" data-v="term">Watchlist</button>
@@ -301,7 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   <main class="mainc">
     <div class="top">
-      <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a></div>
+      <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a></div>
       <h1 id="vTitle">Watchlist</h1>
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
@@ -394,9 +398,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <section id="v-dash" hidden>
       <div class="kpis" id="kpis">
         <div><span>Overall P&amp;L</span><b id="kTot">₹0</b></div>
-        <div><span>Live trades P&amp;L</span><b id="kOpen">₹0</b></div>
+        <div><span>Live trades</span><b id="kOpen">₹0</b></div>
         <div><span>Closed today</span><b id="kDay">₹0</b></div>
-        <div><span>All closed trades</span><b id="kBook">₹0</b></div>
+        <div><span>All closed</span><b id="kBook">₹0</b></div>
         <div><span>Win rate</span><b id="kWin">–</b></div>
       </div>
       <div class="card trades">
@@ -452,9 +456,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <div id="gMain">
       <div class="kpis">
         <div><span>Overall algo P&amp;L</span><b id="gTot">₹0</b></div>
-        <div><span>Live trades P&amp;L</span><b id="gOpen">₹0</b></div>
+        <div><span>Live trades</span><b id="gOpen">₹0</b></div>
         <div><span>Closed today</span><b id="gDay">₹0</b></div>
-        <div><span>All closed trades</span><b id="gBook">₹0</b></div>
+        <div><span>All closed</span><b id="gBook">₹0</b></div>
         <div><span>Win rate</span><b id="gWin">–</b></div>
       </div>
       <div class="card" style="margin-bottom:14px">
