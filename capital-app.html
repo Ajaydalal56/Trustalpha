@@ -40,6 +40,7 @@ p{margin:0}
 input,select,textarea{font:15px/1.4 Inter,sans-serif;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
 textarea{min-height:80px;resize:vertical}
 label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.lnk{border:0;background:none;color:var(--acc);font:500 15px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pw{position:relative;display:block}.pw input{padding-right:70px}.pw input::-ms-reveal{display:none}
 .pw button{position:absolute;right:1px;top:1px;bottom:1px;min-width:60px;border:0;border-radius:10px;background:none;color:var(--acc);font:500 14px Inter,sans-serif;cursor:pointer}
 .err{color:var(--down);font-size:14px;min-height:1.3em}
@@ -269,7 +270,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <label id="lgKeyR" hidden>Setup key (the site password set in Cloudflare)<input id="lgKey" type="password" autocomplete="off"></label>
       <p class="err" id="lgErr" aria-live="polite"></p>
       <button class="btn solid" id="lgBtn" type="submit">Log in</button>
-      <button class="btn" id="lgAdmin" type="button" hidden>I'm the admin, let me back in</button>
+      <button class="lnk" id="lgAdmin" type="button">Forgot password?</button>
     </form>
     <p class="mute" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
   </div>
@@ -561,8 +562,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const tIST = (iso) => iso ? new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const dIST = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
 
+  // The login lives in this tab only: a refresh keeps it, but opening the desk fresh asks again
+  localStorage.removeItem("ta_tok"); // logins that older versions of this page kept on the device
   const S = {
-    token: localStorage.getItem("ta_tok") || "", me: null, view: "term",
+    token: sessionStorage.getItem("ta_tok") || "", me: null, view: "term",
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
     prices: {}, closes: {}, feed: "off", connected: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
@@ -583,6 +586,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     });
     if (opt.text && r.ok) return r.text();
     const j = await r.json().catch(() => ({ error: "Server did not answer properly" }));
+    if (j.relogin && path === "/auth/admin-reset") throw new Error("This works after the newest server file is in Cloudflare."); // an older server does not know it
     if (r.status === 401 && j.relogin) { logout("Your session ended. Please log in again."); throw new Error(j.error); }
     if (!r.ok) { const e = new Error(j.error || "Something went wrong"); e.data = j; throw e; }
     return j;
@@ -604,22 +608,24 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   let setupMode = false, resetMode = false; // resetMode: a locked admin sets a new password with the setup key
   async function showLogin(msg) {
     document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; $("lgErr").textContent = msg || "";
-    resetMode = false; $("lgAdmin").hidden = true; paintLogin(); pwBoxes.forEach((see) => see(false));
+    resetMode = false; paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
       setupMode = st.needsSetup;
     } catch (e) { $("lgErr").textContent = "Can't reach the desk server. " + e.message; }
     paintLogin();
   }
+  const LG_NOTE = $("lgP").textContent;
   function paintLogin() {
     $("lgNameR").hidden = !setupMode; $("lgKeyR").hidden = !setupMode && !resetMode;
     $("lgH").textContent = setupMode ? "Create the admin account" : resetMode ? "Set a new admin password" : "Trading desk login";
     $("lgBtn").textContent = setupMode ? "Create admin" : resetMode ? "Save and log in" : "Log in";
     $("lgPassT").textContent = resetMode ? "New password (8 or more characters)" : "Password";
-    $("lgAdmin").textContent = resetMode ? "Back to login" : "I'm the admin, let me back in";
+    $("lgAdmin").textContent = resetMode ? "Back to login" : "Forgot password?"; $("lgAdmin").hidden = setupMode;
+    $("lgP").textContent = resetMode ? "Not the admin? Ask the admin to reset your password. If you are the admin, enter your email, a new password and your setup key." : LG_NOTE;
     $("lgPass").autocomplete = setupMode || resetMode ? "new-password" : "current-password";
   }
-  $("lgAdmin").onclick = () => { resetMode = !resetMode; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; $("lgAdmin").hidden = !resetMode; paintLogin(); };
+  $("lgAdmin").onclick = () => { resetMode = !resetMode; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; pwBoxes.forEach((see) => see(false)); paintLogin(); };
   $("lgForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("lgErr").textContent = ""; $("lgBtn").disabled = true;
     try {
@@ -628,20 +634,27 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         ? await api("/auth/setup", { method: "POST", body: { ...body, name: $("lgName").value.trim(), setupKey: $("lgKey").value } })
         : resetMode ? await api("/auth/admin-reset", { method: "POST", body: { ...body, setupKey: $("lgKey").value } })
         : await api("/auth/login", { method: "POST", body });
-      S.token = r.token; localStorage.setItem("ta_tok", r.token); $("lgPass").value = ""; $("lgKey").value = "";
+      S.token = r.token; sessionStorage.setItem("ta_tok", r.token); active(); $("lgPass").value = ""; $("lgKey").value = "";
       await start();
-    } catch (err) { $("lgErr").textContent = err.message; if (err.data && err.data.locked) $("lgAdmin").hidden = false; }
+    } catch (err) { $("lgErr").textContent = err.message; }
     $("lgBtn").disabled = false;
   });
   function logout(msg) {
-    S.token = ""; localStorage.removeItem("ta_tok"); S.me = null;
+    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = null; if ($("ow").open) $("ow").close();
     clearInterval(S.pollP); clearInterval(S.pollO);
     showLogin(msg);
   }
   $("logout").onclick = () => logout();
-  let lastAct = Date.now();
-  ["pointerdown", "keydown", "scroll"].forEach((ev) => addEventListener(ev, () => (lastAct = Date.now()), { passive: true }));
-  setInterval(() => { if (S.me && Date.now() - lastAct > IDLE_MS) logout("Logged out after 30 minutes of no activity."); }, 30000);
+  // The time of the last touch is kept with the login. A phone stops the page in the background, so the time away is also
+  // checked when the page comes back, before anything on it counts as activity.
+  let lastAct = Number(sessionStorage.getItem("ta_act")) || 0, savedAct = 0;
+  function active() { lastAct = Date.now(); if (lastAct - savedAct > 5000) { savedAct = lastAct; sessionStorage.setItem("ta_act", lastAct); } }
+  const away = () => Date.now() - lastAct > IDLE_MS;
+  function checkAway() { if (S.me && away()) logout("Logged out after 30 minutes of no activity."); return !!S.me; }
+  ["pointerdown", "keydown", "scroll"].forEach((ev) => addEventListener(ev, () => checkAway() && active(), { passive: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAway(); });
+  addEventListener("pageshow", checkAway);
+  setInterval(checkAway, 30000);
 
   async function start() {
     const r = await api("/me");
@@ -1697,7 +1710,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     e.preventDefault(); $("pwErr").textContent = "";
     try {
       const r = await api("/me/password", { method: "POST", body: { old: $("pwOld").value, password: $("pwNew").value } });
-      S.token = r.token; localStorage.setItem("ta_tok", r.token); $("pwForm").reset(); toast("Password changed.");
+      S.token = r.token; sessionStorage.setItem("ta_tok", r.token); $("pwForm").reset(); toast("Password changed.");
     } catch (err) { $("pwErr").textContent = err.message; }
   });
 
@@ -1718,7 +1731,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
 
   // Boot
-  if (S.token) start().catch(() => logout()); else showLogin();
+  if (S.token && !away()) { active(); start().catch(() => logout()); }
+  else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
 })();
 </script>
 </body>
