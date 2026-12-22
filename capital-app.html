@@ -98,7 +98,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* terminal */
-.term{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:14px;align-items:start}
+.term{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:14px;align-items:start}
 @media(max-width:980px){.term{grid-template-columns:minmax(0,1fr)}}
 .wl-tabs{padding:10px 12px 0}
 .wl-search{position:relative;padding:10px 12px}
@@ -107,7 +107,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
 .res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mu);font-weight:400}
 .res p{padding:12px;color:var(--mu);font-size:14px}
-.wl{max-height:560px;overflow:auto;border-top:1px solid var(--ln)}
+.wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
 .wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
 .wr:hover,.wr.sel{background:var(--soft)}
 .wr .nm{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
@@ -121,7 +121,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
 .chart-h b{font-size:17px}.chart-h .px{font:600 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .chart-h .sp{margin-left:auto;display:flex;gap:8px}
-#chart{display:block;width:100%;height:340px}
+#chart{display:block;width:100%}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -130,11 +130,12 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 
 .tline{font-size:14px;margin-bottom:12px;color:var(--mu)}.tline b{font-variant-numeric:tabular-nums}
-@media(min-width:1200px){ /* wide screens: buy/sell sits beside the chart */
-  .term{grid-template-columns:290px minmax(0,1fr) 320px}
-  dialog#ow{display:block;position:static;margin:0;width:auto;max-width:none;border-radius:16px;overflow:hidden}
-  #ow .ow-b{padding:14px 16px}#owCancel{display:none}#owGo{width:100%}.ow-f>span:last-child{flex:1}
+@media(min-width:981px){ /* the order window opens on the right, so the chart's candles stay in view */
+  dialog#ow{margin:auto 28px auto auto}
 }
+.ivs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.ivs button{border:0;background:none;color:var(--mu);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ivs button:hover{background:var(--soft)}.ivs button[aria-pressed=true]{background:var(--btn);color:var(--btntx)}
 .wl-search.gs{padding:0}.gs .res{left:0;right:0}
 .sg td{background:var(--soft);font-weight:500}
 .sg .lnk{font-size:13px;font-weight:400;margin-left:8px}
@@ -173,7 +174,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .note{padding:8px 12px;margin-bottom:10px;font-size:12px}
   .kpis{gap:8px;margin-bottom:10px}.kpis div{padding:8px 12px}.kpis b{font-size:16px}.kpis div:first-child{grid-column:1/-1}.kpis div:first-child b{font-size:22px}
   .wl{max-height:none}.wr .acts .ab{flex:1}
-  #chart,.chart-empty{height:260px}
+  .chart-empty{height:260px}
+  .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
   .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
   .ph{display:block}#sTable th:nth-child(n+3):nth-child(-n+5),#sTable td:nth-child(n+3):nth-child(-n+5){display:none}#sTable td,#sTable th{white-space:normal;padding:10px}#sTable .sub{padding-left:20px}#sTable .sg .lnk{display:block;margin:2px 0 0;padding:6px 0}
@@ -269,6 +271,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
                 <button class="btn sm sell" id="cSell" type="button" disabled>Sell</button>
               </div>
             </div>
+            <div class="ivs" id="ivs" role="group" aria-label="Chart interval"></div>
             <div id="chartBox"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
             <div class="chart-f" id="chartF" hidden>
               <span id="cSrc"></span>
@@ -281,8 +284,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
         <!-- ORDER WINDOW (O1-O7) -->
         <dialog id="ow" aria-labelledby="owSym">
-          <p class="wl-empty" id="owNone">Pick something from your watchlist to buy or sell it, or to start a strategy on it.</p>
-          <form id="owForm" method="dialog" novalidate hidden>
+          <form id="owForm" method="dialog" novalidate>
             <div class="ow-h BUY" id="owH">
               <div><b id="owSym"></b><small id="owLtp"></small></div>
               <button type="button" class="sw" id="owSwap">Switch to Sell</button>
@@ -548,7 +550,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     await Promise.all([loadStatus(), loadStrategies(), loadOrders(), loadBots()]);
     show(location.hash.replace("#", "") || "term");
     renderWl();
-    if (inline() && S.lists[0].symbols[0]) pick(S.lists[0].symbols[0]);
+    if (S.lists[0].symbols[0]) openChart(S.lists[0].symbols[0]);
     pollPrices();
     clearInterval(S.pollP); clearInterval(S.pollO);
     S.pollP = setInterval(pollPrices, 1000); // P5
@@ -704,7 +706,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (l.symbols.length >= 250) return toast("A watchlist can hold 250 items.", true);
       l.symbols.unshift(sym); await saveLists();
     }
-    $("q").value = ""; $("res").hidden = true; renderWl(); if (inline()) pick(sym); else openChart(sym); pollPrices();
+    $("q").value = ""; $("res").hidden = true; renderWl(); openChart(sym); pollPrices();
   }
   async function saveLists() {
     try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; } catch (e) { toast(e.message, true); }
@@ -723,7 +725,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div class="acts">
           <button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
           <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>
-          <button type="button" class="ab" data-a="chart" title="Chart">Chart</button>
           <button type="button" class="ab" data-a="del" title="Remove">✕</button>
         </div></div>`;
     }).join("") : `<div class="wl-empty">This watchlist is empty. Search above to add instruments.</div>`;
@@ -741,50 +742,81 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("wl").addEventListener("click", async (e) => {
     const row = e.target.closest(".wr"); if (!row) return;
     const s = row.dataset.s, a = e.target.closest("[data-a]");
-    if (!a) return pick(s); // W4: click a row to trade it
+    if (!a) return showChart(s); // W7: a row opens its chart; only Buy and Sell open the order window
     const act = a.dataset.a;
-    if (act === "BUY" || act === "SELL") pick(s, act); // W6
-    else if (act === "chart") { openChart(s); if (innerWidth <= 980) $("cSym").closest(".card").scrollIntoView({ behavior: "smooth" }); } // W7
+    if (act === "BUY" || act === "SELL") { if (S.chartSym !== s) openChart(s); openOrder(s, act); } // W6
     else if (act === "del") { const l = S.lists[S.li]; l.symbols = l.symbols.filter((x) => x !== s); await saveLists(); renderWl(); }
   });
-  $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) pick(row.dataset.s); });
+  $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) showChart(row.dataset.s); });
 
   // ---------------- Chart (C1-C4) ----------------
+  // Zerodha's name, button text, minutes in one candle
+  const IVS = [["minute", "1 min", 1], ["5minute", "5 min", 5], ["15minute", "15 min", 15], ["30minute", "30 min", 30], ["60minute", "1 hour", 60], ["4hour", "4 hour", 240], ["6hour", "6 hour", 360], ["day", "1 day"], ["week", "1 week"], ["month", "1 month"]];
+  let iv = IVS.find((x) => x[0] === localStorage.getItem("ta_iv")) || IVS[0], chartAt = 0, chartNote = "";
+  const paintIvs = () => { $("ivs").innerHTML = IVS.map((x) => `<button type="button" data-iv="${x[0]}" aria-pressed="${x === iv}">${x[1]}</button>`).join(""); };
+  paintIvs();
+  $("ivs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-iv]"); if (!b) return;
+    iv = IVS.find((x) => x[0] === b.dataset.iv); localStorage.setItem("ta_iv", iv[0]); paintIvs();
+    if (S.chartSym) openChart(S.chartSym);
+  });
+  // When the candle holding this moment started. The server groups candles the same way.
+  function candleStart(ms, ex) {
+    const D = 864e5, off = 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "MCX" || ex === "CDS" ? 540 : 555;
+    if (iv[0] === "day") return day * D - off;
+    if (iv[0] === "week") return (day - ((d.getUTCDay() + 6) % 7)) * D - off;
+    if (iv[0] === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off;
+    return day * D + (open + Math.floor(((ist % D) / 6e4 - open) / iv[2]) * iv[2]) * 6e4 - off;
+  }
+  function showChart(sym) { openChart(sym); if (innerWidth <= 980) $("cSym").closest(".card").scrollIntoView({ behavior: "smooth" }); }
   async function openChart(sym) {
-    S.chartSym = sym; S.candles = []; S.chartSrc = "";
+    S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
     const [ex, ts] = sym.split(":");
     $("cSym").textContent = ts; $("cEx").textContent = ex; $("cBuy").disabled = $("cSell").disabled = false;
     $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; $("chartF").hidden = false;
-    const m = await metaFor(sym);
+    await loadCandles();
+  }
+  async function loadCandles() {
+    const sym = S.chartSym, want = iv, ex = sym.split(":")[0], same = () => S.chartSym === sym && iv === want;
+    chartAt = Date.now();
+    const m = await metaFor(sym); let got = null, old = false;
     if (m.tok && S.connected) {
       try {
-        const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=minute`);
-        if (r.candles && r.candles.length && S.chartSym === sym) { S.candles = r.candles.map((c) => ({ t: c[0], o: c[1], h: c[2], l: c[3], c: c[4] })); S.chartSrc = "1-minute candles from Zerodha, then live"; }
+        const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=${want[0]}&exchange=${ex}`);
+        old = !r.interval && want[0] !== "minute"; // an older server does not know every interval
+        if (!old && r.candles && r.candles.length) got = r.candles.map((c) => ({ t: c[0], o: c[1], h: c[2], l: c[3], c: c[4] }));
       } catch {}
     }
-    if (!S.chartSrc) S.chartSrc = "Built from live prices since you opened this chart";
+    if (!same()) return; // another chart was opened meanwhile
+    if (got) { S.candles = got; S.chartSrc = `${want[1]} candles from Zerodha, then live`; }
+    else if (old) chartNote = "This interval works after the new server code is in Cloudflare. 1 min works now.";
+    else if (!S.chartSrc) S.chartSrc = "Built from live prices since you opened this chart";
     updateChartLive();
   }
+  // Prices stop while the page is in the background, so fill the gap from Zerodha
+  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && S.connected && !document.hidden && Date.now() - chartAt > age) loadCandles(); };
+  document.addEventListener("visibilitychange", () => refreshChart(3e4));
+  setInterval(() => refreshChart(3e5), 3e4);
   $("cBuy").onclick = () => S.chartSym && openOrder(S.chartSym, "BUY"); // C2
   $("cSell").onclick = () => S.chartSym && openOrder(S.chartSym, "SELL");
   function updateChartLive() {
     const sym = S.chartSym, p = S.prices[sym], c = chg(sym);
     $("cPx").textContent = px(p); $("cPx").className = "px " + (c ? cls(c.abs) : "");
     $("cChg").textContent = c ? `${c.abs >= 0 ? "+" : ""}${c.abs.toFixed(2)} (${c.pct.toFixed(2)}%)` : ""; $("cChg").className = c ? cls(c.abs) : "";
-    if (p != null) {
-      const t = Math.floor(Date.now() / 60000) * 60000, last = S.candles[S.candles.length - 1];
+    if (p != null && S.chartSrc && !chartNote) {
+      const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = S.candles[S.candles.length - 1], shut = marketShut(ex);
       if (last && last.t === t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-      else if (!last || t > last.t) S.candles.push({ t, o: p, h: p, l: p, c: p });
+      else if (!last || (t > last.t && !shut)) S.candles.push({ t, o: p, h: p, l: p, c: p });
       if (S.candles.length > 400) S.candles.shift();
     }
     drawChart();
   }
   function drawChart() {
-    const cs = S.candles, box = $("chartBox");
+    const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
+    const pl = 10, pr = 96, pt = 14, pb = 26, cs = S.candles.slice(-Math.floor((W - pl - pr) / 4)); // as many as stay readable
     $("cSrc").textContent = S.chartSrc;
-    if (!cs.length) { box.innerHTML = `<div class="chart-empty">${S.connected ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
-    const W = Math.max(280, box.clientWidth || 700), H = innerWidth <= 700 ? 260 : 340, pl = 10, pr = 96, pt = 14, pb = 26;
+    if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : S.connected ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
     const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
@@ -799,7 +831,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const padv = (hi - lo) * 0.06; hi += padv; lo -= padv;
     const n = Math.max(cs.length, 30), cw = (W - pl - pr) / n;
     const X = (i) => pl + i * cw + cw / 2, Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb);
-    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart for ${esc(S.chartSym)}">`;
+    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}">`;
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
       svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="var(--mu)">${px(v)}</text>`;
@@ -815,19 +847,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     });
     const last = cs[cs.length - 1];
     svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(last.c)}" y2="${Y(last.c)}" stroke="var(--tx)" stroke-opacity=".25"/>`;
-    [0, Math.floor(cs.length / 2), cs.length - 1].forEach((i) => cs[i] && (svg += `<text x="${X(i)}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="middle">${tIST(new Date(cs[i].t).toISOString())}</text>`));
+    const oneDay = istDay(new Date(cs[0].t)) === istDay(new Date(last.t));
+    const when = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...(iv[0] === "month" ? { month: "short", year: "numeric" } : iv[2] && oneDay ? { hour: "2-digit", minute: "2-digit", hour12: false }
+      : iv[2] ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false } : { day: "numeric", month: "short", year: "2-digit" }) });
+    const ends = cs.length > 40 ? [0, Math.floor(cs.length / 2), cs.length - 1] : cs.length > 1 && cs.length > n / 3 ? [0, cs.length - 1] : [0];
+    ends.forEach((i) => (svg += `<text x="${i ? X(i) : pl}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="${i ? "middle" : "start"}">${when(cs[i].t)}</text>`));
     box.innerHTML = svg + "</svg>";
   }
   addEventListener("resize", () => S.chartSym && drawChart());
 
   // ---------------- Order window (O1-O7) ----------------
   let ow = { sym: null, side: "BUY", lot: 1 };
-  // On wide screens the buy/sell form stays beside the chart; on smaller ones it opens as a window
-  const inline = () => matchMedia("(min-width:1200px)").matches;
-  function pick(sym, side = "BUY") { if (S.chartSym !== sym) openChart(sym); return openOrder(sym, side); }
   const closeOrder = () => { if ($("ow").open) $("ow").close(); };
   async function openOrder(sym, side) {
-    if (!S.connected && !inline()) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
+    if (!S.connected) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
     const m = await metaFor(sym);
     const ex = sym.split(":")[0];
     if (ex !== "NSE" && ex !== "BSE" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
@@ -848,8 +881,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
     $("owStrat").onchange();
     renderOwPrice();
-    $("owForm").hidden = false; $("owNone").hidden = true;
-    if (!inline()) { if (!$("ow").open) $("ow").showModal(); $("owQty").focus(); }
+    if (!$("ow").open) $("ow").showModal();
+    $("owQty").focus();
   }
   // Call-Put buys options, so it is offered only on indices that have them, or their futures
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
@@ -986,7 +1019,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         toast(`Exited at ${px(r.order.exit_price)}. P&L ${signed(r.order.pnl)}`);
       } else if (b.dataset.act === "cancel") {
         await api("/orders/cancel", { method: "POST", body: { id } }); toast("Order cancelled.");
-      } else if (b.dataset.act === "chart" && o) { show("term"); pick(o.symbol); if (!inline()) closeOrder(); b.disabled = false; return; }
+      } else if (b.dataset.act === "chart" && o) { show("term"); showChart(o.symbol); b.disabled = false; return; }
       await loadOrders();
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
