@@ -397,6 +397,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button type="button" class="sw" id="owSwap">Switch to Sell</button>
     </div>
     <div class="ow-b">
+      <p class="full note" id="owShut" style="margin:0" hidden></p>
       <p class="full mute" id="owInfo" style="font-size:13px" hidden></p>
       <label class="full">Strategy<select id="owStrat"></select></label>
       <label class="full" id="owIntR" hidden>Timeframe<select id="owInt"></select></label>
@@ -787,8 +788,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function openOrder(sym, side) {
     if (!S.connected) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
     const m = await metaFor(sym);
-    ow = { sym, side, lot: m.lot || 1 };
     const ex = sym.split(":")[0];
+    if (ex !== "NSE" && ex !== "BSE" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
+    ow = { sym, side, lot: m.lot || 1, exp: m.exp || null };
     $("owSym").textContent = sym.split(":")[1] + " · " + ex;
     $("owInfo").textContent = (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
     $("owQty").value = ow.lot; $("owQty").step = ow.lot; $("owQty").min = ow.lot;
@@ -800,6 +802,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owStrat").innerHTML = `<option value="manual">None, I place this trade myself</option>`
       + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "")
       + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
+    const shut = marketShut(ex);
+    $("owShut").hidden = !shut; $("owShut").textContent = shut ? `${shut} You can start a strategy now; it waits for the market to open.` : "";
     $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
     if (S.pick) {
       const v = "auto:" + S.pick;
@@ -812,6 +816,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   // Call-Put buys options, so it is offered only on indices that have them, or their futures
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
+  function marketShut(ex) { // the server decides; this only explains it early (it also knows holidays)
+    const n = istNow(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes();
+    const [a, z, txt] = ex === "MCX" ? [540, 1410, "9:00 AM to 11:30 PM"] : ex === "CDS" ? [540, 1020, "9:00 AM to 5:00 PM"] : [555, 930, "9:15 AM to 3:30 PM"];
+    return d % 6 && m >= a && m < z ? "" : `The market is closed. New trades open Monday to Friday, ${txt}.`;
+  }
   const stratName = (id) => (S.strategies.find((x) => x.id === id) || { name: id }).name;
   const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
   const IV = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
@@ -864,7 +873,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try {
       const r = await api("/orders", { method: "POST", body: {
         symbol: ow.sym, side: ow.side, qty, lot: ow.lot, otype: $("owType").value, limit: $("owLimit").value || null,
-        sl: $("owSl").value || null, target: $("owTgt").value || null, product: $("owProd").value, strategy: $("owStrat").value } });
+        sl: $("owSl").value || null, target: $("owTgt").value || null, product: $("owProd").value, strategy: $("owStrat").value, expiry: ow.exp || null } });
       $("ow").close();
       const o = r.order;
       toast(o.status === "OPEN" ? `${o.side} ${o.qty} ${o.symbol.split(":")[1]} filled at ${px(o.entry_price)}` : `Limit order placed at ${px(o.limit_price)}`);
