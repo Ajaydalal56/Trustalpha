@@ -81,6 +81,9 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .me small{color:var(--mu)}
 .me #navAdmin[aria-current=page]{color:var(--tx);font-weight:600}
 .me button{justify-self:start;background:none;border:0;padding:4px 0;color:var(--mu);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.mh{align-self:start;margin:0 0 6px;border:0;background:none;color:var(--mu);font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}.mh:hover{background:var(--soft);color:var(--tx)}
+.tbrand{display:none;align-items:center;gap:14px;flex:1 0 100%}.tbrand img{height:26px;width:auto;display:block}
+@media(min-width:901px){.nomenu.app{grid-template-columns:minmax(0,1fr)}.nomenu .side{display:none}.nomenu .tbrand{display:flex}}@media(max-width:900px){.mh{display:none}}
 .mainc{padding:20px clamp(14px,2.4vw,28px) 40px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .top h1{margin-right:auto}
@@ -112,7 +115,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 }
 .wl-tabs{padding:10px 12px 0}
 .wl-search{position:relative;padding:10px 12px}
-.wl-search .row{display:flex;gap:6px}.wl-search select{flex:0 0 128px}.wl-search input{min-width:0}
+.wl-search .row{display:flex;flex-wrap:wrap;gap:6px}.wl-search select{flex:1 0 128px}.wl-search input{min-width:0;flex:1 1 140px}
 .res{position:absolute;left:12px;right:12px;top:100%;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto;z-index:30}
 .res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:600 14px Inter,sans-serif;cursor:pointer}
 .res button>*{min-width:0;overflow-wrap:anywhere}.res small{grid-column:1/-1;font-size:13px}.res em{font:500 12px Inter,sans-serif;background:var(--soft);border:1px solid var(--ln);border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -121,11 +124,15 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
 .wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
 .wr:hover,.wr.sel{background:var(--soft)}@media(max-width:980px){.wr.sel:not(:hover){background:none}}
-.wr .nm{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+.wr .nm{font-weight:500;font-size:14px;overflow-wrap:anywhere}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .wr .px{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.wr .px small{display:block;font-size:12px}
 .wr .acts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;gap:4px;background:var(--soft);padding-left:6px}
 .wr:hover .acts,.wr:focus-within .acts{display:flex}
 @media(hover:none){.wr .acts{position:static;transform:none;display:flex;grid-column:1/-1;background:none;padding:0}}
+/* my list: the full name and the price on one line; market, trend and change below */
+#wl{container-type:inline-size}#wl .wr{display:block}.w1{display:flex;gap:10px;align-items:baseline}.w1 .nm{flex:1;min-width:0}
+.w2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(100px,auto);gap:8px;align-items:center;margin-top:2px}.w2 small{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.w2 .cg{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.w2 .cg.up{color:var(--up)}.w2 .cg.down{color:var(--down)}
+#wl .sp5{height:26px}#wl .acts{margin-top:8px}@media(hover:hover){#wl .acts{margin-top:0}}@container(max-width:320px){.cn{display:none}}
 .sp5{width:56px;height:30px;display:block;overflow:visible}.sp5 path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.sp5 .old{opacity:.35}
 /* top gainers and losers: side by side on a computer, one at a time on a phone */
 .mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
@@ -270,6 +277,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <div class="app" id="app" hidden>
   <aside class="side">
     <a class="brand" href="index.html"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"><small>Capital · Paper desk</small></a>
+    <button class="mh" id="menuHide" type="button">← Hide menu</button>
     <nav class="nav" id="nav" aria-label="Desk">
       <button type="button" data-v="term">Watchlist</button>
       <button type="button" data-v="algo">Algo</button>
@@ -281,6 +289,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   <main class="mainc">
     <div class="top">
+      <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="index.html" aria-label="Trust Alpha home"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a></div>
       <h1 id="vTitle">Watchlist</h1>
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
@@ -655,6 +664,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     S.pollO = setInterval(() => { loadOrders(); if (!S.connected || S.feed !== "live") loadStatus(); if (S.view === "algo" && !document.hidden) loadBots(); }, 5000);
   }
 
+  // ---------------- Menu (computer only; phones have it at the bottom) ----------------
+  function setMenu(hide, byUser) {
+    $("app").classList.toggle("nomenu", hide);
+    if (!byUser) return;
+    localStorage.setItem("ta_nomenu", hide ? "1" : ""); $(hide ? "menuShow" : "menuHide").focus({ preventScroll: true });
+    if (S.chartSym) drawChart(); // the chart gets the new width
+  }
+  $("menuHide").onclick = () => setMenu(true, true); $("menuShow").onclick = () => setMenu(false, true);
+  setMenu(localStorage.getItem("ta_nomenu") === "1");
+
   // ---------------- Views ----------------
   const TITLES = { term: "Watchlist", dash: "Dashboard", strat: "Strategies", algo: "Algo", admin: "Admin" };
   function show(v) {
@@ -727,9 +746,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   function renderPrices() {
     // watchlist rows (W3)
     document.querySelectorAll("#wl .wr").forEach((row) => {
-      const s = row.dataset.s, c = chg(s), el = row.querySelector(".px");
-      el.className = "px " + (c ? cls(c.abs) : "");
-      el.innerHTML = `${px(S.prices[s])}<small>${c ? (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2) + " (" + c.pct.toFixed(2) + "%)" : "&nbsp;"}</small>`;
+      const s = row.dataset.s, c = chg(s), el = row.querySelector(".px"), cg = row.querySelector(".cg"), k = c ? cls(c.abs) : "";
+      el.className = "px " + k; el.textContent = px(S.prices[s]);
+      cg.className = "cg " + k; cg.textContent = c ? (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2) + " (" + c.pct.toFixed(2) + "%)" : "";
       drawSpark(row);
     });
     if (S.view === "term") renderMovers();
@@ -856,10 +875,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const syms = S.lists[S.li].symbols;
     $("wl").innerHTML = syms.length ? syms.map((s) => {
       const [ex, ts] = s.split(":"); const m = S.meta[s] || {};
-      return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}">
-        <div class="nm">${esc(ts)}<small>${esc(ex)}${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</small></div>
-        <svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="px"></div>
+      return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
+        <div class="w1"><div class="nm">${esc(ts)}</div><div class="px"></div></div>
+        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small></div>
         <div class="acts">
           ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
           <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>`}
