@@ -117,13 +117,24 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mu);font-weight:400}
 .res p{padding:12px;color:var(--mu);font-size:14px}
 .wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
-.wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
+.wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
 .wr:hover,.wr.sel{background:var(--soft)}@media(max-width:980px){.wr.sel:not(:hover){background:none}}
 .wr .nm{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .wr .px{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.wr .px small{display:block;font-size:12px}
 .wr .acts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;gap:4px;background:var(--soft);padding-left:6px}
 .wr:hover .acts,.wr:focus-within .acts{display:flex}
 @media(hover:none){.wr .acts{position:static;transform:none;display:flex;grid-column:1/-1;background:none;padding:0}}
+.sp5{width:56px;height:30px;display:block;overflow:visible}.sp5 path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.sp5 .old{opacity:.35}
+/* top gainers and losers: side by side on a computer, one at a time on a phone */
+.mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
+.mv .wr{padding:12px 16px;gap:16px}.mv .wr:last-child{border-bottom:0}.mv .sp5{width:110px;height:34px}.mv .nm{font-size:15px}.mv .px{font-size:15px;min-width:84px}.mv .px small{color:var(--tx)}
+.mvf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--ln);color:var(--mu);font-size:12px}.wview{display:none}
+@media(max-width:980px){
+  .wview{display:flex;margin-bottom:12px}.wview button{flex:1}.mv{margin-top:0}.mvs{grid-template-columns:minmax(0,1fr)}.mvc+.mvc{border-left:0}.mvc h3{display:none}
+  [data-w=list] .mv,[data-w=up] .term>.card,[data-w=dn] .term>.card,[data-w=up] .mvc[data-m=dn],[data-w=dn] .mvc[data-m=up]{display:none}
+  .wr .sp5{width:84px}
+}
+@media(max-width:420px){.wview button{padding:10px 6px}.mv .sp5{width:96px}.mv .wr{gap:10px}}
 .ab{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:600 13px Inter,sans-serif;cursor:pointer;padding:0 8px}
 .ab.b{background:var(--up);border-color:var(--up);color:#fff}.ab.s{background:var(--down);border-color:var(--down);color:#fff}
 .wl-empty{padding:28px 16px;color:var(--mu);text-align:center;font-size:14px}
@@ -273,8 +284,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <p class="note">Paper trading only. Prices are live from Zerodha, but no order is ever sent to Zerodha.</p>
 
     <!-- TERMINAL -->
-    <section id="v-term">
+    <section id="v-term" data-w="list">
       <p class="tline" id="tLine"></p>
+      <div class="seg wview" id="wView"><button type="button" data-w="list" class="on">My list</button><button type="button" data-w="up">Top gainers</button><button type="button" data-w="dn">Top losers</button></div>
       <div class="term">
         <div class="card">
           <div class="wl-tabs"><div class="seg" id="wlTabs"></div></div>
@@ -344,6 +356,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             </div>
           </form>
         </dialog>
+      </div>
+
+      <div class="card mv" id="mv">
+        <div class="ch"><h2>Top movers today</h2><span class="mute" id="mvAt"></span></div>
+        <div class="mvs"><div class="mvc" data-m="up"><h3>Top gainers</h3><div id="mvUp"></div></div><div class="mvc" data-m="dn"><h3>Top losers</h3><div id="mvDn"></div></div></div>
+        <div class="mvf"><span>Lines show the last 5 trading days</span><span id="mvSet">NSE stocks that have futures</span></div>
       </div>
     </section>
 
@@ -653,18 +671,23 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const set = new Set(["NSE:NIFTY 50", ...S.lists[S.li].symbols]); // Nifty always, so the feed status is real
     S.orders.forEach((o) => (o.status === "OPEN" || o.status === "PENDING") && set.add(o.symbol));
     if (S.chartSym) set.add(S.chartSym);
+    if (S.view === "term") {
+      mv.shown.forEach((x) => set.add(x));
+      if (moversDue()) mv.all.forEach((x) => set.add(x.s)); // last, so a long watchlist never pushes out the user's own items
+    }
     return [...set];
   }
   let polling = false;
   async function pollPrices() {
     if (!S.me || polling || document.hidden) return;
-    const syms = wanted();
+    const full = S.view === "term" && moversDue(), syms = wanted();
     if (!syms.length || !S.connected) { if (!S.connected) { S.feed = "off"; renderFeed(); } return; }
     polling = true;
     try {
       const r = await api("/ltp?symbols=" + encodeURIComponent(syms.join(",")));
       Object.assign(S.prices, r.prices); Object.assign(S.closes, r.closes || {});
       S.feed = r.stale ? "stale" : "live";
+      if (full && !r.stale) mv.at = Date.now();
     } catch (e) {
       if (e.data && e.data.needConnect) S.connected = false;
       S.feed = "stale";
@@ -683,7 +706,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const s = row.dataset.s, c = chg(s), el = row.querySelector(".px");
       el.className = "px " + (c ? cls(c.abs) : "");
       el.innerHTML = `${px(S.prices[s])}<small>${c ? (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2) + " (" + c.pct.toFixed(2) + "%)" : "&nbsp;"}</small>`;
+      drawSpark(row);
     });
+    if (S.view === "term") renderMovers();
     if (S.chartSym) { updateChartLive(); }
     renderTrades(); renderKpis(); renderAlgo();
     if (ow && ow.sym) renderOwPrice();
@@ -809,6 +834,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const [ex, ts] = s.split(":"); const m = S.meta[s] || {};
       return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}">
         <div class="nm">${esc(ts)}<small>${esc(ex)}${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</small></div>
+        <svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="px"></div>
         <div class="acts">
           ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
@@ -816,6 +842,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <button type="button" class="ab" data-a="del" title="Remove">✕</button>
         </div></div>`;
     }).join("") : `<div class="wl-empty">This watchlist is empty. Search above to add instruments.</div>`;
+    sparkSeen.disconnect(); $("wl").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
     renderPrices();
   }
   $("wlTabs").addEventListener("click", async (e) => {
@@ -836,6 +863,104 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     else if (act === "del") { const l = S.lists[S.li]; l.symbols = l.symbols.filter((x) => x !== s); await saveLists(); renderWl(); }
   });
   $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) showChart(row.dataset.s); });
+
+  // ---------------- 5-day trend lines ----------------
+  // Built from Zerodha's 1-hour candles: four prices a day for five trading days. Only rows on the screen ask for one,
+  // two a second at most (Zerodha allows three), and the answers are kept in the browser.
+  const SPARK_OLD = 30 * 6e4, sparks = JSON.parse(localStorage.getItem("ta_sp") || "{}"), sparkQ = new Set(); let sparkBusy = false, sparkOff = false;
+  const sparkSeen = new IntersectionObserver((es) => es.forEach((e) => { e.target.dataset.seen = e.isIntersecting ? 1 : ""; if (e.isIntersecting) wantSpark(e.target.dataset.s); }), { rootMargin: "800px 0px" });
+  function wantSpark(sym) {
+    const k = sparks[sym], age = k ? Date.now() - k.at : Infinity;
+    if (age < SPARK_OLD || (k && marketShut(sym.split(":")[0]) && k.shut && age < 6 * 36e5)) return;
+    sparkQ.add(sym); runSparks();
+  }
+  async function runSparks() {
+    if (sparkBusy || sparkOff) return; sparkBusy = true;
+    while (sparkQ.size && S.me && S.connected && !document.hidden) {
+      const sym = sparkQ.values().next().value, ex = sym.split(":")[0]; sparkQ.delete(sym);
+      try {
+        const m = await metaFor(sym); if (!m.tok) continue;
+        const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=60minute&exchange=${ex}`), days = {};
+        if (r.error) continue; // Zerodha was busy: the next check asks again
+        if (!r.interval) { sparkOff = true; break; } // an older server answers with 1-minute candles
+        (r.candles || []).forEach((c) => (days[istDay(new Date(c[0]))] = days[istDay(new Date(c[0]))] || []).push(c[4]));
+        const last = Object.keys(days).sort().slice(-5);
+        sparks[sym] = { at: Date.now(), shut: !!marketShut(ex), day: last[4] || last[last.length - 1] || "", d: last.map((k) => { const a = days[k], n = Math.min(4, a.length); return Array.from({ length: n }, (_, i) => a[Math.ceil(((i + 1) * a.length) / n) - 1]); }) };
+        const keep = Object.entries(sparks).sort((a, b) => b[1].at - a[1].at); keep.slice(120).forEach(([k]) => delete sparks[k]);
+        try { localStorage.setItem("ta_sp", JSON.stringify(sparks)); } catch {}
+        document.querySelectorAll("#v-term .wr").forEach((row) => row.dataset.s === sym && drawSpark(row));
+      } catch {} finally { await new Promise((ok) => setTimeout(ok, 500)); }
+    }
+    sparkBusy = false;
+  }
+  setInterval(() => { if (S.me && S.view === "term" && !document.hidden) document.querySelectorAll("#v-term .wr[data-seen='1']").forEach((r) => wantSpark(r.dataset.s)); }, 2e4);
+  function drawSpark(row) {
+    const sym = row.dataset.s, k = sparks[sym], svg = row.querySelector(".sp5"); if (!k || !k.d.length || !svg) return;
+    const old = k.d.slice(0, -1).flat(), now = k.d[k.d.length - 1].slice(), p = S.prices[sym], c = chg(sym), key = k.at + "|" + p;
+    if (svg.dataset.k === key) return; svg.dataset.k = key;
+    if (p != null) now.push(p);
+    const pts = [...old, ...now], lo = Math.min(...pts), hi = Math.max(...pts), X = (i) => ((i / Math.max(1, pts.length - 1)) * 96 + 2).toFixed(1), Y = (v) => (hi > lo ? 27 - ((v - lo) / (hi - lo)) * 24 : 15).toFixed(1);
+    const line = (from, to) => pts.slice(from, to).map((v, i) => (i ? "L" : "M") + X(from + i) + " " + Y(v)).join(""), at = Math.max(0, old.length - 1);
+    svg.setAttribute("class", "sp5 " + (c && c.abs ? cls(c.abs) : "mute"));
+    svg.innerHTML = (old.length > 1 ? `<path class="old" d="${line(0, old.length)}"/>` : "") + `<path d="${line(at, pts.length)}"/><path style="stroke-width:6" d="M${X(at)} ${Y(pts[at])}h.01"/>`; // the dot is where the last day starts
+  }
+
+  // ---------------- Top gainers and losers ----------------
+  // Zerodha has no ready list, so the desk ranks the NSE stocks that have futures (about 200) by today's change.
+  // Their names come from Zerodha's own list once a day; their prices ride along with the normal price request.
+  const mv = { all: [], shown: [], at: 0, day: "", key: "" };
+  const moversDue = () => mv.all.length && Date.now() - mv.at > (marketShut("NSE") ? 6e5 : 2e4);
+  async function loadMovers() {
+    const day = istDay(); if (mv.day === day || mv.busy || !S.connected) return;
+    let c = {}; try { c = JSON.parse(localStorage.getItem("ta_mv") || "{}"); } catch {}
+    if (c.day !== day) {
+      mv.busy = true;
+      try {
+        const [fo, nse] = await Promise.all([instruments("NFO"), instruments("NSE")]), has = new Set(fo.filter((x) => x.t === "FUT" && !INDEX_NAMES.has(x.n)).map((x) => x.n));
+        c = { day, all: nse.filter((x) => x.t !== "INDEX" && has.has(x.s)).map((x) => ({ s: "NSE:" + x.s, n: x.n, tok: x.tok })) };
+        if (c.all.length) localStorage.setItem("ta_mv", JSON.stringify(c));
+      } catch { c = {}; }
+      mv.busy = false;
+    }
+    if (!c.all || !c.all.length) return;
+    mv.all = c.all; mv.day = day; mv.at = 0;
+    mv.all.forEach((x) => { if (!S.meta[x.s]) S.meta[x.s] = { n: x.n, lot: 1, tok: x.tok, exp: null }; });
+  }
+  setInterval(() => { if (S.me && S.view === "term" && !document.hidden) loadMovers(); }, 3000);
+  const dayName = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+  function renderMovers() {
+    const box = { up: $("mvUp"), dn: $("mvDn") }, say = (t) => { mv.key = ""; mv.shown = []; box.up.innerHTML = box.dn.innerHTML = `<div class="wl-empty">${t}</div>`; $("mvAt").textContent = ""; };
+    if (!S.connected) return say("Prices are disconnected. The admin needs to connect Zerodha.");
+    const all = mv.all.map((x) => ({ s: x.s, n: x.n, c: chg(x.s) })).filter((x) => x.c);
+    if (!mv.at || !all.length) return say("Loading…");
+    const shut = !!marketShut("NSE"), moved = all.filter((x) => Math.abs(x.c.pct) >= 0.01);
+    let up, dn, old = null;
+    if (moved.length < all.length / 10) { // before the open Zerodha resets the day's change to zero, so show the last result
+      try { old = JSON.parse(localStorage.getItem("ta_mvlast")); } catch {}
+      if (!old) return say("The list fills in when the market opens at 9:15 AM.");
+      up = old.up; dn = old.dn;
+    } else {
+      const s = moved.sort((a, b) => b.c.pct - a.c.pct), row = (x) => ({ s: x.s, n: x.n, p: S.prices[x.s], pct: x.c.pct });
+      up = s.filter((x) => x.c.pct > 0).slice(0, 5).map(row); dn = s.filter((x) => x.c.pct < 0).slice(-5).reverse().map(row);
+    }
+    // the day of the newest candle: an earlier day during market hours means today is a holiday
+    const k = [...up, ...dn].map((x) => sparks[x.s]).find((x) => x && x.day), day = old ? old.day : k ? k.day : "", live = !old && !shut && !(k && k.day < istDay() && !k.shut && new Date(k.at + 198e5).getUTCHours() >= 10);
+    if (!old && day && mv.saved !== mv.at + day) mv.saved = mv.at + day, localStorage.setItem("ta_mvlast", JSON.stringify({ day, up, dn }));
+    $("mvAt").textContent = live ? "Live" : "Market closed" + (day ? " · result of " + dayName(day) : "");
+    const key = [...up, 0, ...dn].map((x) => x.s).join();
+    if (key !== mv.key) {
+      mv.key = key; mv.shown = [...up, ...dn].map((x) => x.s);
+      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>NSE${x.n ? " · " + esc(x.n) : ""}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div></div>`).join("") || `<div class="wl-empty">${none}</div>`;
+      box.up.innerHTML = html(up, "No stock is up today."); box.dn.innerHTML = html(dn, "No stock is down today.");
+      $("mv").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
+    }
+    const by = Object.fromEntries([...up, ...dn].map((x) => [x.s, x]));
+    $("mv").querySelectorAll(".wr").forEach((r) => { const x = by[r.dataset.s], el = r.querySelector(".px"); el.className = "px " + cls(x.pct); el.innerHTML = `${px(x.p)}<small>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(2)}%</small>`; drawSpark(r); });
+  }
+  const openMover = (e) => { const r = e.target.closest(".wr"); if (!r) return; showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  $("mv").addEventListener("click", openMover);
+  $("mv").addEventListener("keydown", (e) => { if (e.key === "Enter") openMover(e); });
+  $("wView").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("v-term").dataset.w = b.dataset.w; $("wView").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
 
   // ---------------- Chart (C1-C4) ----------------
   // Zerodha's name, button text, minutes in one candle
