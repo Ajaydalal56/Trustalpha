@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ancient-mouse-d50b.trustalpha-in.workers.dev; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>TrustAlpha Capital · Trading desk</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -136,6 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .ow-h b{font-size:17px;display:block}.ow-h small{opacity:.9;font-variant-numeric:tabular-nums}
 .ow-h .sw{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
 .ow-b{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ow-h.AUTO{background:var(--btn);color:var(--btntx)}
 .ow-b .full{grid-column:1/-1}
 .ow-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px 16px;flex-wrap:wrap}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
@@ -145,6 +146,40 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .acti time{color:var(--mu);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btntx);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
 .toast.bad{background:var(--down)}
+
+/* phones: menu at the bottom, tables become cards, order window slides up from the bottom */
+@media(max-width:700px){
+  input,select,textarea{font-size:16px;min-height:44px} /* 16px stops the iPhone from zooming in */
+  .btn{min-height:44px}.btn.sm{min-height:40px}.ab{height:40px;min-width:44px;padding:0 12px}.seg button{padding:10px 14px}
+  .side{position:sticky;top:0;z-index:20;padding:10px 14px;flex-wrap:nowrap}
+  .brand img{height:22px}
+  .me button{padding:10px 0 10px 6px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);overflow:visible}
+  .nav button{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;min-height:48px;font-size:12px;text-align:center}
+  .mainc{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
+  .top{margin-bottom:10px}.top h1{font-size:22px}
+  .note{padding:8px 12px;margin-bottom:10px;font-size:12px}
+  .kpis{gap:8px;margin-bottom:10px}.kpis div{padding:8px 12px}.kpis b{font-size:16px}.kpis div:first-child{grid-column:1/-1}.kpis div:first-child b{font-size:22px}
+  .wl{max-height:none}.wr .acts .ab{flex:1}
+  #chart,.chart-empty{height:260px}
+  .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
+  .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tfoot{display:block}
+  table.cards tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px;border-bottom:1px solid var(--ln)}
+  table.cards tbody tr:last-child{border-bottom:0}
+  table.cards td{display:block;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
+  table.cards td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
+  table.cards td.wide,table.cards td.empty{grid-column:1/-1}
+  table.cards tfoot tr{border-top:1px solid var(--ln)}
+  table.cards td.wide span[style*="flex"]{justify-content:flex-start!important}
+  table.cards td.wide .btn,table.cards td.wide .ab{flex:1}
+  .trades td .in{width:100%;min-height:44px;text-align:left}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0;max-height:92dvh;overflow:auto}
+  .ow-f{position:sticky;bottom:0;background:var(--cd);padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
+  .ow-f>span:last-child{flex:1 1 100%}.ow-f .btn{flex:1}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
+}
 </style>
 <script src="assets/theme.js?v=2"></script>
 </head>
@@ -285,7 +320,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <!-- STRATEGIES (S1, S2) -->
     <section id="v-strat" hidden>
       <div class="card" style="margin-bottom:14px">
-        <div class="ch"><h2>Trading by themselves</h2><span class="mute" style="font-size:13px">Paper trades, checked after every candle</span></div>
+        <div class="ch"><h2>Trading by themselves</h2><button class="btn sm solid" id="sNew" type="button">Start a strategy</button></div>
         <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
         <div class="tw"><table id="sBots"></table></div>
       </div>
@@ -361,18 +396,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button type="button" class="sw" id="owSwap">Switch to Sell</button>
     </div>
     <div class="ow-b">
-      <label>Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
-      <label>Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
-      <label>Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
-      <label>Limit price<input id="owLimit" type="number" step="0.05" min="0" disabled></label>
-      <label>Stop loss (optional)<input id="owSl" type="number" step="0.05" min="0"></label>
-      <label>Target (optional)<input id="owTgt" type="number" step="0.05" min="0"></label>
       <label class="full">Strategy<select id="owStrat"></select></label>
+      <label class="full" id="owIntR" hidden>Timeframe<select id="owInt"></select></label>
+      <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
+      <label class="man">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
+      <label class="man">Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
+      <label class="man">Limit price<input id="owLimit" type="number" step="0.05" min="0" disabled></label>
+      <label class="man">Stop loss (optional)<input id="owSl" type="number" step="0.05" min="0"></label>
+      <label class="man">Target (optional)<input id="owTgt" type="number" step="0.05" min="0"></label>
+      <label class="auto full" hidden>Lots per trade <small id="owLotsTxt"></small><input id="owLots" type="number" min="1" max="100" step="1" value="1" inputmode="numeric"></label>
+      <p class="auto full mute" id="owWhy" style="font-size:13px" hidden></p>
     </div>
     <p class="err" id="owErr" style="padding:0 18px"></p>
     <div class="ow-f">
-      <span class="mute" style="font-size:14px">Approx. value <b class="num" id="owVal">–</b></span>
-      <span style="display:flex;gap:8px">
+      <span class="mute man" style="font-size:14px">Approx. value <b class="num" id="owVal">–</b></span>
+      <span style="display:flex;gap:8px;margin-left:auto">
         <button type="button" class="btn" id="owCancel">Cancel</button>
         <button type="submit" class="btn buy" id="owGo">Buy</button>
       </span>
@@ -472,7 +510,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       history.replaceState(null, "", location.pathname + location.hash);
     }
     const wl = await api("/watchlists"); S.lists = wl.lists; S.li = 0;
-    await Promise.all([loadStatus(), loadStrategies(), loadOrders()]);
+    await Promise.all([loadStatus(), loadStrategies(), loadOrders(), loadBots()]);
     show(location.hash.replace("#", "") || "term");
     renderWl();
     pollPrices();
@@ -666,7 +704,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!a) return openOrder(s, "BUY"); // W4: click a row opens the order window
     const act = a.dataset.a;
     if (act === "BUY" || act === "SELL") openOrder(s, act); // W6
-    else if (act === "chart") openChart(s); // W7
+    else if (act === "chart") { openChart(s); if (innerWidth <= 980) $("cSym").closest(".card").scrollIntoView({ behavior: "smooth" }); } // W7
     else if (act === "del") { const l = S.lists[S.li]; l.symbols = l.symbols.filter((x) => x !== s); await saveLists(); renderWl(); }
   });
   $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) openOrder(row.dataset.s, "BUY"); });
@@ -706,7 +744,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const cs = S.candles, box = $("chartBox");
     $("cSrc").textContent = S.chartSrc;
     if (!cs.length) { box.innerHTML = `<div class="chart-empty">${S.connected ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
-    const W = Math.max(320, box.clientWidth || 700), H = 340, pl = 10, pr = 96, pt = 14, pb = 26;
+    const W = Math.max(280, box.clientWidth || 700), H = innerWidth <= 700 ? 260 : 340, pl = 10, pr = 96, pt = 14, pb = 26;
     const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
@@ -754,9 +792,42 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owLotTxt").textContent = ow.lot > 1 ? `(lot ${ow.lot})` : "";
     $("owType").value = "MARKET"; $("owLimit").value = ""; $("owLimit").disabled = true;
     $("owSl").value = ""; $("owTgt").value = ""; $("owErr").textContent = "";
-    $("owStrat").innerHTML = S.strategies.filter((s) => s.status === "active" && !s.auto).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
-    setSide(side); renderOwPrice();
+    // No strategy: a plain trade of your own. With one: it takes its own trades on this instrument.
+    const own = S.strategies.filter((x) => x.status === "active" && !x.auto && x.id !== "manual"), auto = S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !c.options || isIndex(sym)) : [];
+    $("owStrat").innerHTML = `<option value="manual">None, I place this trade myself</option>`
+      + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "")
+      + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
+    $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    $("owStrat").onchange();
+    renderOwPrice();
     $("ow").showModal(); $("owQty").focus();
+  }
+  // Call-Put buys options, so it is offered only on indices that have them, or their futures
+  const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
+  const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
+  const IV = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
+  $("owStrat").onchange = () => {
+    const c = autoPick();
+    document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
+    $("owIntR").hidden = !c; $("owSwap").hidden = !!c; $("owErr").textContent = "";
+    if (!c) return setSide(ow.side);
+    $("owInt").innerHTML = c.intervals.map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join("");
+    $("owLotsTxt").textContent = c.options ? "(option lots)" : ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    $("owWhy").textContent = `${c.rules} It decides buy or sell and moves its own stop loss. The first trade comes at its next signal, not straight away.`;
+    $("owH").className = "ow-h AUTO"; $("owGo").className = "btn solid"; $("owGo").textContent = "Start strategy";
+  };
+  async function startStrategy(c) {
+    const lots = Number($("owLots").value), interval = $("owInt").value;
+    if (!Number.isInteger(lots) || lots < 1 || lots > 100) return ($("owErr").textContent = "Lots must be a whole number from 1 to 100.");
+    $("owGo").disabled = true; $("owErr").textContent = "";
+    try {
+      const [ex, ts] = ow.sym.split(":"); let expiry = null;
+      if (ex !== "NSE" && ex !== "BSE") expiry = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || null; // it must close before a future expires
+      await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: ow.sym, interval, lots, lot: ow.lot, expiry } });
+      $("ow").close(); toast(`${c.name} started on ${ts}, ${IV[interval] || interval}. It trades at its next signal.`);
+      show("strat");
+    } catch (err) { $("owErr").textContent = err.message; }
+    $("owGo").disabled = false;
   }
   function setSide(side) {
     ow.side = side;
@@ -776,6 +847,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("owCancel").onclick = () => $("ow").close();
   $("owForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const c = autoPick(); if (c) return startStrategy(c);
     const qty = Number($("owQty").value);
     if (!Number.isInteger(qty) || qty < 1) return ($("owErr").textContent = "Enter a whole-number quantity.");
     if (qty % ow.lot) return ($("owErr").textContent = `Quantity must be a multiple of the lot size (${ow.lot}).`);
@@ -927,20 +999,23 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // S3-S5: what each strategy is doing now, and whether it trades in my account
   function renderBots() {
     const t = $("sBots"), warn = $("sWarn");
+    $("sNew").hidden = !(S.bots && S.bots.canStart); // needs the newer server
     if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
     if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
-    const late = nseOpen && S.bots.bots.some((b) => b.enabled && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval) + 6) * 6e4);
+    const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval) + 6) * 6e4);
     const why = !S.connected ? "Strategies are waiting: Zerodha is not connected today." : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
+    const inUse = S.bots.bots.filter((b) => b.followers !== 0 || b.side !== "FLAT"); // hide the ones nobody uses
     warn.hidden = !why; warn.textContent = why;
     t.innerHTML = `<thead><tr><th>Strategy</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">My P&amp;L today</th><th>My account</th></tr></thead><tbody>` +
-      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b><small class="mute" style="display:block">${esc(b.symbol.split(":")[1])} · ${esc(b.interval)}</small>${b.enabled ? "" : ` <span class="tag">Stopped</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b><small class="mute" style="display:block">${esc(b.symbol.split(":")[1])} · ${esc(b.interval)}</small>${b.enabled ? "" : ` <span class="tag">Stopped</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
           ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Turn off</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
-        : `<tr><td colspan="7" class="empty">No strategy is set up yet. The admin starts them on the Admin page.</td></tr>`) + "</tbody>";
+        : `<tr><td colspan="7" class="empty">No strategy is running. Press Start a strategy.</td></tr>`) + "</tbody>";
   }
+  $("sNew").onclick = () => { show("term"); $("q").focus(); toast("Search for an index or stock, click it in the watchlist, then pick a strategy and timeframe."); };
   $("sBots").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-f]"); if (!b) return;
     const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
@@ -1037,6 +1112,19 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   addEventListener("hashchange", () => S.me && show(location.hash.replace("#", "")));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { pollPrices(); loadOrders(); } });
+
+  // On phones each table row is shown as a card, so every cell needs its column name
+  ["tTable", "bTable", "sBots", "sTable", "uTable", "abTable"].forEach((id) => {
+    const t = $(id); t.classList.add("cards");
+    new MutationObserver(() => {
+      const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent);
+      t.querySelectorAll("tbody tr").forEach((r) => [...r.cells].forEach((c, i) => {
+        if (c.colSpan > 1) return;
+        c.dataset.l = heads[i] || "";
+        if (i === 0 || ["Rules", "My account", ""].includes(heads[i])) c.classList.add("wide");
+      }));
+    }).observe(t, { childList: true });
+  });
 
   // Boot
   if (S.token) start().catch(() => logout()); else showLogin();
