@@ -18,7 +18,7 @@
   TrustAlpha Capital trading desk, Phase 1 (paper trading only).
   Built against the BRD: https://claude.ai/artifact/CR8HzfkBNzdbJJdDHtgVcE
   Requirement IDs (L1, P4, W6, C2 ...) are noted in comments next to the code that meets them.
-  All data lives on the Cloudflare Worker (worker/kite-live.js). No real orders are ever sent.
+  All data lives on the Cloudflare Worker (code: private trading repo, desk/). No real orders are ever sent.
 -->
 <style>
 :root{--pg:#f4f4f1;--cd:#fff;--tx:#141414;--mu:#6c6c68;--ln:#e6e5e0;--soft:#f3f2ee;--chip:#efeee9;--acc:#2f6fd6;--up:#1f9d61;--down:#d64541;--upbg:#e6f5ec;--downbg:#fbe9e8;--goldbg:#fbf1dc;--btn:#141414;--btntx:#fff}
@@ -284,11 +284,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- STRATEGIES (S1, S2) -->
     <section id="v-strat" hidden>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h2>Trading by themselves</h2><span class="mute" style="font-size:13px">Paper trades, checked after every candle</span></div>
+        <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
+        <div class="tw"><table id="sBots"></table></div>
+      </div>
       <div class="card">
         <div class="ch"><h2>Strategies</h2><span class="mute" style="font-size:13px">Rules are shown to everyone (white box)</span></div>
         <div class="tw"><table id="sTable"></table></div>
       </div>
-      <p class="mute" style="font-size:13px;margin-top:10px">Strategies from the TrustAlpha strategy repo will run by themselves in Phase 2. For now, pick a strategy in the order window to tag your trades with it.</p>
+      <p class="mute" style="font-size:13px;margin-top:10px">Turn a strategy on for your account to get its paper trades. If you turn it off while a trade is open, the strategy still closes that trade, or you can exit it in the Terminal. P&amp;L is before charges.</p>
     </section>
 
     <!-- ADMIN (L3, P3, S1) -->
@@ -309,8 +314,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <p class="err" id="uErr" style="padding:0 18px"></p>
         <div class="tw"><table id="uTable"></table></div>
       </div>
+      <div class="card" style="margin-bottom:14px" id="aBotCard" hidden>
+        <div class="ch"><h2>Strategies that trade by themselves</h2><span class="tag dot" id="aTg"></span><button class="btn sm" id="aTgTest" type="button">Send test alert</button></div>
+        <form class="pad form" id="abForm">
+          <label>Strategy<select id="abStrat"></select></label>
+          <label>Instrument<input id="abSym" required placeholder="NSE:NIFTY 50" autocomplete="off"></label>
+          <label>Candle size<select id="abInt"></select></label>
+          <label>Units per lot<input id="abLot" type="number" min="1" step="1" value="1"></label>
+          <label>Expiry (futures only)<input id="abExp" type="date"></label>
+          <button class="btn solid" type="submit">Start strategy</button>
+        </form>
+        <p class="err" id="abErr" style="padding:0 18px"></p>
+        <div class="tw"><table id="abTable"></table></div>
+      </div>
       <div class="card">
-        <div class="ch"><h2>Add or edit a strategy</h2></div>
+        <div class="ch"><h2>Add or edit a manual strategy</h2></div>
         <form class="pad" id="stForm" style="display:grid;gap:12px">
           <div class="form">
             <label>Edit existing<select id="stPick"><option value="">New strategy</option></select></label>
@@ -385,7 +403,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
     prices: {}, closes: {}, feed: "off", connected: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
-    orders: [], summary: null, strategies: [], tTab: "open", chartSym: null, candles: [], chartSrc: "",
+    orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null, candles: [], chartSrc: "",
     inst: {}, // exchange -> parsed instrument list
   };
 
@@ -460,7 +478,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     pollPrices();
     clearInterval(S.pollP); clearInterval(S.pollO);
     S.pollP = setInterval(pollPrices, 1000); // P5
-    S.pollO = setInterval(() => { loadOrders(); if (!S.connected || S.feed !== "live") loadStatus(); }, 5000);
+    S.pollO = setInterval(() => { loadOrders(); if (!S.connected || S.feed !== "live") loadStatus(); if (S.view === "strat" && !document.hidden) loadBots(); }, 5000);
   }
 
   // ---------------- Views ----------------
@@ -475,7 +493,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
     if (v === "dash") { renderIdx(); loadActivity(); }
     if (v === "book") loadBook();
-    if (v === "strat") loadStrategies().then(renderStrat);
+    if (v === "strat") { loadStrategies().then(renderStrat); loadBots(); }
     if (v === "admin") loadAdmin();
   }
   $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) show(b.dataset.v); });
@@ -736,7 +754,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owLotTxt").textContent = ow.lot > 1 ? `(lot ${ow.lot})` : "";
     $("owType").value = "MARKET"; $("owLimit").value = ""; $("owLimit").disabled = true;
     $("owSl").value = ""; $("owTgt").value = ""; $("owErr").textContent = "";
-    $("owStrat").innerHTML = S.strategies.filter((s) => s.status === "active").map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    $("owStrat").innerHTML = S.strategies.filter((s) => s.status === "active" && !s.auto).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
     setSide(side); renderOwPrice();
     $("ow").showModal(); $("owQty").focus();
   }
@@ -785,7 +803,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (S.chartSym) drawChart();
     } catch {}
   }
-  const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * o.qty; };
+  const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)); };
   function renderKpis() {
     const s = S.summary; if (!s) return;
     let open = 0, unknown = false;
@@ -813,10 +831,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     }
     if (S.tTab === "open") {
       t.innerHTML = `<thead><tr><th>Instrument</th><th>Side</th><th class="n">Qty</th><th class="n">Entry</th><th class="n">LTP</th><th>Stop loss</th><th>Target</th><th>Strategy</th><th class="n">P&amp;L</th><th></th></tr></thead><tbody>` +
-        (open.length ? open.map((o) => { const v = livePnl(o); return `<tr data-id="${o.id}"><td>${name(o)}</td><td>${side(o)}</td><td class="n">${o.qty}</td><td class="n">${px(o.entry_price)}</td><td class="n">${px(S.prices[o.symbol])}</td>
-          <td><input class="in" data-f="sl" type="number" step="0.05" value="${o.sl ?? ""}" aria-label="Stop loss"></td><td><input class="in" data-f="target" type="number" step="0.05" value="${o.target ?? ""}" aria-label="Target"></td>
+        (open.length ? open.map((o) => { const v = livePnl(o); return `<tr data-id="${o.id}"><td>${name(o)}</td><td>${side(o)}</td><td class="n">${o.qty}${o.closed_qty ? ` <small class="mute">(${+(o.closed_qty).toFixed(2)} booked)</small>` : ""}</td><td class="n">${px(o.entry_price)}</td><td class="n">${px(S.prices[o.symbol])}</td>
+          ${o.bot_id ? `<td class="n">${px(o.sl)}</td><td class="mute">By strategy</td>` : `<td><input class="in" data-f="sl" type="number" step="0.05" value="${o.sl ?? ""}" aria-label="Stop loss"></td><td><input class="in" data-f="target" type="number" step="0.05" value="${o.target ?? ""}" aria-label="Target"></td>`}
           <td>${esc(sn(o.strategy))}</td><td class="n ${cls(v)}" data-pnl="${o.id}">${signed(v)}</td>
-          <td><span style="display:flex;gap:4px"><button class="ab" data-act="save" type="button">Save</button><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span></td></tr>`; }).join("")
+          <td><span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span></td></tr>`; }).join("")
           : `<tr><td colspan="10" class="empty">No open trades. Use B or S on a watchlist row, or Buy / Sell on the chart.</td></tr>`) + "</tbody>";
     } else if (S.tTab === "pend") {
       t.innerHTML = `<thead><tr><th>Placed</th><th>Instrument</th><th>Side</th><th class="n">Qty</th><th class="n">Limit</th><th class="n">LTP</th><th class="n">SL</th><th class="n">Target</th><th>Strategy</th><th></th></tr></thead><tbody>` +
@@ -901,20 +919,54 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function loadStrategies() {
     try { S.strategies = (await api("/strategies")).strategies; } catch {}
   }
+  async function loadBots() {
+    try { S.bots = await api("/bots"); } catch { S.bots = null; } // an older server does not know this address
+    renderBots();
+  }
+  const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.strategy }).name;
+  // S3-S5: what each strategy is doing now, and whether it trades in my account
+  function renderBots() {
+    const t = $("sBots"), warn = $("sWarn");
+    if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
+    if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
+    const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
+    const late = nseOpen && S.bots.bots.some((b) => b.enabled && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval) + 6) * 6e4);
+    const why = !S.connected ? "Strategies are waiting: Zerodha is not connected today." : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
+    warn.hidden = !why; warn.textContent = why;
+    t.innerHTML = `<thead><tr><th>Strategy</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">My P&amp;L today</th><th>My account</th></tr></thead><tbody>` +
+      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b><small class="mute" style="display:block">${esc(b.symbol.split(":")[1])} · ${esc(b.interval)}</small>${b.enabled ? "" : ` <span class="tag">Stopped</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+        <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
+        <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
+        <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
+          ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Turn off</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
+        : `<tr><td colspan="7" class="empty">No strategy is set up yet. The admin starts them on the Admin page.</td></tr>`) + "</tbody>";
+  }
+  $("sBots").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
+    b.disabled = true;
+    try {
+      await api("/bots/follow", { method: "POST", body: { id: +tr.dataset.id, on, lots: on ? lots : 1 } });
+      toast(b.dataset.f === "off" ? "Turned off. No new trades from this strategy in your account." : `${b.dataset.f === "on" ? "Turned on" : "Saved"}: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
+      await loadBots();
+    } catch (err) { toast(err.message, true); }
+    b.disabled = false;
+  });
   function renderStrat() {
     $("sTable").innerHTML = `<thead><tr><th>Strategy</th><th>Rules</th><th>Status</th><th class="n">Trades</th><th class="n">Win ratio</th><th class="n">P&amp;L</th></tr></thead><tbody>` +
-      S.strategies.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td style="white-space:normal;max-width:420px">${esc(s.rules)}</td><td><span class="tag ${s.status === "active" ? "g" : ""}">${s.status === "active" ? "Active" : "Paused"}</span>${s.open ? ` <small class="mute">${s.open} open</small>` : ""}</td><td class="n">${s.trades}</td><td class="n">${s.winRate == null ? "–" : s.winRate + "%"}</td><td class="n ${cls(s.pnl)}">${signed(s.pnl)}</td></tr>`).join("") + "</tbody>";
+      S.strategies.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td style="white-space:normal;min-width:240px;max-width:420px">${esc(s.rules)}</td><td><span class="tag ${s.status === "active" ? "g" : ""}">${s.auto ? (s.status === "active" ? "Running" : "Not running") : s.status === "active" ? "Active" : "Paused"}</span>${s.open ? ` <small class="mute">${s.open} open</small>` : ""}</td><td class="n">${s.trades}</td><td class="n">${s.winRate == null ? "–" : s.winRate + "%"}</td><td class="n ${cls(s.pnl)}">${signed(s.pnl)}</td></tr>`).join("") + "</tbody>";
   }
 
   // ---------------- Admin (L3) ----------------
   async function loadAdmin() {
     renderFeed();
-    $("stPick").innerHTML = `<option value="">New strategy</option>` + S.strategies.filter((s) => s.id !== "manual").map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    loadBots().then(renderBotAdmin);
+    $("stPick").innerHTML = `<option value="">New strategy</option>` + S.strategies.filter((s) => s.id !== "manual" && !s.auto).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
     try {
       const r = await api("/admin/users");
-      $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th></th></tr></thead><tbody>` +
-        r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active ? "g" : "r"}">${u.active ? "Active" : "Off"}</span></td><td class="n">${inr(u.capital, 0)}</td>
-          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button></td></tr>`).join("") + "</tbody>";
+      $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
+        r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active ? "g" : "r"}">${u.active ? "Active" : "Off"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
+          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button></td></tr>`).join("") + "</tbody>";
     } catch (e) { $("uErr").textContent = e.message; }
   }
   $("uForm").addEventListener("submit", async (e) => {
@@ -931,8 +983,39 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (b.dataset.u === "toggle") body.active = b.dataset.on !== "1";
     if (b.dataset.u === "pw") { const p = prompt("New temporary password (8 or more characters)"); if (!p) return; body.password = p; }
     if (b.dataset.u === "cap") { const c = prompt("Paper capital in ₹", "1000000"); if (!c) return; body.capital = Number(c.replace(/[, ₹]/g, "")); }
+    if (b.dataset.u === "loss") { const v = askLimit("Stop all new trades for the day once this person has lost this much, in ₹. Leave empty for no limit.", b.dataset.now); if (v === undefined) return; body.loss_limit = v; }
     try { await api("/admin/users/update", { method: "POST", body }); toast("Saved."); loadAdmin(); if (id === S.me.id) loadOrders(); } catch (err) { toast(err.message, true); }
   });
+  function renderBotAdmin() {
+    $("aBotCard").hidden = !S.bots; if (!S.bots) return;
+    $("aTg").textContent = S.bots.telegram ? "Telegram alerts on" : "Telegram not set up"; $("aTg").className = "tag dot " + (S.bots.telegram ? "g" : "y");
+    $("aTgTest").disabled = !S.bots.telegram;
+    if (!$("abStrat").options.length) { $("abStrat").innerHTML = S.bots.catalog.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); $("abStrat").onchange(); }
+    $("abTable").innerHTML = `<thead><tr><th>Strategy</th><th>Instrument</th><th>Candle</th><th>Status</th><th class="n">Daily loss limit per person</th><th></th></tr></thead><tbody>` +
+      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b></td><td>${esc(b.symbol)}</td><td>${esc(b.interval)}</td><td><span class="tag ${b.enabled ? "g" : ""}">${b.enabled ? "Running" : "Stopped"}</span></td><td class="n">${b.loss_limit ? inr(b.loss_limit, 0) : "None"}</td>
+        <td><button class="btn sm" data-b="toggle" type="button">${b.enabled ? "Stop" : "Start"}</button> <button class="btn sm" data-b="limit" type="button">Loss limit</button>${b.enabled ? "" : ` <button class="btn sm" data-b="del" type="button">Remove</button>`}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Nothing running. Start a strategy above.</td></tr>`) + "</tbody>";
+  }
+  $("abStrat").onchange = () => { const c = S.bots && S.bots.catalog.find((x) => x.id === $("abStrat").value); $("abInt").innerHTML = (c ? c.intervals : []).map((i) => `<option>${esc(i)}</option>`).join(""); };
+  $("abForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("abErr").textContent = "";
+    try {
+      await api("/admin/bots", { method: "POST", body: { strategy: $("abStrat").value, symbol: $("abSym").value, interval: $("abInt").value, lot: Number($("abLot").value) || 1, expiry: $("abExp").value || null } });
+      toast("Started. It looks for trades from the next candle."); $("abSym").value = ""; $("abLot").value = 1; $("abExp").value = ""; loadAdmin();
+    } catch (err) { $("abErr").textContent = err.message; }
+  });
+  $("abTable").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-b]"); if (!b) return;
+    const id = +b.closest("tr").dataset.id, bot = S.bots.bots.find((x) => x.id === id), body = { id };
+    if (b.dataset.b === "toggle") body.enabled = !bot.enabled;
+    if (b.dataset.b === "limit") { const v = askLimit("Stop new trades from this strategy for the day once a person has lost this much on it, in ₹. Leave empty for no limit.", bot.loss_limit); if (v === undefined) return; body.loss_limit = v; }
+    try {
+      await api(b.dataset.b === "del" ? "/admin/bots/delete" : "/admin/bots/update", { method: "POST", body });
+      toast(b.dataset.b === "toggle" && bot.enabled && bot.side !== "FLAT" ? "Stopped. Its open trade is still managed until it closes." : "Saved."); loadAdmin();
+    } catch (err) { toast(err.message, true); }
+  });
+  const askLimit = (text, now) => { const v = prompt(text, now || ""); return v === null ? undefined : v.replace(/[, ₹]/g, "") || null; };
+  $("aTgTest").onclick = async () => { try { await api("/admin/telegram/test", { method: "POST", body: {} }); toast("Test alert sent. Check Telegram."); } catch (err) { toast(err.message, true); } };
   $("stPick").onchange = () => {
     const s = S.strategies.find((x) => x.id === $("stPick").value);
     $("stName").value = s ? s.name : ""; $("stRules").value = s ? s.rules : ""; $("stStatus").value = s ? s.status : "active";
