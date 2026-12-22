@@ -280,6 +280,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
                 <button class="btn sm sell" id="cSell" type="button" disabled>Sell</button>
               </div>
             </div>
+            <p class="note" id="cView" style="margin:12px 16px" hidden>Price and chart only. GIFT Nifty trades on a separate exchange (NSE IX), so you can't buy or sell it here. To trade the Nifty, use NIFTY 50 or its future.</p>
             <div class="ivs" id="ivs" role="group" aria-label="Chart interval"></div>
             <div id="chartBox"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
             <div class="chart-f" id="chartF" hidden>
@@ -660,13 +661,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const loading = {};
   const instruments = (ex) => S.inst[ex] ? Promise.resolve(S.inst[ex]) : (loading[ex] = loading[ex] || loadInst(ex).finally(() => delete loading[ex]));
   async function loadInst(ex) {
+    // GIFT Nifty is the only index on NSE IX. It is not in Zerodha's lists for the other markets.
+    if (ex === "NSEIX") return (S.inst.NSEIX = [{ s: "GIFT NIFTY", q: "GIFTNIFTY", n: "GIFT NIFTY", lot: 1, tok: "291849", exp: "", t: "INDEX", ex }]);
     const csv = await api("/instruments?exchange=" + ex, { text: true });
     const lines = csv.split("\n"), head = lines[0].trim().split(","), ix = (k) => head.indexOf(k);
     const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment");
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const c = lines[i].split(","); if (c.length < head.length) continue;
-      out.push({ s: c[iSym], n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex });
+      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex });
     }
     return (S.inst[ex] = out);
   }
@@ -685,7 +688,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const dayOf = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
   // One search box, used by the watchlist and by the algo form
-  const MARKETS = ["NSE", "BSE", "MCX", "NFO", "BFO", "CDS"];
+  const MARKETS = ["NSE", "NSEIX", "BSE", "MCX", "NFO", "BFO", "CDS"];
   const INDEX_OF = { "NIFTY 50": "NIFTY", "NIFTY BANK": "BANKNIFTY", "NIFTY FIN SERVICE": "FINNIFTY", "NIFTY MID SELECT": "MIDCPNIFTY", "NIFTY NEXT 50": "NIFTYNXT50", SENSEX: "SENSEX", BANKEX: "BANKEX" };
   const INDEX_NAMES = new Set(Object.values(INDEX_OF));
   const isOpt = (r) => r.t === "CE" || r.t === "PE";
@@ -696,23 +699,24 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return /ETF|BEES|\bFUND\b|\bAMC\b|AMC -/.test(r.s + " " + r.n) ? "ETF" : "Stock";
   }
   const FULL = { GOLDM: "Gold Mini", GOLDPETAL: "Gold Petal", GOLDGUINEA: "Gold Guinea", GOLDTEN: "Gold Ten", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", CRUDEOIL: "Crude Oil", CRUDEOILM: "Crude Oil Mini", NATURALGAS: "Natural Gas", NATGASMINI: "Natural Gas Mini" };
-  const aboutOf = (r) => (r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
+  const aboutOf = (r) => (r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City · price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
   // Lower comes first: main indices and exact matches, then futures of exactly that name, then names that start with it
-  function rank(r, t) {
-    const alias = r.t === "INDEX" && INDEX_OF[r.s];
-    if (r.s === t || alias === t) return 0;
-    if (isOpt(r)) return r.s.startsWith(t) ? 6 : 7;
+  // Spaces and word order don't matter, so "bank nifty", "banknifty" and "nifty bank" all find the same index
+  function rank(r, typed) {
+    const t = typed.replace(/ /g, ""), alias = r.t === "INDEX" && INDEX_OF[r.s];
+    if (r.q === t || alias === t || r.s === typed) return 0;
+    if (isOpt(r)) return r.q.startsWith(t) ? 6 : 7;
     if (r.t === "FUT" && r.n === t) return 1;
-    if (alias && (alias.startsWith(t) || r.s.startsWith(t))) return 2;
-    if (r.s.startsWith(t)) return r.t === "FUT" ? 3 : 4;
-    return 5;
+    if (alias && (alias.startsWith(t) || r.q.startsWith(t))) return 2;
+    if (r.q.startsWith(t)) return r.t === "FUT" ? 3 : 4;
+    return r.t === "INDEX" ? 4.5 : 5;
   }
-  function finder(qId, exId, resId, onPick, { keep, onType } = {}) {
+  function finder(qId, exId, resId, onPick, { keep, onType, none } = {}) {
     const q = $(qId), exSel = $(exId), res = $(resId); let timer, hits = [], on = 0, moved = false;
     const text = () => q.value.trim().toUpperCase().replace(/\s+/g, " ");
     const paint = (more) => {
       res.innerHTML = hits.map((r, i) => `<button type="button" data-i="${i}" class="${i === on ? "on" : ""}"><span>${esc(r.s)}</span><em>${kindOf(r)}</em><small>${esc(aboutOf(r))}</small></button>`).join("")
-        + (more ? "<p>Loading more markets…</p>" : hits.length ? "" : "<p>No match.</p>");
+        + (more ? "<p>Loading more markets…</p>" : hits.length ? "" : `<p>${esc((none && none(text())) || "No match.")}</p>`);
     };
     const mark = () => res.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
     const choose = (it) => { res.hidden = true; hits = []; onPick(it); };
@@ -721,16 +725,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (t.length < 2) { res.hidden = true; return; }
       res.hidden = false;
       if (!S.connected) { res.innerHTML = "<p>Search needs Zerodha to be connected today.</p>"; return; }
-      const list = ex === "ALL" ? MARKETS : [ex], left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
+      const list = ex === "ALL" ? MARKETS : ex === "NSE" ? ["NSE", "NSEIX"] : [ex], tq = t.replace(/ /g, ""), words = t.split(" "), left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
       const show = () => {
         if (t !== text() || ex !== exSel.value || res.hidden) return; // the search changed while a list was loading
         const nse = ex === "ALL" && S.inst.NSE ? new Set(S.inst.NSE.map((x) => x.s)) : null, perName = {};
-        const found = list.flatMap((x) => S.inst[x] || []).filter((it) => (!it.exp || it.exp >= istDay()) && (!keep || keep(it)) && (it.s.includes(t) || it.n.toUpperCase().includes(t) || (it.t === "INDEX" && (INDEX_OF[it.s] || "").includes(t)))
+        const found = list.flatMap((x) => S.inst[x] || []).filter((it) => (!it.exp || it.exp >= istDay()) && (!keep || keep(it)) && (it.q.includes(tq) || it.n.toUpperCase().includes(t) || (it.t === "INDEX" && (INDEX_OF[it.s] || "").includes(tq)) || (words.length > 1 && words.every((w) => it.s.includes(w) || it.n.toUpperCase().includes(w))))
           && !(nse && it.ex === "BSE" && it.t !== "INDEX" && nse.has(it.s))); // a stock on both exchanges shows once
         found.forEach((it) => (it.r = rank(it, t)));
         const at = hits[on]; // keep the marked row while more markets load
         hits = found.sort((a, b) => a.r - b.r || (a.exp || "").localeCompare(b.exp || "") || a.s.length - b.s.length || a.s.localeCompare(b.s))
-          .filter((it) => ex !== "ALL" || it.t !== "FUT" || (perName[it.ex + it.n] = (perName[it.ex + it.n] || 0) + 1) <= (it.n === t ? 3 : 1)).slice(0, 40); // nearest expiries only
+          .filter((it) => ex !== "ALL" || it.t !== "FUT" || (perName[it.ex + it.n] = (perName[it.ex + it.n] || 0) + 1) <= (it.n === tq ? 3 : 1)).slice(0, 40); // nearest expiries only
         on = Math.max(0, moved ? hits.indexOf(at) : 0);
         if (!hits.length && !left.size && failed) res.innerHTML = "<p>" + esc(failed) + "</p>"; else paint(left.size);
       };
@@ -775,8 +779,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div class="nm">${esc(ts)}<small>${esc(ex)}${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</small></div>
         <div class="px"></div>
         <div class="acts">
-          <button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
-          <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>
+          ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
+          <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>`}
           <button type="button" class="ab" data-a="del" title="Remove">✕</button>
         </div></div>`;
     }).join("") : `<div class="wl-empty">This watchlist is empty. Search above to add instruments.</div>`;
@@ -814,7 +818,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   // When the candle holding this moment started. The server groups candles the same way.
   function candleStart(ms, ex) {
-    const D = 864e5, off = 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "MCX" || ex === "CDS" ? 540 : 555;
+    const D = 864e5, off = 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "MCX" || ex === "CDS" ? 540 : ex === "NSEIX" && iv[2] <= 60 ? 390 : 555;
     if (iv[0] === "day") return day * D - off;
     if (iv[0] === "week") return (day - ((d.getUTCDay() + 6) % 7)) * D - off;
     if (iv[0] === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off;
@@ -825,7 +829,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
     const [ex, ts] = sym.split(":");
-    $("cSym").textContent = ts; $("cEx").textContent = ex; $("cBuy").disabled = $("cSell").disabled = false;
+    $("cSym").textContent = ts; $("cEx").textContent = ex === "NSEIX" ? "NSE IX" : ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
     $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; $("chartF").hidden = false;
     await loadCandles();
   }
@@ -911,7 +915,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Order window (O1-O7) ----------------
   let ow = { sym: null, side: "BUY", lot: 1 };
   const closeOrder = () => { if ($("ow").open) $("ow").close(); };
+  const viewOnly = (sym) => sym.startsWith("NSEIX:");
   async function openOrder(sym, side) {
+    if (viewOnly(sym)) return toast("GIFT Nifty is price and chart only. To trade the Nifty, use NIFTY 50 or its future.", true);
     if (!S.connected) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
     const m = await metaFor(sym);
     const ex = sym.split(":")[0];
@@ -940,6 +946,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
   function marketShut(ex) { // the server decides; this only explains it early (it also knows holidays)
     const n = istNow(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes();
+    if (ex === "NSEIX") return (d % 6 && ((m >= 390 && m < 940) || m >= 995)) || (d > 1 && m < 165) ? "" : "GIFT Nifty is closed now."; // 6:30 AM to 3:40 PM, then 4:35 PM to 2:45 AM
     const [a, z, txt] = ex === "MCX" ? [540, 1410, "9:00 AM to 11:30 PM"] : ex === "CDS" ? [540, 1020, "9:00 AM to 5:00 PM"] : [555, 930, "9:15 AM to 3:30 PM"];
     return d % 6 && m >= a && m < z ? "" : `The market is closed. New trades open Monday to Friday, ${txt}.`;
   }
@@ -1168,7 +1175,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   finder("gQ", "gEx", "gRes", (it) => {
     const sym = it.ex + ":" + it.s; saveMeta(sym, it); ga = { sym, lot: it.lot, exp: it.exp || null };
     $("gQ").value = it.s; algoErr(""); renderAlgoForm();
-  }, { keep: (it) => !isOpt(it) && kindOf(it) !== "Bond", onType: () => { ga = null; } });
+  }, { keep: (it) => !isOpt(it) && kindOf(it) !== "Bond" && it.ex !== "NSEIX", none: (t) => (t.startsWith("GIFT") ? "GIFT Nifty is price and chart only. An algo can trade NIFTY 50 or its future." : ""), onType: () => { ga = null; } });
   $("gEx").addEventListener("change", () => { ga = null; });
   $("gForm").addEventListener("submit", async (e) => {
     e.preventDefault(); algoErr("");
