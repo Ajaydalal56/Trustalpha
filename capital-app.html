@@ -317,7 +317,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <dialog id="ow" aria-labelledby="owSym">
           <form id="owForm" method="dialog" novalidate>
             <div class="ow-h BUY" id="owH">
-              <div><b id="owSym"></b><small id="owLtp"></small></div>
+              <div><b id="owSym" tabindex="-1" style="outline:0"></b><small id="owLtp"></small></div>
               <button type="button" class="sw" id="owSwap">Switch to Sell</button>
             </div>
             <div class="ow-b">
@@ -994,7 +994,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owStrat").onchange();
     renderOwPrice();
     if (!$("ow").open) $("ow").showModal();
-    $("owQty").focus();
+    $("owSym").focus({ preventScroll: true }); // the title, not a box, so a phone's keypad stays away until a box is tapped
   }
   // Call-Put buys options, so it is offered only on indices that have them, or their futures
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
@@ -1418,7 +1418,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("cuList").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-c]"); if (!b) return;
     const id = b.closest(".cs").dataset.id, name = b.closest(".cs").querySelector("b").textContent;
-    if (b.dataset.c === "use") { await loadBots(); show("algo"); $("gStrat").value = id; renderAlgoForm(); $("gQ").focus(); return; }
+    if (b.dataset.c === "use") { await loadBots(); show("algo"); $("gStrat").value = id; renderAlgoForm(); $("gQ").scrollIntoView({ block: "center" }); return; }
     if (b.dataset.c === "del" && !confirm(`Delete "${name}"? Its past trades stay in your history.`)) return;
     if (b.dataset.c === "share" && b.dataset.on === "0" && !confirm(`Add "${name}" to everyone's list? All users will see its rules and can start it.`)) return;
     b.disabled = true;
