@@ -166,6 +166,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
 .trades{margin-top:14px}
+/* a timeframe the strategy sets itself: text, not a box */
+.fixed{display:flex;align-items:center;min-height:44px;color:var(--tx);font-size:15px}.fixed[hidden]{display:none}
 /* Dashboard: total and small figures on the left, growth of the P&L on the right */
 .pf{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}.pf-l{padding:18px 20px}.pf-l>span{font-size:14px}.pf-l p{margin:2px 0 0;font-size:13px}
 #kTot{display:block;font:600 40px/1.2 Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
@@ -382,7 +384,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
               <p class="full note" id="owShut" style="margin:0" hidden></p>
               <p class="full mute" id="owInfo" style="font-size:13px" hidden></p>
               <label class="full">Strategy<select id="owStrat"></select></label>
-              <label class="full" id="owIntR" hidden>Timeframe<select id="owInt"></select></label>
+              <label class="auto" hidden>Strategy timeframe<select id="owInt"></select><span class="fixed" id="owIntF" hidden></span></label>
+              <label class="auto" id="owEntR" hidden>Entry timeframe<select id="owEnt"></select><span class="fixed" id="owEntF" hidden></span></label>
               <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
               <label class="man">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
               <label class="man">Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
@@ -506,7 +509,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option></select></label>
           <div class="wl-search gs"><label>Index, stock or commodity<input id="gQ" placeholder="e.g. NIFTY, RELIANCE, GOLD" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
           <label>Strategy<select id="gStrat"></select></label>
-          <label>Timeframe<select id="gInt"></select></label>
+          <label>Strategy timeframe<select id="gInt"></select><span class="fixed" id="gIntF" hidden></span></label>
+          <label id="gEntR">Entry timeframe<select id="gEnt"></select><span class="fixed" id="gEntF" hidden></span></label>
           <label><span>Lots <small id="gLotTxt"></small></span><input id="gLots" type="number" min="1" max="100" step="1" value="1"></label>
           <button class="btn solid" id="gGo" type="submit">Start algo</button>
         </form>
@@ -1253,7 +1257,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
     const shut = marketShut(ex);
     $("owShut").hidden = !shut; $("owShut").textContent = shut ? `${shut} You can start a strategy now; it waits for the market to open.` : "";
-    $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    delete $("owEnt").dataset.mine; $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
     $("owStrat").onchange();
     renderOwPrice();
     if (!$("ow").open) $("ow").showModal();
@@ -1270,27 +1274,45 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const stratName = (id) => (S.strategies.find((x) => x.id === id) || { name: id }).name;
   const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
   const IV = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
+  // A trade's timeframe is "60m", or "60m/5m" when the entry has its own smaller candle
+  const tfText = (iv) => { const [a, b] = String(iv).split("/"); return (IV[a] || a) + (b ? ", entry " + (IV[b] || b) : ""); }, tfShort = (iv) => esc(String(iv).replace("/", ", entry "));
+  const setOpts = (el, list, keep) => { const h = list.map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join(""), was = el.value; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } if (keep && list.includes(was)) el.value = was; };
+  // Fills the two timeframe boxes (`f` is "ow" or "g") for strategy c. Returns a line that explains the choice.
+  function fillFrames(f, c) {
+    const two = S.bots && S.bots.twoFrames, fixed = c && (c.frames || (!c.own && c.intervals.length === 1)), big = $(f + "Int"), ent = $(f + "Ent");
+    $(f + "EntR").hidden = !two || !c; [["Int", c && c.frames], ["Ent"]].forEach(([k, t]) => { $(f + k).hidden = !!fixed; $(f + k + "F").hidden = !fixed; $(f + k + "F").textContent = fixed ? (t && two ? t : "1 min") + " (fixed)" : ""; });
+    setOpts(big, c ? c.intervals : [], true);
+    const all = Object.keys(IV);
+    setOpts(ent, all.slice(0, all.indexOf(big.value) + 1).reverse(), true);
+    if (!ent.dataset.mine) ent.value = big.value; // until someone picks an entry timeframe, it follows the strategy's
+    if (!two || !c || fixed) return "";
+    const [a, b] = [big, ent].map((x) => IV[x.value].replace(/s$/, "").replace(" ", "-")); // "5-minute"
+    return a === b ? `Signal, entry, stop loss and exits all use ${a} candles. ` : `The signal comes from ${a} candles. The trade opens when a ${b} candle closes with that signal, and its stop loss and exits use ${b} candles. `;
+  }
+  const framesOf = (f) => ({ interval: $(f + "Int").value, entry: S.bots.twoFrames && !$(f + "Ent").hidden ? $(f + "Ent").value : undefined });
   $("owStrat").onchange = () => {
     const c = autoPick();
     document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
-    $("owIntR").hidden = !c; $("owSwap").hidden = !!c; $("owErr").textContent = "";
+    $("owSwap").hidden = !!c; $("owErr").textContent = "";
     if (!c) return setSide(ow.side);
-    $("owInt").innerHTML = c.intervals.map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join("");
+    const say = fillFrames("ow", c);
     $("owLotsTxt").textContent = c.options ? "(option lots)" : ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
-    $("owWhy").textContent = `${c.rules} It decides buy or sell and moves its own stop loss. The first trade comes at its next signal, not straight away.`;
+    $("owWhy").textContent = `${say}${c.rules} It decides buy or sell and moves its own stop loss. The first trade comes at its next signal, not straight away.`;
     $("owH").className = "ow-h AUTO"; $("owGo").className = "btn solid"; $("owGo").textContent = "Start strategy";
   };
+  ["owEnt", "gEnt"].forEach((id) => $(id).addEventListener("change", () => { $(id).dataset.mine = "1"; }));
+  $("owInt").onchange = $("owEnt").onchange = () => $("owStrat").onchange();
   // Used by the order window and by the Algo page
-  async function startAlgo(c, { sym, lot, exp }, interval, lots) {
+  async function startAlgo(c, { sym, lot, exp }, { interval, entry }, lots) {
     if (!Number.isInteger(lots) || lots < 1 || lots > 100) throw new Error("Lots must be a whole number from 1 to 100.");
     const [ex, ts] = sym.split(":");
     if (ex !== "NSE" && ex !== "BSE") exp = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || exp; // it must close before a future expires
-    await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: sym, interval, lots, lot, expiry: exp || null } });
-    loadBots(); toast(`${c.name} started on ${ts}, ${IV[interval] || interval}. It trades at its next signal.${S.view === "algo" ? "" : " See it on the Algo page."}`);
+    await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: sym, interval, entry, lots, lot, expiry: exp || null } });
+    loadBots(); toast(`${c.name} started on ${ts}, ${tfText(entry && entry !== interval ? interval + "/" + entry : interval)}. It trades at its next signal.${S.view === "algo" ? "" : " See it on the Algo page."}`);
   }
   async function startStrategy(c) {
     $("owGo").disabled = true; $("owErr").textContent = "";
-    try { await startAlgo(c, ow, $("owInt").value, Number($("owLots").value)); closeOrder(); } catch (err) { $("owErr").textContent = err.message; }
+    try { await startAlgo(c, ow, framesOf("ow"), Number($("owLots").value)); closeOrder(); } catch (err) { $("owErr").textContent = err.message; }
     $("owGo").disabled = false;
   }
   function setSide(side) {
@@ -1384,7 +1406,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (!list.length) t.innerHTML = `<p class="empty">${isOpen ? "No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page." : "No pending limit orders. They fill when the price reaches your limit, even if this page is closed."}</p>`;
       else if (isOpen) t.innerHTML = groupTrades(open).map(([k, l]) => groupHtml(k, tOpen.has(k), `${plural(l.length, "open trade")} <span data-gl="${esc(l.every((o) => o.symbol === baseOf(o)) ? l[0].symbol : "")}"></span>`, `<b data-gp="${esc(k)}"></b>`, () =>
         tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
-          `<b>${esc(short(o.symbol))}</b> <small class="mute">${esc(o.product)}${o.tf ? " · " + esc(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price), `<span data-ltp="${esc(o.symbol)}"></span>`,
+          `<b>${esc(short(o.symbol))}</b> <small class="mute">${esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price), `<span data-ltp="${esc(o.symbol)}"></span>`,
           o.bot_id ? px(o.sl) : `<input class="in" data-f="sl" type="number" step="0.05" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="0.05" value="${o.target ?? ""}" aria-label="Target">`,
           `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
       else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl), px(o.target), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
@@ -1513,7 +1535,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
       return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last closed ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () =>
         tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
-          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${esc(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price), px(o.exit_price), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
+          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price), px(o.exit_price), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
     }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
   }
   $("bExport").onclick = () => {
@@ -1539,13 +1561,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
     if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
-    const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval) + 6) * 6e4);
+    const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval.split("/").pop()) + 6) * 6e4);
     const why = !S.connected ? "Strategies are waiting: Zerodha is not connected today." : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
     const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why;
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${IV[b.interval] || esc(b.interval)}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
@@ -1575,13 +1597,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (list.some((c) => c.id === was)) $("gStrat").value = was;
     }
     $("gGo").disabled = !list.length;
-    const c = list.find((x) => x.id === $("gStrat").value), tf = $("gInt").value;
-    $("gInt").innerHTML = (c ? c.intervals : []).map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join("");
-    if (c && c.intervals.includes(tf)) $("gInt").value = tf;
+    const c = list.find((x) => x.id === $("gStrat").value), say = fillFrames("g", c);
     $("gLotTxt").textContent = c && c.options ? "(option lots)" : ga && ga.lot > 1 ? `(1 lot = ${ga.lot})` : "";
-    $("gWhy").textContent = c ? `${c.rules} The first trade comes at its next signal while the market is open.` : "Starting an algo works after the desk server is updated.";
+    $("gWhy").textContent = c ? `${say}${c.rules} The first trade comes at its next signal while the market is open.` : "Starting an algo works after the desk server is updated.";
   }
-  $("gStrat").onchange = renderAlgoForm;
+  $("gStrat").onchange = $("gInt").onchange = $("gEnt").onchange = renderAlgoForm;
   const algoErr = (t) => { $("gErr").textContent = t; $("gErr").hidden = !t; };
   finder("gQ", "gEx", "gRes", (it) => {
     const sym = it.ex + ":" + it.s; saveMeta(sym, it); ga = { sym, lot: it.lot, exp: it.exp || null };
@@ -1593,11 +1613,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!ga) return algoErr("Search for an index, stock or commodity and pick it from the list.");
     const c = algoList().find((x) => x.id === $("gStrat").value); if (!c) return;
     $("gGo").disabled = true;
-    try { await startAlgo(c, ga, $("gInt").value, Number($("gLots").value)); } catch (err) { algoErr(err.message); }
+    try { await startAlgo(c, ga, framesOf("g"), Number($("gLots").value)); } catch (err) { algoErr(err.message); }
     $("gGo").disabled = false;
   });
   // Algo totals, live trades and history, for this account
-  const tagOf = (o) => `${esc(stratName(o.strategy))}${o.tf ? ` <small class="mute">${esc(o.tf)}</small>` : ""}`;
+  const tagOf = (o) => `${esc(stratName(o.strategy))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`;
   function renderAlgo() {
     if (S.view !== "algo") return;
     const mine = S.orders.filter((o) => o.bot_id), open = mine.filter((o) => o.status === "OPEN"), today = istDay();
@@ -1660,7 +1680,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v) => { $(id).textContent = signed(v); $(id).className = cls(v); };
     $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
     put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
-    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(IV[o.tf] || o.tf) + " · " : "");
+    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(tfText(o.tf)) + " · " : "");
     setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price)}</i>`, `Invested ${px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty)) * 100)), money(v), ltpOf(o.symbol)),
       acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
     const rows = histAll ? pairRows : pairRows.slice(0, 20);
@@ -1716,7 +1736,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("sTable").innerHTML = `<thead><tr><th>Strategy</th><th class="n">Win rate</th><th class="n">Won</th><th class="n">Lost</th><th class="n">Open now</th><th class="n">P&amp;L</th></tr></thead><tbody>` +
       rows.map(({ s, parts, t }) => `<tr class="sg"><td>${esc(s.name)}<button class="lnk" type="button" data-rules="${esc(s.id)}" aria-expanded="${rulesOpen.has(s.id)}">${rulesOpen.has(s.id) ? "Hide rules" : "Rules"}</button></td>${cells(t)}</tr>` +
         (rulesOpen.has(s.id) ? `<tr><td colspan="6" style="white-space:normal;color:var(--mu)">${esc(s.rules)}</td></tr>` : "") +
-        parts.map((d) => `<tr><td class="sub">${esc(d.symbol.split(":")[1])}${d.tf ? ` <small class="mute">${IV[d.tf] || esc(d.tf)}</small>` : ""}</td>${cells(d)}</tr>`).join("")).join("") + "</tbody>";
+        parts.map((d) => `<tr><td class="sub">${esc(d.symbol.split(":")[1])}${d.tf ? ` <small class="mute">${esc(tfText(d.tf))}</small>` : ""}</td>${cells(d)}</tr>`).join("")).join("") + "</tbody>";
   }
   $("sTable").addEventListener("click", (e) => { const b = e.target.closest("[data-rules]"); if (!b) return; const id = b.dataset.rules; if (!rulesOpen.delete(id)) rulesOpen.add(id); renderResults(); });
   $("sWhen").onchange = $("sWho").onchange = loadResults;
@@ -1827,7 +1847,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("aTgTest").disabled = !S.bots.telegram;
     if (!$("abStrat").options.length) { $("abStrat").innerHTML = S.bots.catalog.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); $("abStrat").onchange(); }
     $("abTable").innerHTML = `<thead><tr><th>Strategy</th><th>Instrument</th><th>Candle</th><th>Status</th><th class="n">Daily loss limit per person</th><th></th></tr></thead><tbody>` +
-      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b></td><td>${esc(b.symbol)}</td><td>${esc(b.interval)}</td><td><span class="tag ${b.enabled ? "g" : ""}">${b.enabled ? "Running" : "Stopped"}</span></td><td class="n">${b.loss_limit ? inr(b.loss_limit, 0) : "None"}</td>
+      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b></td><td>${esc(b.symbol)}</td><td>${tfShort(b.interval)}</td><td><span class="tag ${b.enabled ? "g" : ""}">${b.enabled ? "Running" : "Stopped"}</span></td><td class="n">${b.loss_limit ? inr(b.loss_limit, 0) : "None"}</td>
         <td><button class="btn sm" data-b="toggle" type="button">${b.enabled ? "Stop" : "Start"}</button> <button class="btn sm" data-b="limit" type="button">Loss limit</button>${b.enabled ? "" : ` <button class="btn sm" data-b="del" type="button">Remove</button>`}</td></tr>`).join("")
         : `<tr><td colspan="6" class="empty">Nothing running. Start a strategy above.</td></tr>`) + "</tbody>";
   }
