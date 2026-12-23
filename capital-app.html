@@ -166,6 +166,19 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
 .trades{margin-top:14px}
+/* Dashboard: total and small figures on the left, growth of the P&L on the right */
+.pf{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}.pf-l{padding:18px 20px}.pf-l>span{font-size:14px}.pf-l p{margin:2px 0 0;font-size:13px}
+#kTot{display:block;font:600 40px/1.2 Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.pf-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--ln)}
+.pf-s span{display:block;font-size:12px;color:var(--mu)}.pf-s b{display:block;font:600 15px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-r{position:relative;padding:18px 16px 10px;border-left:1px solid var(--ln)}.pf-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pf-h b{font-weight:600}.pf-h span{font-size:13px;text-align:right}
+#gwBox{margin-top:6px;outline-offset:-2px;touch-action:pan-y}#gwBox svg{display:block;width:100%}#gwBox p{padding:36px 20px;text-align:center;color:var(--mu)}
+#gwTip{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:210px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:12px;color:var(--mu);line-height:1.45}#gwTip b{display:block;font-size:14px;color:var(--tx)}
+.acr{display:grid;grid-template-columns:auto 62px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 16px;border-bottom:1px solid var(--ln);font-size:13px;font-variant-numeric:tabular-nums}
+.acr:last-child{border-bottom:0}.acr time{color:var(--mu);white-space:nowrap}.acr>b{font-size:12px;letter-spacing:.03em}.acr span{overflow-wrap:anywhere}.acr.w{background:var(--upbg)}.acr.l{background:var(--downbg)}
+#acMore{display:block;margin:0 auto}#acList .empty{padding:26px 18px;text-align:center;color:var(--mu)}
+@media(min-width:1201px){.dash2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:14px;align-items:start}}
+@media(max-width:1100px){.pf{grid-template-columns:minmax(0,1fr)}.pf-r{border-left:0;border-top:1px solid var(--ln)}}
 .trades td .in{width:84px;min-height:30px;padding:2px 6px;text-align:right}
 .lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 
@@ -229,6 +242,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .btn{min-height:44px}.btn.sm{min-height:40px}.ab{height:40px;min-width:44px;padding:0 12px}.seg button{padding:10px 14px}
   .side{position:sticky;top:0;z-index:20;padding:10px 14px;flex-wrap:nowrap}
   .brand .tal{font-size:10px}
+  .pf-l{padding:14px 16px}#kTot{font-size:34px}.pf-s{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px}.wide-only{display:none}.pf-r{padding:14px 10px 8px}.pf-h{padding:0 6px}
   #lgErr:empty{min-height:0;margin-top:-12px}
   /* fixed, like the menu: it fills exactly the part above the browser's own bar, which 100vh does not. Scrolls if the screen is short */
   #login{position:fixed;inset:0;min-height:0;display:flex;overflow-y:auto;padding:16px 14px}#login .card{padding:20px 18px;margin:auto}
@@ -399,12 +413,23 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- DASHBOARD: live trades, running strategies, closed trades, P&L (T1-T5, D1-D3) -->
     <section id="v-dash" hidden>
-      <div class="kpis" id="kpis">
-        <div><span>Overall P&amp;L</span><b id="kTot">₹0</b></div>
-        <div><span>Live trades</span><b id="kOpen">₹0</b></div>
-        <div><span>Closed today</span><b id="kDay">₹0</b></div>
-        <div><span>All closed</span><b id="kBook">₹0</b></div>
-        <div><span>Win rate</span><b id="kWin">–</b></div>
+      <div class="card pf">
+        <div class="pf-l">
+          <span class="mute">Overall P&amp;L</span><b id="kTot">₹0</b>
+          <p class="mute" id="kRoi"></p>
+          <div class="pf-s" id="kpis">
+            <div><span>Live trades</span><b id="kOpen">₹0</b></div>
+            <div><span>Closed today</span><b id="kDay">₹0</b></div>
+            <div><span>All closed</span><b id="kBook">₹0</b></div>
+            <div><span>Best trade</span><b id="kBest">–</b></div>
+            <div><span>Worst trade</span><b id="kWorst">–</b></div>
+            <div><span>Peak P&amp;L</span><b id="kPeak">–</b></div>
+            <div class="wide-only"><span>Closed trades</span><b id="kN">0</b></div>
+            <div><span>Won / lost</span><b id="kWL">–</b></div>
+            <div><span>Win rate</span><b id="kWin">–</b></div>
+          </div>
+        </div>
+        <div class="pf-r"><div class="pf-h"><b>P&amp;L growth</b><span class="mute" id="gwNote"></span></div><div id="gwBox"></div><div id="gwTip" hidden></div></div>
       </div>
       <div class="card trades">
         <div class="ch"><h2>Live trades</h2>
@@ -415,6 +440,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         </div>
         <div id="tTable"></div>
       </div>
+      <div class="dash2">
       <div class="card trades">
         <div class="ch"><h2>Closed trades</h2><button class="btn sm" id="bExport" type="button">Export CSV</button></div>
         <div class="pad form" style="padding-bottom:6px">
@@ -424,6 +450,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <label id="bAllR" hidden>Whose<select id="bAll"><option value="">Mine</option><option value="all">Everyone</option></select></label>
         </div>
         <div id="bTable"></div>
+      </div>
+      <div class="card trades act">
+        <div class="ch"><h2>Activity</h2><span class="tag" id="acRun"></span></div>
+        <div id="acList"></div>
+        <button class="lnk" id="acMore" type="button" hidden>Show more</button>
+      </div>
       </div>
       <p class="mute" style="font-size:13px;margin-top:10px">Your own trades and algo trades together. P&amp;L is before charges.</p>
     </section>
@@ -660,6 +692,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("lgBtn").disabled = false;
   });
   function logout(msg) {
+    grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
     S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = null; if ($("ow").open) $("ow").close();
     clearInterval(S.pollP); clearInterval(S.pollO);
     showLogin(msg);
@@ -720,7 +753,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     document.querySelectorAll("#nav button, #navAdmin").forEach((b) => { if ((b.dataset.v || "admin") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("vTitle").textContent = TITLES[v]; scrollTo(0, 0); // every page opens at its top
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
-    if (v === "dash") { renderKpis(); renderTrades(); loadBook(); }
+    if (v === "dash") { renderKpis(); renderTrades(); loadBook(); loadGrowth(); loadActivity(); }
     if (v === "strat") { loadResults(); loadCustom(); }
     if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
     if (v === "admin") loadAdmin();
@@ -1303,12 +1336,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const [o, s] = await Promise.all([api("/orders"), api("/summary")]);
       const more = S.summary && S.summary.closed !== s.closed;
       S.orders = o.orders; S.summary = s;
-      if (more && S.view === "dash") loadBook(); // a trade just closed
+      if (S.view === "dash") { if (more) { loadBook(); loadGrowth(); } loadActivity(); }
       if (more && S.view === "algo") loadAlgo();
       renderTrades(); renderKpis(); renderAlgo();
       if (S.chartSym) drawChart();
     } catch {}
   }
+  let live = 0; // P&L of the open trades now
   const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)); };
   function renderKpis() {
     const s = S.summary; if (!s) return;
@@ -1318,7 +1352,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     put("kOpen", open, unknown && !open ? "–" : undefined); put("kBook", s.booked); put("kTot", s.booked + open); put("kDay", s.bookedToday);
     const n = S.orders.filter((o) => o.status === "OPEN").length;
     $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b> · Paper capital <b>${inr(s.capital, 0)}</b>`;
-    $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "% (" + s.wins + "/" + s.closed + ")";
+    $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "%";
+    $("kN").textContent = s.closed; $("kWL").textContent = s.closed ? `${s.wins} / ${s.closed - s.wins}` : "–";
+    $("kRoi").innerHTML = s.capital > 0 ? `<span class="${cls(s.booked + open)}">${pct(((s.booked + open) / s.capital) * 100)}</span> of your ${inr(s.capital, 0)} paper capital` : "";
+    live = open; if (S.view === "dash") drawGrowth();
   }
   $("tTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) { S.tTab = b.dataset.t; renderTrades(); } });
   // heads: [title, is a number]; rows: {at: attributes, c: [html or [html, class]]}. On phones each row is a card, so cells carry their column's name
@@ -1378,6 +1415,82 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     b.disabled = false;
   };
   $("tTable").addEventListener("click", (e) => { toggleGroup(e, tOpen, renderTrades); tradeClick(e); }); $("bTable").addEventListener("click", (e) => toggleGroup(e, bOpen, renderBook)); $("gpOpen").addEventListener("click", tradeClick);
+
+  // ---------------- Dashboard: growth of the P&L ----------------
+  // One step per closed trade, oldest first; the last, dashed step adds the open trades at their price now
+  let grow = null, gwKey = "", gwAt = -1; // grow: {o, sum} per closed trade
+  async function loadGrowth() {
+    try {
+      const rows = (await api("/orders?status=closed")).orders.filter((o) => o.status === "CLOSED").sort((a, b) => a.exit_at.localeCompare(b.exit_at) || a.id - b.id);
+      let sum = rows.length >= 900 ? S.summary.booked - rows.reduce((a, o) => a + o.pnl, 0) : 0; // the server sends the newest 1,000; older ones are in the starting value
+      const start = sum; grow = rows.map((o) => ({ o, sum: (sum += o.pnl) })); grow.start = start;
+    } catch { return; }
+    const by = (f) => grow.reduce((a, x) => (!a || f(x.o.pnl, a.pnl) ? x.o : a), null), top = by((a, b) => a > b), low = by((a, b) => a < b), best = top && top.pnl > 0 ? top : null, worst = low && low.pnl < 0 ? low : null, peak = grow.reduce((a, x) => Math.max(a, x.sum), Math.max(0, grow.start));
+    [["kBest", best && best.pnl], ["kWorst", worst && worst.pnl], ["kPeak", grow.length ? peak : null]].forEach(([id, v]) => { $(id).textContent = v == null ? "–" : signed(v); $(id).className = v == null ? "" : cls(v); });
+    gwKey = ""; drawGrowth();
+  }
+  const compact = (v) => (v < 0 ? "−" : "") + "₹" + (Math.abs(v) >= 1e7 ? +(Math.abs(v) / 1e7).toFixed(2) + "Cr" : Math.abs(v) >= 1e5 ? +(Math.abs(v) / 1e5).toFixed(2) + "L" : Math.abs(v) >= 1e4 ? +(Math.abs(v) / 1e3).toFixed(1) + "k" : (+Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0)).toLocaleString("en-IN"));
+  let gwPts = [];
+  function drawGrowth() {
+    const box = $("gwBox"); if (!grow || S.view !== "dash") return;
+    const nOpen = S.orders.filter((o) => o.status === "OPEN").length, W = Math.max(260, box.clientWidth), H = innerWidth <= 700 ? 200 : 236, key = [grow.length, nOpen, live.toFixed(2), W, H].join();
+    if (key === gwKey) return; gwKey = key;
+    $("gwNote").textContent = grow.length ? grow.start ? `Latest ${grow.length.toLocaleString("en-IN")} trades` : `Since ${dayOf(istDay(new Date(grow[0].o.exit_at)))}` : "";
+    if (!grow.length && !nOpen) { gwPts = []; hideTip(); box.innerHTML = `<p>Your growth line starts with your first trade.</p>`; return; }
+    const v = [grow.start, ...grow.map((x) => x.sum)], n = v.length + (nOpen ? 1 : 0), end = v[v.length - 1] + (nOpen ? live : 0), all = nOpen ? [...v, end] : v;
+    let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi === lo) hi = lo + 1;
+    // round steps, so the lines read ₹0, ₹500, ₹1,000
+    const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].find((k) => k * mag >= raw) * mag; lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const pl = 52, pr = 16, pt = 30, pb = 24, X = (i) => pl + (i * (W - pl - pr)) / Math.max(1, n - 1), Y = (y) => pt + ((hi - y) / (hi - lo)) * (H - pt - pb), c = end < 0 ? "var(--down)" : "var(--up)", gap = (W - pl - pr) / Math.max(1, n - 1);
+    let g = "";
+    for (let y = lo; y <= hi + step / 2; y += step) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--ln)"${Math.abs(y) < step / 2 ? ' stroke-width="1.5"' : ""}/><text x="${pl - 8}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--mu)">${compact(Math.abs(y) < step / 1e6 ? 0 : y)}</text>`;
+    const line = v.map((y, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join(""), L = v.length - 1;
+    g += `<path d="${line}L${X(L)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="${c}" opacity=".1"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (nOpen) g += `<line x1="${X(L)}" y1="${Y(v[L])}" x2="${X(n - 1)}" y2="${Y(end)}" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/>`;
+    // a dot for each trade while they fit; with more trades, only the best and the worst
+    let bi = -1, wi = -1; grow.forEach((x, i) => { if (x.o.pnl > 0 && (bi < 0 || x.o.pnl > grow[bi].o.pnl)) bi = i; if (x.o.pnl < 0 && (wi < 0 || x.o.pnl < grow[wi].o.pnl)) wi = i; });
+    grow.forEach((x, i) => { if (gap >= 11 || i === bi || i === wi) g += `<circle cx="${X(i + 1)}" cy="${Y(x.sum)}" r="4.5" fill="${x.o.pnl < 0 ? "var(--down)" : x.o.pnl > 0 ? "var(--up)" : "var(--mu)"}" stroke="var(--cd)" stroke-width="2"/>`; });
+    const lab = (x, y, t) => `<text x="${x}" y="${Math.max(12, y)}" text-anchor="${x > W - 70 ? "end" : x < pl + 60 ? "start" : "middle"}" font-size="12" font-weight="600" fill="var(--tx)" stroke="var(--cd)" stroke-width="3" paint-order="stroke">${t}</text>`;
+    if (bi >= 0 && X(n - 1) - X(bi + 1) > 90) g += lab(X(bi + 1), Y(grow[bi].sum) - 11, "Best " + signed(grow[bi].o.pnl));
+    g += `<circle cx="${X(n - 1)}" cy="${Y(end)}" r="5.5" fill="${c}" stroke="var(--cd)" stroke-width="2"/>` + lab(X(n - 1), end < all[n - 2] && Y(end) + 20 < H - pb ? Y(end) + 20 : Y(end) - 12, signed(end));
+    const day = (o) => new Date(o.exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+    if (grow.length) g += `<text x="${pl}" y="${H - 6}" font-size="11" fill="var(--mu)">${day(grow[0].o)}</text>`;
+    g += `<text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--mu)">${nOpen ? "Now" : day(grow[grow.length - 1].o)}</text><line id="gwX" y1="${pt}" y2="${H - pb}" stroke="var(--mu)" stroke-opacity=".5" visibility="hidden"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Growth of your P&amp;L over ${plural(grow.length, "closed trade")}. Now ${signed(end)}.">${g}</svg>`;
+    gwPts = all.map((y, i) => ({ x: X(i), y: Y(y), sum: y, o: i ? (grow[i - 1] || {}).o : null, now: nOpen && i === n - 1 }));
+    if (gwAt >= 0) showTip(Math.min(gwAt, gwPts.length - 1));
+  }
+  function hideTip() { gwAt = -1; $("gwTip").hidden = true; const l = $("gwX"); if (l) l.setAttribute("visibility", "hidden"); }
+  function showTip(i) {
+    const q = gwPts[i], t = $("gwTip"), box = $("gwBox"), l = $("gwX"); if (!q) return hideTip(); if (!q.o && !q.now) return hideTip(); gwAt = i;
+    const put = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; t.append(e); };
+    t.textContent = ""; put("b", signed(q.now ? live : q.o.pnl));
+    if (!q.now) put("div", `${short(q.o.symbol)} · ${stratName(q.o.strategy)}`);
+    put("div", q.now ? "Open trades now" : `${q.o.exit_reason || "Closed"}, ${dIST(q.o.exit_at)}`); put("div", `Total then ${signed(q.sum)}`.replace("then", q.now ? "now" : "after it"));
+    l.setAttribute("x1", q.x); l.setAttribute("x2", q.x); l.setAttribute("visibility", "visible"); t.hidden = false;
+    const W = box.clientWidth, w = t.offsetWidth; t.style.left = box.offsetLeft + Math.max(0, Math.min(W - w, q.x > W / 2 ? q.x - w - 12 : q.x + 12)) + "px"; t.style.top = box.offsetTop + (q.y > box.clientHeight / 2 ? 4 : box.clientHeight - t.offsetHeight - 26) + "px";
+  }
+  $("gwBox").tabIndex = 0;
+  ["pointermove", "pointerdown"].forEach((n) => $("gwBox").addEventListener(n, (e) => { if (!gwPts.length) return; const x = e.clientX - $("gwBox").getBoundingClientRect().left; let b = 0; gwPts.forEach((q, i) => { if (Math.abs(q.x - x) < Math.abs(gwPts[b].x - x)) b = i; }); showTip(b); }));
+  ["pointerleave", "blur"].forEach((n) => $("gwBox").addEventListener(n, (e) => { if (n === "blur" || e.pointerType === "mouse") hideTip(); }));
+  $("gwBox").addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === "Escape") hideTip(); if (!d || !gwPts.length) return; e.preventDefault(); showTip(Math.max(1, Math.min(gwPts.length - 1, gwAt < 0 ? gwPts.length - 1 : gwAt + d))); });
+  document.addEventListener("pointerdown", (e) => { if (!$("gwBox").contains(e.target)) hideTip(); });
+  addEventListener("resize", () => drawGrowth());
+
+  // ---------------- Dashboard: activity ----------------
+  let acts = [], acAll = false, acKey = "";
+  async function loadActivity() { try { acts = (await api("/activity")).events || []; } catch { return; } renderActivity(); }
+  function renderActivity() {
+    const mine = S.bots ? S.bots.bots.filter((b) => b.enabled && b.following).length : 0; $("acRun").textContent = plural(mine, "algo") + " running"; $("acRun").className = "tag" + (mine ? " dot g" : "");
+    const n = acAll || !matchMedia("(max-width:700px)").matches ? 30 : 8, key = [n, acts.length, acts[0] && acts[0].at + acts[0].text].join("|"); $("acMore").hidden = acts.length <= n;
+    if (key === acKey) return; acKey = key;
+    $("acList").innerHTML = acts.slice(0, n).map((a) => {
+      const t = a.text.replace(/\b(NSE|BSE|NFO|BFO|MCX|CDS):/g, ""), pl = / closed at .*P&L ([+−-]?)([\d.,]+)/.exec(t), zero = pl && !Number(pl[2].replace(/,/g, "")), k = pl ? "EXIT" : /^Limit order .* expired/.test(t) ? "EXPIRED" : /^Cancelled/.test(t) ? "CANCEL" : /^Changed/.test(t) ? "CHANGE" : / placed$/.test(t) ? "ORDER" : /: booked /.test(t) ? "PART" : (/\b(BUY|SELL)\b/.exec(t) || ["", "INFO"])[1];
+      const c = pl && !zero ? (/[−-]/.test(pl[1]) ? "l" : "w") : "";
+      return `<div class="acr ${c}"><time>${istDay(new Date(a.at)) === istDay() ? tIST(a.at).slice(0, 5) : dIST(a.at)}</time><b class="${k === "BUY" || c === "w" ? "up" : k === "SELL" || c === "l" ? "down" : ""}">${k}</b><span>${esc(k === "BUY" || k === "SELL" ? t.replace(k + " ", "") : t.replace(/^(Cancelled|Changed) /, ""))}</span></div>`;
+    }).join("") || `<p class="empty">Nothing yet. Every order, exit and change shows here.</p>`;
+  }
+  $("acMore").onclick = () => { acAll = true; renderActivity(); };
 
   // ---------------- Trade book (T5) ----------------
   let bookRows = [];
