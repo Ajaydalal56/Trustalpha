@@ -201,6 +201,11 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .tgh:hover{background:var(--soft)}.tgh *{pointer-events:none}.tgh .ar{width:10px;color:var(--mu);transition:transform .15s}.tgh[aria-expanded=true] .ar{transform:rotate(90deg)}
 .tgh .wh{flex:1;min-width:0;overflow-wrap:anywhere}.tgh small{display:block;color:var(--mu);font-size:13px}.tgh .rt{text-align:right;white-space:nowrap}.tgb{background:var(--soft);border-top:1px solid var(--ln);overflow-x:auto}.tgb table{background:none}
 #tTable .empty,#bTable .empty{padding:26px 18px;text-align:center;color:var(--mu)}#bTable .empty{border-bottom:1px solid var(--ln)}
+/* closed trades on a phone: two lines a trade, under the day they closed */
+.ct{padding:11px 16px;border-top:1px solid var(--ln);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}.ct:first-child,.cd+.ct{border-top:0}
+.ct>div{display:flex;align-items:center;gap:8px}.ct .tag{padding:4px 7px;font-size:11px}.ct .pr{flex:1;overflow-wrap:anywhere}.ct .pl{font-weight:600;white-space:nowrap}
+.ct small{display:block;margin-top:4px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.cd{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 2px;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}.ct+.cd{border-top:1px solid var(--ln)}
 .tgt{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:14px;font-variant-numeric:tabular-nums}
 .hr{border-bottom:1px solid var(--ln)}.hr:last-child{border-bottom:0}
 .hb{display:grid;gap:4px;width:100%;padding:14px 18px;border:0;background:none;color:var(--tx);font:14px/1.4 Inter,sans-serif;text-align:left;font-variant-numeric:tabular-nums}
@@ -1564,11 +1569,22 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try { bookRows = (await api("/orders?" + q)).orders.filter((o) => o.status === "CLOSED").sort((a, b) => b.exit_at.localeCompare(a.exit_at)); } catch (e) { toast(e.message, true); bookRows = []; }
     renderBook();
   }
+  const phone = matchMedia("(max-width:700px)"); phone.addEventListener("change", () => renderBook());
+  // Phones: the group's name is not repeated in its trades, only what differs (an option's own name, say)
+  function tradeLines(l, everyone) {
+    const days = new Map(); l.forEach((o) => { const d = istDay(new Date(o.exit_at)); if (!days.has(d)) days.set(d, []); days.get(d).push(o); });
+    return [...days.values()].map((t) => {
+      const sum = t.reduce((a, o) => a + o.pnl, 0);
+      return `<div class="cd"><span>${new Date(t[0].exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" })}</span>${days.size > 1 ? `<span class="${cls(sum)}">${signed(sum)}</span>` : ""}</div>` + t.map((o) =>
+        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small>${[
+          tIST(o.exit_at), everyone && esc(o.user_name), o.symbol !== baseOf(o) && esc(short(o.symbol)), "Qty " + o.qty, o.tf && tfShort(o.tf), esc(o.exit_reason)].filter(Boolean).join(" · ")}</small></div>`).join("");
+    }).join("");
+  }
   function renderBook() {
     const everyone = !!$("bAll").value, total = bookRows.reduce((a, o) => a + o.pnl, 0);
     $("bTable").innerHTML = (groupTrades(bookRows).map(([k, l]) => {
       const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
-      return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last closed ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () =>
+      return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () => phone.matches ? tradeLines(l, everyone) :
         tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
           `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
     }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
