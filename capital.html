@@ -687,7 +687,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   function lgMode(reset, sign) { resetMode = reset; signMode = sign; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; lgSay(""); pwBoxes.forEach((see) => see(false)); paintLogin(); }
   $("lgAdmin").onclick = () => lgMode(!resetMode && !signMode, false);
-  $("lgSign").onclick = () => { lgMode(false, true); $("lgName").focus(); };
+  $("lgSign").onclick = () => { lgMode(false, true); scrollTo(0, 0); }; // no box is selected, so a phone keeps its keypad closed
   $("lgForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("lgErr").textContent = ""; lgSay(""); $("lgBtn").disabled = true;
     if (document.activeElement) document.activeElement.blur(); // closes a phone's keypad
