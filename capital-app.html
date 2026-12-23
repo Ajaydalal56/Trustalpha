@@ -167,7 +167,6 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
 .trades{margin-top:14px}
 /* a timeframe the strategy sets itself: text, not a box */
-.fixed{display:flex;align-items:center;min-height:44px;color:var(--tx);font-size:15px}.fixed[hidden]{display:none}
 /* Dashboard: total and small figures on the left, growth of the P&L on the right */
 .pf{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}.pf-l{padding:18px 20px}.pf-l>span{font-size:14px}.pf-l p{margin:2px 0 0;font-size:13px}
 #kTot{display:block;font:600 40px/1.2 Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
@@ -384,8 +383,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
               <p class="full note" id="owShut" style="margin:0" hidden></p>
               <p class="full mute" id="owInfo" style="font-size:13px" hidden></p>
               <label class="full">Strategy<select id="owStrat"></select></label>
-              <label class="auto" hidden>Strategy timeframe<select id="owInt"></select><span class="fixed" id="owIntF" hidden></span></label>
-              <label class="auto" id="owEntR" hidden>Entry timeframe<select id="owEnt"></select><span class="fixed" id="owEntF" hidden></span></label>
+              <label class="auto" hidden>Strategy timeframe<select id="owInt"></select></label>
+              <label class="auto" id="owEntR" hidden>Entry timeframe<select id="owEnt"></select></label>
               <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
               <label class="man">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
               <label class="man">Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
@@ -509,8 +508,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option></select></label>
           <div class="wl-search gs"><label>Index, stock or commodity<input id="gQ" placeholder="e.g. NIFTY, RELIANCE, GOLD" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
           <label>Strategy<select id="gStrat"></select></label>
-          <label>Strategy timeframe<select id="gInt"></select><span class="fixed" id="gIntF" hidden></span></label>
-          <label id="gEntR">Entry timeframe<select id="gEnt"></select><span class="fixed" id="gEntF" hidden></span></label>
+          <label>Strategy timeframe<select id="gInt"></select></label>
+          <label id="gEntR">Entry timeframe<select id="gEnt"></select></label>
           <label><span>Lots <small id="gLotTxt"></small></span><input id="gLots" type="number" min="1" max="100" step="1" value="1"></label>
           <button class="btn solid" id="gGo" type="submit">Start algo</button>
         </form>
@@ -1273,23 +1272,27 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const stratName = (id) => (S.strategies.find((x) => x.id === id) || { name: id }).name;
   const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
-  const IV = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
+  const IV = { std: "5/15/30 min", "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
   // A trade's timeframe is "60m", or "60m/5m" when the entry has its own smaller candle
-  const tfText = (iv) => { const [a, b] = String(iv).split("/"); return (IV[a] || a) + (b ? ", entry " + (IV[b] || b) : ""); }, tfShort = (iv) => esc(String(iv).replace("/", ", entry "));
+  const tfText = (iv) => { const [a, b] = String(iv).split("/"); return (IV[a] || a) + (b ? ", entry " + (IV[b] || b) : ""); }, tfShort = (iv) => esc(String(iv).replace("std", "5/15/30m").replace("/", ", entry "));
   const setOpts = (el, list, keep) => { const h = list.map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join(""), was = el.value; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } if (keep && list.includes(was)) el.value = was; };
   // Fills the two timeframe boxes (`f` is "ow" or "g") for strategy c. Returns a line that explains the choice.
   function fillFrames(f, c) {
-    const two = S.bots && S.bots.twoFrames, fixed = c && (c.frames || (!c.own && c.intervals.length === 1)), big = $(f + "Int"), ent = $(f + "Ent");
-    $(f + "EntR").hidden = !two || !c; [["Int", c && c.frames], ["Ent"]].forEach(([k, t]) => { $(f + k).hidden = !!fixed; $(f + k + "F").hidden = !fixed; $(f + k + "F").textContent = fixed ? (t && two ? t : "1 min") + " (fixed)" : ""; });
-    setOpts(big, c ? c.intervals : [], true);
-    const all = Object.keys(IV);
-    setOpts(ent, all.slice(0, all.indexOf(big.value) + 1).reverse(), true);
-    if (!ent.dataset.mine) ent.value = big.value; // until someone picks an entry timeframe, it follows the strategy's
-    if (!two || !c || fixed) return "";
+    const two = S.bots && S.bots.twoFrames, big = $(f + "Int"), ent = $(f + "Ent"), old = c && c.frames; // old: a server from before Red Bar's timeframes could be chosen
+    $(f + "EntR").hidden = !two || !c;
+    setOpts(big, c ? (old ? ["std"] : c.intervals) : [], true);
+    if (c && big.dataset.of !== c.id) { big.dataset.of = c.id; if (c.entry) big.value = c.intervals[0]; if (c.entry || big.dataset.red) delete ent.dataset.mine; big.dataset.red = c.entry || c.frames || ""; } // Red Bar and Call-Put open on the bot's own setup
+    const mix = big.value === "std", all = Object.keys(IV).slice(1);
+    setOpts(ent, old ? ["1m"] : all.slice(0, all.indexOf(mix ? "5m" : big.value) + 1).reverse(), true);
+    if (!ent.dataset.mine) ent.value = old ? "1m" : (c && c.entry) || big.value; // until someone picks an entry timeframe, it follows the strategy's
+    if (!two || !c || old) return "";
     const [a, b] = [big, ent].map((x) => IV[x.value].replace(/s$/, "").replace(" ", "-")); // "5-minute"
+    if (c.entry && mix) return ent.value === "1m" ? "This is your bot's own setup, with entry on 1-minute candles. " : `Levels as in your bot. The trade opens when a ${b} candle closes past them, so it comes later than in your bot, and the first stop loss uses ${b} candles. `;
+    if (c.entry) return `Differs from your bot: all three levels come from ${a} candles, and the trade opens when a ${b} candle closes past them. Stop loss and trailing use ${b} candles. The bot's own rules: `;
     return a === b ? `Signal, entry, stop loss and exits all use ${a} candles. ` : `The signal comes from ${a} candles. The trade opens when a ${b} candle closes with that signal, and its stop loss and exits use ${b} candles. `;
   }
-  const framesOf = (f) => ({ interval: $(f + "Int").value, entry: S.bots.twoFrames && !$(f + "Ent").hidden ? $(f + "Ent").value : undefined });
+  // The bot's own mix with 1-minute entries is called "1m" on the server
+  const framesOf = (f) => { const i = $(f + "Int").value, e = $(f + "Ent").value; return i === "std" && e === "1m" ? { interval: "1m", entry: S.bots.twoFrames ? "1m" : undefined } : { interval: i, entry: S.bots.twoFrames ? e : undefined }; };
   $("owStrat").onchange = () => {
     const c = autoPick();
     document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
@@ -1851,7 +1854,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <td><button class="btn sm" data-b="toggle" type="button">${b.enabled ? "Stop" : "Start"}</button> <button class="btn sm" data-b="limit" type="button">Loss limit</button>${b.enabled ? "" : ` <button class="btn sm" data-b="del" type="button">Remove</button>`}</td></tr>`).join("")
         : `<tr><td colspan="6" class="empty">Nothing running. Start a strategy above.</td></tr>`) + "</tbody>";
   }
-  $("abStrat").onchange = () => { const c = S.bots && S.bots.catalog.find((x) => x.id === $("abStrat").value); $("abInt").innerHTML = (c ? c.intervals : []).map((i) => `<option>${esc(i)}</option>`).join(""); };
+  $("abStrat").onchange = () => { const c = S.bots && S.bots.catalog.find((x) => x.id === $("abStrat").value); $("abInt").innerHTML = (c ? c.intervals : []).map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join(""); };
   $("abForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("abErr").textContent = "";
     try {
