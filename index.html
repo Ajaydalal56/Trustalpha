@@ -188,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <a href="#top">Home</a>
       <a href="#about">About</a>
       <a href="#divisions">Divisions</a>
-      <a href="capital.html">Stock market</a>
+      <a href="stock-market">Stock market</a>
       <a href="#contact">Contact</a>
     </div>
     <a class="btn" href="#contact">Get in touch</a>
@@ -260,7 +260,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       <div><i>iv</i><h4>Execute and review</h4><p>Follow the plan, note the result and learn from it.</p></div>
     </div>
     <p class="disc">Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Past performance is not indicative of future returns.</p>
-    <a class="btn solid" href="capital.html" style="margin-top:32px">Visit the stock market page</a>
+    <a class="btn solid" href="stock-market" style="margin-top:32px">Visit the stock market page</a>
   </div>
 </section>
 
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       </a>
       <p>Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels and Airbnb flats.</p>
     </div>
-    <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="capital.html">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
+    <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="stock-market">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
     <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
   </div>
   <div class="fbot"><span>© <span id="yr"></span> Trustalpha, Rohtak, Haryana. All rights reserved.</span><span><a href="mailto:trustalpha.in@gmail.com" style="color:inherit">trustalpha.in@gmail.com</a></span></div>
@@ -438,10 +438,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
     {k: 'Market research', n: 'TrustAlpha Research', d: 'We study markets and sectors and write up what we find. The rest of the group leans on it before making big decisions.', s: 'research'},
     {k: 'Hotels and stays', n: 'TrustAlpha Stays', d: 'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.', s: 'stays'}
   ];  document.getElementById('divs').innerHTML = divs.map(d =>
-    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'capital.html' : '#contact'}"><img src="https://images.unsplash.com/photo-${IMG[d.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
+    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'stock-market' : '#contact'}"><img src="https://images.unsplash.com/photo-${IMG[d.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
   ).join('');
   { const t = divs.map(d => `<span>${d.n}</span>`).join(''); (document.getElementById('tick')||{}).innerHTML = t + t; }
-  document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'capital.html' : '#divisions'}">${d.n}</a></li>`).join('');
+  document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'stock-market' : '#divisions'}">${d.n}</a></li>`).join('');
   document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
 
   const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
