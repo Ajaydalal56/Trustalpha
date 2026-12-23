@@ -300,10 +300,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <label><span id="lgPassT">Password</span><input id="lgPass" type="password" autocomplete="current-password" required></label>
       <label id="lgKeyR" hidden>Setup key (the site password set in Cloudflare)<input id="lgKey" type="password" autocomplete="off"></label>
       <p class="err" id="lgErr" aria-live="polite"></p>
+      <p id="lgOk" role="status" style="font-size:14px;color:var(--up)" hidden></p>
       <button class="btn solid" id="lgBtn" type="submit">Log in</button>
       <button class="lnk" id="lgAdmin" type="button">Forgot password?</button>
     </form>
-    <p class="mute" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
+    <div id="lgNew" hidden style="border-top:1px solid var(--ln);padding-top:14px;display:grid;gap:8px"><p class="mute" style="font-size:14px;text-align:center">New here?</p><button class="btn" id="lgSign" type="button">Create account</button></div>
+    <p class="mute" id="lgAsk" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
   </div>
 </div>
 
@@ -546,6 +548,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>Users</h2></div>
+        <div class="pad" id="uWait" style="border-bottom:1px solid var(--ln)" hidden><h3>Waiting for your approval</h3><p class="mute" style="font-size:13px;margin:4px 0 10px">Anyone can ask from the login page, and emails are not checked. Approve only people you know.</p><div id="uWaitList"></div></div>
         <form class="pad form" id="uForm">
           <label>Name<input id="uName" required></label>
           <label>Email<input id="uEmail" type="email" required></label>
@@ -660,32 +663,42 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
 
   // ---------------- Login (L1) ----------------
-  let setupMode = false, resetMode = false; // resetMode: a locked admin sets a new password with the setup key
+  let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
   async function showLogin(msg) {
     document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
-    resetMode = false; paintLogin(); pwBoxes.forEach((see) => see(false));
+    resetMode = signMode = false; lgSay(""); paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
-      setupMode = st.needsSetup;
+      setupMode = st.needsSetup; canSign = !!st.signup; // an older server does not know sign-up
     } catch (e) { $("lgErr").textContent = "Can't reach the desk server. " + e.message; }
     paintLogin();
   }
   const LG_NOTE = $("lgP").textContent;
+  const lgSay = (t) => { $("lgOk").textContent = t; $("lgOk").hidden = !t; };
   function paintLogin() {
-    $("lgNameR").hidden = !setupMode; $("lgKeyR").hidden = !setupMode && !resetMode;
-    $("lgH").textContent = setupMode ? "Create the admin account" : resetMode ? "Set a new admin password" : "Trading desk login";
-    $("lgBtn").textContent = setupMode ? "Create admin" : resetMode ? "Save and log in" : "Log in";
-    $("lgPassT").textContent = resetMode ? "New password (8 or more characters)" : "Password";
-    $("lgAdmin").textContent = resetMode ? "Back to login" : "Forgot password?"; $("lgAdmin").hidden = setupMode;
-    $("lgP").textContent = resetMode ? "Not the admin? Ask the admin to reset your password. If you are the admin, enter your email, a new password and your setup key." : LG_NOTE;
-    $("lgPass").autocomplete = setupMode || resetMode ? "new-password" : "current-password";
+    $("lgNew").hidden = !canSign || setupMode || resetMode || signMode; $("lgAsk").hidden = canSign || setupMode;
+    $("lgNameR").hidden = !setupMode && !signMode; $("lgKeyR").hidden = !setupMode && !resetMode;
+    $("lgH").textContent = setupMode ? "Create the admin account" : resetMode ? "Set a new admin password" : signMode ? "Create your account" : "Trading desk login";
+    $("lgBtn").textContent = setupMode ? "Create admin" : resetMode ? "Save and log in" : signMode ? "Create account" : "Log in";
+    $("lgPassT").textContent = resetMode ? "New password (8 or more characters)" : signMode ? "Password (8 or more characters)" : "Password";
+    $("lgAdmin").textContent = resetMode || signMode ? "Back to login" : "Forgot password?"; $("lgAdmin").hidden = setupMode;
+    $("lgP").textContent = resetMode ? "Not the admin? Ask the admin to reset your password. If you are the admin, enter your email, a new password and your setup key." : signMode ? "The admin checks every new account. You can log in once yours is approved." : LG_NOTE;
+    $("lgPass").autocomplete = setupMode || resetMode || signMode ? "new-password" : "current-password";
   }
-  $("lgAdmin").onclick = () => { resetMode = !resetMode; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; pwBoxes.forEach((see) => see(false)); paintLogin(); };
+  function lgMode(reset, sign) { resetMode = reset; signMode = sign; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; lgSay(""); pwBoxes.forEach((see) => see(false)); paintLogin(); }
+  $("lgAdmin").onclick = () => lgMode(!resetMode && !signMode, false);
+  $("lgSign").onclick = () => { lgMode(false, true); $("lgName").focus(); };
   $("lgForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); $("lgErr").textContent = ""; $("lgBtn").disabled = true;
+    e.preventDefault(); $("lgErr").textContent = ""; lgSay(""); $("lgBtn").disabled = true;
     if (document.activeElement) document.activeElement.blur(); // closes a phone's keypad
     try {
       const body = { email: $("lgEmail").value.trim(), password: $("lgPass").value };
+      if (signMode) {
+        await api("/auth/signup", { method: "POST", body: { ...body, name: $("lgName").value.trim() } });
+        lgMode(false, false); $("lgName").value = "";
+        lgSay("Your account is created. The admin has to approve it first. After that, log in here with your email and password.");
+        scrollTo(0, 0); $("lgBtn").disabled = false; return;
+      }
       const r = setupMode
         ? await api("/auth/setup", { method: "POST", body: { ...body, name: $("lgName").value.trim(), setupKey: $("lgKey").value } })
         : resetMode ? await api("/auth/admin-reset", { method: "POST", body: { ...body, setupKey: $("lgKey").value } })
@@ -721,6 +734,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     S.me = r.user;
     $("login").hidden = true; $("app").hidden = false;
     $("meName").textContent = S.me.name; $("meRole").textContent = S.me.role === "admin" ? "" : "Trader";
+    paintWaiting(r.waiting);
     $("navAdmin").hidden = $("bAllR").hidden = $("sWho").hidden = S.me.role !== "admin";
     const q = new URLSearchParams(location.search);
     if (q.get("kite")) {
@@ -765,6 +779,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
     if (v === "admin") loadAdmin();
   }
+  function paintWaiting(n) { $("navAdmin").textContent = n ? `Admin (${n} new)` : "Admin"; }
   $("navAdmin").onclick = () => show("admin");
   $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { closePair(); show(b.dataset.v); } });
 
@@ -1831,7 +1846,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     loadBots().then(renderBotAdmin);
     $("stPick").innerHTML = `<option value="">New strategy</option>` + S.strategies.filter((s) => s.id !== "manual" && !s.auto).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
     try {
-      const r = await api("/admin/users");
+      const r = await api("/admin/users"), wait = r.users.filter((u) => u.pending); r.users = r.users.filter((u) => !u.pending);
+      paintWaiting(wait.length); $("uWait").hidden = !wait.length;
+      $("uWaitList").innerHTML = wait.map((u) => `<div data-id="${u.id}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ln)"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(u.name)}</b><br><small class="mute">${esc(u.email)} · asked ${new Date(u.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small></span>
+        <span style="display:flex;gap:8px"><button class="btn sm solid" data-w="ok" type="button">Approve</button><button class="btn sm" data-w="no" data-name="${esc(u.name)}" data-email="${esc(u.email)}" type="button">Reject</button></span></div>`).join("");
       $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
         r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active && !u.locked ? "g" : "r"}">${!u.active ? "Off" : u.locked ? "Locked" : "Active"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
           <td>${u.id === S.me.id ? "<small class='mute'>You</small>" + (u.locked ? ` <button class="btn sm" data-u="pw" type="button">Reset password</button>` : "") : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button>${r.canDelete && u.id !== S.me.id ? ` <button class="btn sm" data-u="del" data-name="${esc(u.name)}" data-email="${esc(u.email)}" style="color:var(--down)" type="button">Delete</button>` : ""}</td></tr>`).join("") + "</tbody>";
@@ -1844,6 +1862,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       toast("User added. Share the email and temporary password with them privately.");
       $("uForm").reset(); loadAdmin();
     } catch (err) { $("uErr").textContent = err.message; }
+  });
+  $("uWaitList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-w]"); if (!b) return;
+    const id = +b.closest("[data-id]").dataset.id, ok = b.dataset.w === "ok", { name, email } = b.dataset;
+    if (!ok && !confirm(`Reject ${name} (${email})?\n\nThe request is deleted. They can ask again later.`)) return;
+    b.disabled = true;
+    try {
+      await (ok ? api("/admin/users/update", { method: "POST", body: { id, active: true } }) : api("/admin/users/delete", { method: "POST", body: { id, email } }));
+      toast(ok ? "Approved. They can log in now." : "Rejected.");
+    } catch (err) { toast(err.message, true); }
+    loadAdmin();
   });
   $("uTable").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-u]"); if (!b) return;
