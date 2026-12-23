@@ -328,7 +328,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
     </div>
-    <p class="note">Paper trading only. Prices are live from Zerodha, but no order is ever sent to Zerodha.</p>
+    <p class="note">Paper trading only. Prices are live from Zerodha, and crypto from Delta Exchange, but no order is ever sent to either.</p>
 
     <!-- TERMINAL -->
     <section id="v-term" data-w="list">
@@ -340,9 +340,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <div class="wl-search">
             <div class="row">
               <select id="exSel" aria-label="Market">
-                <option value="ALL">All markets</option><option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option>
+                <option value="ALL">All markets</option><option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option><option value="DELTA">Crypto (Delta)</option>
               </select>
-              <input id="q" placeholder="e.g. RELIANCE" autocomplete="off" aria-label="Search instruments">
+              <input id="q" placeholder="e.g. RELIANCE, BTC" autocomplete="off" aria-label="Search instruments">
             </div>
             <div class="res" id="res" hidden></div>
           </div>
@@ -386,7 +386,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
               <label class="auto" hidden>Strategy timeframe<select id="owInt"></select></label>
               <label class="auto" id="owEntR" hidden>Entry timeframe<select id="owEnt"></select></label>
               <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
-              <label class="man">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
+              <label class="man" id="owProdR">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
               <label class="man">Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
               <label class="man">Limit price<input id="owLimit" type="number" step="0.05" min="0" disabled></label>
               <label class="man">Stop loss (optional)<input id="owSl" type="number" step="0.05" min="0"></label>
@@ -505,8 +505,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <div class="card" style="overflow:visible">
         <div class="ch"><h2>Start an algo</h2><span class="mute" style="font-size:13px">It then buys, sells and exits on paper by itself</span></div>
         <form class="pad form" id="gForm">
-          <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option></select></label>
-          <div class="wl-search gs"><label>Index, stock or commodity<input id="gQ" placeholder="e.g. NIFTY, RELIANCE, GOLD" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
+          <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option><option value="DELTA">Crypto (Delta)</option></select></label>
+          <div class="wl-search gs"><label>Stock, index or crypto<input id="gQ" placeholder="e.g. NIFTY, RELIANCE, BTC" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
           <label>Strategy<select id="gStrat"></select></label>
           <label>Strategy timeframe<select id="gInt"></select></label>
           <label id="gEntR">Entry timeframe<select id="gEnt"></select></label>
@@ -542,7 +542,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <section id="v-admin" hidden>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>Zerodha connection</h2><span class="tag dot" id="aKite"></span></div>
-        <div class="pad"><p style="font-size:14px">Zerodha needs a fresh login every trading day (it ends at 6 AM). Press <b>Connect Zerodha</b> once each morning; everyone's prices then work for the day.</p></div>
+        <div class="pad"><p style="font-size:14px">Zerodha needs a fresh login every trading day (it ends at 6 AM). Press <b>Connect Zerodha</b> once each morning; everyone's prices then work for the day.</p><p style="font-size:14px;margin-top:10px"><b>Crypto (Delta Exchange):</b> <span id="aDelta">checking…</span></p></div>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>Users</h2></div>
@@ -605,7 +605,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const inr = (n, d = 2) => (n == null || isNaN(n) ? "–" : "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
-  const px = (n) => (n == null || isNaN(n) ? "–" : Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  // Crypto comes from Delta Exchange: priced in dollars, open day and night, and it does not need Zerodha
+  const isDelta = (sym) => String(sym || "").startsWith("DELTA:");
+  const canPrice = (sym) => (isDelta(sym) ? S.delta : S.connected);
+  const usd = (n, like = n) => { const a = Math.abs(like), d = a >= 100 || !a ? 2 : a >= 1 ? 4 : Math.min(12, 3 - Math.floor(Math.log10(a))); return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: Math.min(2, d), maximumFractionDigits: d }); };
+  const px = (n, sym) => (n == null || isNaN(n) ? "–" : isDelta(sym) ? usd(n) : Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const signed = (n) => (n == null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + inr(Math.abs(n)));
   const cls = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
   const istNow = () => new Date(Date.now() + 5.5 * 3600e3);
@@ -618,7 +622,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const S = {
     token: sessionStorage.getItem("ta_tok") || "", me: null, view: "term",
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
-    prices: {}, closes: {}, feed: "off", connected: false,
+    prices: {}, closes: {}, feed: "off", connected: false, delta: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
     orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null, candles: [], chartSrc: "",
     inst: {}, // exchange -> parsed instrument list
@@ -766,16 +770,18 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // ---------------- Zerodha status (P3, P4) ----------------
   async function loadStatus() {
-    try { const s = await api("/status"); S.connected = s.connected; } catch { S.connected = false; }
+    try { const s = await api("/status"); S.connected = s.connected; S.delta = !!s.delta; } catch { S.connected = S.delta = false; }
     renderFeed();
   }
   function renderFeed() {
     const f = $("feed");
-    const st = !S.connected ? "off" : S.feed;
+    const coins = S.delta && wanted().some(isDelta), st = !S.connected && !coins ? "off" : S.feed;
     f.className = "tag dot " + (st === "live" ? "g" : st === "stale" ? "y" : "r");
-    f.textContent = st === "live" ? "Prices: live" : st === "stale" ? "Prices: delayed" : "Prices: disconnected";
+    if (!S.connected && coins && st === "live") { f.className = "tag dot y"; f.textContent = "Crypto live, Zerodha off"; }
+    else f.textContent = st === "live" ? "Prices: live" : st === "stale" ? "Prices: delayed" : "Prices: disconnected";
     $("kiteBtn").hidden = !(S.me && S.me.role === "admin" && !S.connected);
-    if ($("aKite")) { $("aKite").className = f.className; $("aKite").textContent = S.connected ? "Connected today" : "Not connected"; }
+    if ($("aKite")) { $("aKite").className = "tag dot " + (S.connected ? "g" : "r"); $("aKite").textContent = S.connected ? "Connected today" : "Not connected"; }
+    $("aDelta").textContent = S.delta ? "on, day and night. It uses Delta's public prices, so there is no login, account or key to connect." : "works after the new server file is in Cloudflare.";
   }
   $("kiteBtn").onclick = async () => {
     try { const r = await api("/kite/start", { method: "POST" }); location.href = r.url; } catch (e) { toast(e.message, true); }
@@ -796,11 +802,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function pollPrices() {
     if (!S.me || polling || document.hidden) return;
     const full = S.view === "term" && moversDue(), syms = wanted();
-    if (!syms.length || !S.connected) { if (!S.connected) { S.feed = "off"; renderFeed(); } return; }
+    if (!S.connected && !(S.delta && syms.some(isDelta))) { S.feed = "off"; renderFeed(); return; }
     polling = true;
     try {
       const r = await api("/ltp?symbols=" + encodeURIComponent(syms.join(",")));
       Object.assign(S.prices, r.prices); Object.assign(S.closes, r.closes || {});
+      if (r.kiteOff) S.connected = false;
       S.feed = r.stale ? "stale" : "live";
       if (full && !r.stale) mv.at = Date.now();
     } catch (e) {
@@ -815,12 +822,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (p == null || !c) return null;
     return { abs: p - c, pct: ((p - c) / c) * 100 };
   }
+  const diff = (c, sym) => (isDelta(sym) ? (S.prices[sym] < 1 ? "" : (c.abs < 0 ? "−" : "+") + usd(Math.abs(c.abs), S.prices[sym])) : (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2)) + (isDelta(sym) && S.prices[sym] < 1 ? (c.pct > 0 ? "+" : "") + c.pct.toFixed(2) + "%" : " (" + c.pct.toFixed(2) + "%)");
   function renderPrices() {
     // watchlist rows (W3)
     document.querySelectorAll("#wl .wr").forEach((row) => {
       const s = row.dataset.s, c = chg(s), el = row.querySelector(".px"), cg = row.querySelector(".cg"), k = c ? cls(c.abs) : "";
-      el.className = "px " + k; el.textContent = px(S.prices[s]);
-      cg.className = "cg " + k; cg.textContent = c ? (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2) + " (" + c.pct.toFixed(2) + "%)" : "";
+      el.className = "px " + k; el.textContent = px(S.prices[s], s);
+      cg.className = "cg " + k; cg.textContent = c ? diff(c, s) : "";
       drawSpark(row);
     });
     if (S.view === "term") renderMovers();
@@ -837,11 +845,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (ex === "NSEIX") return (S.inst.NSEIX = [{ s: "GIFT NIFTY", q: "GIFTNIFTY", n: "GIFT NIFTY", lot: 1, tok: "291849", exp: "", t: "INDEX", ex }]);
     const csv = await api("/instruments?exchange=" + ex, { text: true });
     const lines = csv.split("\n"), head = lines[0].trim().split(","), ix = (k) => head.indexOf(k);
-    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment");
+    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment"), iMul = ix("mult"), iCon = ix("contract"), iUnit = ix("unit"); // the last three: crypto only
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const c = lines[i].split(","); if (c.length < head.length) continue;
-      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex });
+      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex, ...(iMul < 0 ? {} : { mult: Number(c[iMul]), coin: `${Number(c[iCon]).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${c[iUnit]}` }) });
     }
     return (S.inst[ex] = out);
   }
@@ -855,27 +863,29 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return S.meta[sym] || { n: "", lot: 1, tok: null };
   }
   function saveMeta(sym, it) {
-    S.meta[sym] = { n: it.n, lot: it.lot, tok: it.tok, exp: it.exp || null };
+    S.meta[sym] = { n: it.n, lot: it.lot, tok: it.tok, exp: it.exp || null, mult: it.mult, coin: it.coin };
     localStorage.setItem("ta_meta", JSON.stringify(S.meta));
   }
   const dayOf = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
   // One search box, used by the watchlist and by the algo form
-  const MARKETS = ["NSE", "NSEIX", "BSE", "MCX", "NFO", "BFO", "CDS"];
+  const MARKETS = ["NSE", "NSEIX", "BSE", "MCX", "NFO", "BFO", "CDS", "DELTA"];
   const INDEX_OF = { "NIFTY 50": "NIFTY", "NIFTY BANK": "BANKNIFTY", "NIFTY FIN SERVICE": "FINNIFTY", "NIFTY MID SELECT": "MIDCPNIFTY", "NIFTY NEXT 50": "NIFTYNXT50", SENSEX: "SENSEX", BANKEX: "BANKEX" };
   const INDEX_NAMES = new Set(Object.values(INDEX_OF));
   const isOpt = (r) => r.t === "CE" || r.t === "PE";
   function kindOf(r) { // what a search result is, in plain words
     if (r.t === "INDEX") return "Index";
+    if (r.t === "PERP") return "Crypto future";
     if (r.t === "FUT" || isOpt(r)) return (r.ex === "MCX" ? "Commodity" : r.ex === "CDS" ? "Currency" : INDEX_NAMES.has(r.n) || /^(NIFTY|SENSEX)/.test(r.n) ? "Index" : "Stock") + (isOpt(r) ? " option" : " future");
     if (/-(GB|GS|TB|SG|N\d|N[A-Z]|Y\w|Z\w)$|^\d{3,}[A-Z]+\d\d$/.test(r.s)) return "Bond";
     return /ETF|BEES|\bFUND\b|\bAMC\b|AMC -/.test(r.s + " " + r.n) ? "ETF" : "Stock";
   }
   const FULL = { GOLDM: "Gold Mini", GOLDPETAL: "Gold Petal", GOLDGUINEA: "Gold Guinea", GOLDTEN: "Gold Ten", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", CRUDEOIL: "Crude Oil", CRUDEOILM: "Crude Oil Mini", NATURALGAS: "Natural Gas", NATGASMINI: "Natural Gas Mini" };
-  const aboutOf = (r) => (r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City · price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
+  const aboutOf = (r) => (r.t === "PERP" ? `${r.n} · Delta Exchange · 1 lot = ${r.coin}` : r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City · price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
   // Lower comes first: main indices and exact matches, then futures of exactly that name, then names that start with it
   // Spaces and word order don't matter, so "bank nifty", "banknifty" and "nifty bank" all find the same index
   function rank(r, typed) {
     const t = typed.replace(/ /g, ""), alias = r.t === "INDEX" && INDEX_OF[r.s];
+    if (r.t === "PERP") { const c = r.coin.split(" ")[1]; return c === t || r.q === t || r.n.toUpperCase() === typed ? 0 : c.startsWith(t) || r.n.toUpperCase().startsWith(typed) ? 3 : 5; }
     if (r.q === t || alias === t || r.s === typed) return 0;
     if (isOpt(r)) return r.q.startsWith(t) ? 6 : 7;
     if (r.t === "FUT" && r.n === t) return 1;
@@ -896,8 +906,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const t = text(), ex = exSel.value;
       if (t.length < 2) { res.hidden = true; return; }
       res.hidden = false;
-      if (!S.connected) { res.innerHTML = "<p>Search needs Zerodha to be connected today.</p>"; return; }
-      const list = ex === "ALL" ? MARKETS : ex === "NSE" ? ["NSE", "NSEIX"] : [ex], tq = t.replace(/ /g, ""), words = t.split(" "), left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
+      const list = (ex === "ALL" ? MARKETS : ex === "NSE" ? ["NSE", "NSEIX"] : [ex]).filter((x) => canPrice(x + ":")), part = ex === "ALL" && !S.connected ? "<p>Only crypto can be searched until Zerodha is connected today.</p>" : "";
+      if (!list.length) { res.innerHTML = ex === "DELTA" ? "<p>Crypto works after the new server file is in Cloudflare.</p>" : "<p>Search needs Zerodha to be connected today.</p>"; return; }
+      const tq = t.replace(/ /g, ""), words = t.split(" "), left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
       const show = () => {
         if (t !== text() || ex !== exSel.value || res.hidden) return; // the search changed while a list was loading
         const nse = ex === "ALL" && S.inst.NSE ? new Set(S.inst.NSE.map((x) => x.s)) : null, perName = {};
@@ -909,6 +920,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           .filter((it) => ex !== "ALL" || it.t !== "FUT" || (perName[it.ex + it.n] = (perName[it.ex + it.n] || 0) + 1) <= (it.n === tq ? 3 : 1)).slice(0, 40); // nearest expiries only
         on = Math.max(0, moved ? hits.indexOf(at) : 0);
         if (!hits.length && !left.size && failed) res.innerHTML = "<p>" + esc(failed) + "</p>"; else paint(left.size);
+        if (part) res.insertAdjacentHTML("beforeend", part);
       };
       show();
       await Promise.all([...left].map((x) => instruments(x).catch((e) => { failed = e.message; }).then(() => { left.delete(x); show(); })));
@@ -990,8 +1002,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   async function runSparks() {
     if (sparkBusy || sparkOff) return; sparkBusy = true;
-    while (sparkQ.size && S.me && S.connected && !document.hidden) {
-      const sym = sparkQ.values().next().value, ex = sym.split(":")[0]; sparkQ.delete(sym);
+    while (sparkQ.size && S.me && !document.hidden) {
+      const sym = sparkQ.values().next().value, ex = sym.split(":")[0]; sparkQ.delete(sym); if (!canPrice(sym)) continue;
       try {
         const m = await metaFor(sym); if (!m.tok) continue;
         const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=60minute&exchange=${ex}`), days = {};
@@ -1114,7 +1126,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   // When the candle holding this moment started. The server groups candles the same way.
   function candleStart(ms, ex) {
-    const D = 864e5, off = 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "MCX" || ex === "CDS" ? 540 : ex === "NSEIX" && iv[2] <= 60 ? 390 : 555;
+    const D = 864e5, off = ex === "DELTA" ? 0 : 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "DELTA" ? 0 : ex === "MCX" || ex === "CDS" ? 540 : ex === "NSEIX" && iv[2] <= 60 ? 390 : 555;
     if (iv[0] === "day") return day * D - off;
     if (iv[0] === "week") return (day - ((d.getUTCDay() + 6) % 7)) * D - off;
     if (iv[0] === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off;
@@ -1149,7 +1161,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
     const [ex, ts] = sym.split(":");
-    $("cSym").textContent = ts; $("cEx").textContent = ex === "NSEIX" ? "NSE IX" : ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
+    $("cSym").textContent = ts; $("cEx").textContent = { NSEIX: "NSE IX", DELTA: "Delta Exchange" }[ex] || ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
     $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; $("chartF").hidden = false;
     await loadCandles();
   }
@@ -1157,7 +1169,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const sym = S.chartSym, want = iv, ex = sym.split(":")[0], same = () => S.chartSym === sym && iv === want;
     chartAt = Date.now();
     const m = await metaFor(sym); let got = null, old = false;
-    if (m.tok && S.connected) {
+    if (m.tok && canPrice(sym)) {
       try {
         const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=${want[0]}&exchange=${ex}`);
         old = !r.interval && want[0] !== "minute"; // an older server does not know every interval
@@ -1165,21 +1177,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       } catch {}
     }
     if (!same()) return; // another chart was opened meanwhile
-    if (got) { S.candles = got; S.chartSrc = `${want[1]} candles from Zerodha, then live`; }
+    if (got) { S.candles = got; S.chartSrc = `${want[1]} candles from ${isDelta(sym) ? "Delta Exchange" : "Zerodha"}, then live`; }
     else if (old) chartNote = "This interval works after the new server code is in Cloudflare. 1 min works now.";
     else if (!S.chartSrc) S.chartSrc = "Built from live prices since you opened this chart";
     updateChartLive();
   }
   // Prices stop while the page is in the background, so fill the gap from Zerodha
-  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && S.connected && !document.hidden && Date.now() - chartAt > age) loadCandles(); };
+  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && canPrice(S.chartSym) && !document.hidden && Date.now() - chartAt > age) loadCandles(); };
   document.addEventListener("visibilitychange", () => refreshChart(3e4));
   setInterval(() => refreshChart(3e5), 3e4);
   $("cBuy").onclick = () => S.chartSym && openOrder(S.chartSym, "BUY"); // C2
   $("cSell").onclick = () => S.chartSym && openOrder(S.chartSym, "SELL");
   function updateChartLive() {
     const sym = S.chartSym, p = S.prices[sym], c = chg(sym);
-    $("cPx").textContent = px(p); $("cPx").className = "px " + (c ? cls(c.abs) : "");
-    $("cChg").textContent = c ? `${c.abs >= 0 ? "+" : ""}${c.abs.toFixed(2)} (${c.pct.toFixed(2)}%)` : ""; $("cChg").className = c ? cls(c.abs) : "";
+    $("cPx").textContent = px(p, sym); $("cPx").className = "px " + (c ? cls(c.abs) : "");
+    $("cChg").textContent = c ? diff(c, sym) + (isDelta(sym) ? " in 24 hours" : "") : ""; $("cChg").className = c ? cls(c.abs) : "";
     if (p != null && S.chartSrc && !chartNote) {
       const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = S.candles[S.candles.length - 1], shut = marketShut(ex);
       if (last && last.t === t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
@@ -1192,7 +1204,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = small.matches && chartOn() ? Math.max(240, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
     const pl = 10, pr = 96, pt = 14, pb = 26, cs = S.candles.slice(-Math.floor((W - pl - pr) / 4)); // as many as stay readable
     $("cSrc").textContent = S.chartSrc;
-    if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : S.connected ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
+    if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : canPrice(S.chartSym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
     const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
@@ -1210,7 +1222,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}">`;
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
-      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="var(--mu)">${px(v)}</text>`;
+      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="var(--mu)">${px(v, S.chartSym)}</text>`;
     }
     const bw = Math.max(1, Math.min(9, cw * 0.65));
     cs.forEach((x, i) => {
@@ -1219,7 +1231,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     });
     lv.forEach((l) => {
       const y = Y(l.y);
-      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-dasharray="5 4"/><rect x="${W - pr + 2}" y="${y - 9}" width="${pr - 4}" height="18" rx="4" fill="${l.c}"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="#fff">${esc(l.t)} ${px(l.y)}</text>`;
+      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-dasharray="5 4"/><rect x="${W - pr + 2}" y="${y - 9}" width="${pr - 4}" height="18" rx="4" fill="${l.c}"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="#fff">${esc(l.t)} ${px(l.y, S.chartSym)}</text>`;
     });
     const last = cs[cs.length - 1];
     svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(last.c)}" y2="${Y(last.c)}" stroke="var(--tx)" stroke-opacity=".25"/>`;
@@ -1238,19 +1250,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const viewOnly = (sym) => sym.startsWith("NSEIX:");
   async function openOrder(sym, side) {
     if (viewOnly(sym)) return toast("GIFT Nifty is price and chart only. To trade the Nifty, use NIFTY 50 or its future.", true);
-    if (!S.connected) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
+    if (isDelta(sym) && !S.delta) return toast("Crypto works after the new server file is in Cloudflare.", true);
+    if (!canPrice(sym)) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
     const m = await metaFor(sym);
     const ex = sym.split(":")[0];
-    if (ex !== "NSE" && ex !== "BSE" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
-    ow = { sym, side, lot: m.lot || 1, exp: m.exp || null };
-    $("owSym").textContent = sym.split(":")[1] + " · " + ex;
-    $("owInfo").textContent = (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
+    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
+    ow = { sym, side, lot: m.lot || 1, exp: m.exp || null, mult: m.mult || 1, coin: m.coin };
+    $("owSym").textContent = sym.split(":")[1] + " · " + (isDelta(sym) ? "Delta Exchange" : ex); $("owProdR").dataset.no = isDelta(sym) ? 1 : "";
+    $("owInfo").textContent = isDelta(sym) ? `1 lot = ${ow.coin}. The price is in dollars; P&L is in rupees at Delta's fixed rate of ₹85 a dollar. The trade stays open day and night until you close it.` : (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
     $("owQty").value = ow.lot; $("owQty").step = ow.lot; $("owQty").min = ow.lot;
-    $("owLotTxt").textContent = ow.lot > 1 ? `(lot ${ow.lot})` : "";
+    $("owLotTxt").textContent = isDelta(sym) ? "(lots)" : ow.lot > 1 ? `(lot ${ow.lot})` : ""; ["owLimit", "owSl", "owTgt"].forEach((id) => ($(id).step = isDelta(sym) ? "any" : "0.05"));
     $("owType").value = "MARKET"; $("owLimit").value = ""; $("owLimit").disabled = true;
     $("owSl").value = ""; $("owTgt").value = ""; $("owErr").textContent = "";
     // No strategy: a plain trade of your own. With one: it takes its own trades on this instrument.
-    const own = S.strategies.filter((x) => x.status === "active" && !x.auto && x.id !== "manual"), auto = S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !c.options || isIndex(sym)) : [];
+    const own = S.strategies.filter((x) => x.status === "active" && !x.auto && x.id !== "manual"), auto = S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => fits(c, sym)) : [];
     $("owStrat").innerHTML = `<option value="manual">None, I place this trade myself</option>`
       + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}${x.own === "mine" ? " (yours)" : ""}</option>`).join("")}</optgroup>` : "")
       + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
@@ -1264,7 +1277,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   // Call-Put buys options, so it is offered only on indices that have them, or their futures
   const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
+  // Red Bar and Call-Put (they have `entry`) are built around Indian market hours
+  const fits = (c, sym) => (isDelta(sym) ? !c.options && !c.entry && !c.frames : !c.options || isIndex(sym));
   function marketShut(ex) { // the server decides; this only explains it early (it also knows holidays)
+    if (ex === "DELTA") return "";
     const n = istNow(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes();
     if (ex === "NSEIX") return (d % 6 && ((m >= 390 && m < 940) || m >= 995)) || (d > 1 && m < 165) ? "" : "GIFT Nifty is closed now."; // 6:30 AM to 3:40 PM, then 4:35 PM to 2:45 AM
     const [a, z, txt] = ex === "MCX" ? [540, 1410, "9:00 AM to 11:30 PM"] : ex === "CDS" ? [540, 1020, "9:00 AM to 5:00 PM"] : [555, 930, "9:15 AM to 3:30 PM"];
@@ -1295,7 +1311,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const framesOf = (f) => { const i = $(f + "Int").value, e = $(f + "Ent").value; return i === "std" && e === "1m" ? { interval: "1m", entry: S.bots.twoFrames ? "1m" : undefined } : { interval: i, entry: S.bots.twoFrames ? e : undefined }; };
   $("owStrat").onchange = () => {
     const c = autoPick();
-    document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
+    document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c || !!e.dataset.no)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
     $("owSwap").hidden = !!c; $("owErr").textContent = "";
     if (!c) return setSide(ow.side);
     const say = fillFrames("ow", c);
@@ -1309,7 +1325,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function startAlgo(c, { sym, lot, exp }, { interval, entry }, lots) {
     if (!Number.isInteger(lots) || lots < 1 || lots > 100) throw new Error("Lots must be a whole number from 1 to 100.");
     const [ex, ts] = sym.split(":");
-    if (ex !== "NSE" && ex !== "BSE") exp = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || exp; // it must close before a future expires
+    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA") exp = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || exp; // it must close before a future expires
     await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: sym, interval, entry, lots, lot, expiry: exp || null } });
     loadBots(); toast(`${c.name} started on ${ts}, ${tfText(entry && entry !== interval ? interval + "/" + entry : interval)}. It trades at its next signal.${S.view === "algo" ? "" : " See it on the Algo page."}`);
   }
@@ -1326,9 +1342,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   function renderOwPrice() {
     const p = S.prices[ow.sym];
-    $("owLtp").textContent = "LTP " + px(p);
+    $("owLtp").textContent = "LTP " + px(p, ow.sym);
     const q = Number($("owQty").value) || 0, price = $("owType").value === "LIMIT" ? Number($("owLimit").value) || p : p;
-    $("owVal").textContent = price ? inr(q * price, 0) : "–"; // O7
+    $("owVal").textContent = price ? inr(q * price * ow.mult, 0) : "–"; // O7
   }
   $("owSwap").onclick = () => setSide(ow.side === "BUY" ? "SELL" : "BUY");
   $("owType").onchange = () => { const lim = $("owType").value === "LIMIT"; $("owLimit").disabled = !lim; if (lim && !$("owLimit").value && S.prices[ow.sym]) $("owLimit").value = S.prices[ow.sym]; renderOwPrice(); };
@@ -1347,7 +1363,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         sl: $("owSl").value || null, target: $("owTgt").value || null, product: $("owProd").value, strategy: $("owStrat").value, expiry: ow.exp || null } });
       closeOrder();
       const o = r.order;
-      toast(o.status === "OPEN" ? `${o.side} ${o.qty} ${o.symbol.split(":")[1]} filled at ${px(o.entry_price)}` : `Limit order placed at ${px(o.limit_price)}`);
+      toast(o.status === "OPEN" ? `${o.side} ${o.qty} ${o.symbol.split(":")[1]} filled at ${px(o.entry_price, o.symbol)}` : `Limit order placed at ${px(o.limit_price, o.symbol)}`);
       S.tTab = o.status === "OPEN" ? "open" : "pend";
       await loadOrders();
     } catch (err) { $("owErr").textContent = err.message; }
@@ -1368,7 +1384,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     } catch {}
   }
   let live = 0; // P&L of the open trades now
-  const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)); };
+  const rs = (o) => o.mult || 1; // rupees for one point on one unit; not 1 only for crypto
+  const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)) * rs(o); };
   function renderKpis() {
     const s = S.summary; if (!s) return;
     let open = 0, unknown = false;
@@ -1409,15 +1426,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (!list.length) t.innerHTML = `<p class="empty">${isOpen ? "No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page." : "No pending limit orders. They fill when the price reaches your limit, even if this page is closed."}</p>`;
       else if (isOpen) t.innerHTML = groupTrades(open).map(([k, l]) => groupHtml(k, tOpen.has(k), `${plural(l.length, "open trade")} <span data-gl="${esc(l.every((o) => o.symbol === baseOf(o)) ? l[0].symbol : "")}"></span>`, `<b data-gp="${esc(k)}"></b>`, () =>
         tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
-          `<b>${esc(short(o.symbol))}</b> <small class="mute">${esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price), `<span data-ltp="${esc(o.symbol)}"></span>`,
-          o.bot_id ? px(o.sl) : `<input class="in" data-f="sl" type="number" step="0.05" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="0.05" value="${o.target ?? ""}" aria-label="Target">`,
+          `<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`,
+          o.bot_id ? px(o.sl, o.symbol) : `<input class="in" data-f="sl" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.target ?? ""}" aria-label="Target">`,
           `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
-      else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl), px(o.target), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
+      else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl, o.symbol), px(o.target, o.symbol), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
     }
     const put = (el, txt, c) => { if (el.textContent !== txt) el.textContent = txt; if (c != null && el.className !== c) el.className = c; };
     const live = Object.fromEntries(open.map((o) => [o.id, livePnl(o)])), sum = Object.fromEntries(groupTrades(open).map(([k, l]) => [k, worth(l).v]));
-    t.querySelectorAll("[data-ltp]").forEach((el) => put(el, px(S.prices[el.dataset.ltp])));
-    t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `· LTP ${px(S.prices[el.dataset.gl])}` : ""));
+    t.querySelectorAll("[data-ltp]").forEach((el) => put(el, px(S.prices[el.dataset.ltp], el.dataset.ltp)));
+    t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `· LTP ${px(S.prices[el.dataset.gl], el.dataset.gl)}` : ""));
     t.querySelectorAll("[data-pnl]").forEach((el) => put(el, signed(live[el.dataset.pnl]), cls(live[el.dataset.pnl])));
     t.querySelectorAll("[data-gp]").forEach((el) => put(el, signed(sum[el.dataset.gp]), cls(sum[el.dataset.gp])));
   }
@@ -1431,7 +1448,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         toast("Stop loss and target saved."); document.activeElement.blur();
       } else if (b.dataset.act === "exit") { // E3
         const r = await api("/orders/exit", { method: "POST", body: { id } });
-        toast(`Exited at ${px(r.order.exit_price)}. P&L ${signed(r.order.pnl)}`);
+        toast(`Exited at ${px(r.order.exit_price, r.order.symbol)}. P&L ${signed(r.order.pnl)}`);
       } else if (b.dataset.act === "cancel") {
         await api("/orders/cancel", { method: "POST", body: { id } }); toast("Order cancelled.");
       } else if (b.dataset.act === "chart" && o) { const from = S.view, y = scrollY; show("term"); showChart(o.symbol, from, y); b.disabled = false; return; }
@@ -1510,7 +1527,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const n = acAll || !matchMedia("(max-width:700px)").matches ? 30 : 8, key = [n, acts.length, acts[0] && acts[0].at + acts[0].text].join("|"); $("acMore").hidden = acts.length <= n;
     if (key === acKey) return; acKey = key;
     $("acList").innerHTML = acts.slice(0, n).map((a) => {
-      const t = a.text.replace(/\b(NSE|BSE|NFO|BFO|MCX|CDS):/g, ""), pl = / closed at .*P&L ([+−-]?)([\d.,]+)/.exec(t), zero = pl && !Number(pl[2].replace(/,/g, "")), k = pl ? "EXIT" : /^Limit order .* expired/.test(t) ? "EXPIRED" : /^Cancelled/.test(t) ? "CANCEL" : /^Changed/.test(t) ? "CHANGE" : / placed$/.test(t) ? "ORDER" : /: booked /.test(t) ? "PART" : (/\b(BUY|SELL)\b/.exec(t) || ["", "INFO"])[1];
+      const t = a.text.replace(/\b(NSE|BSE|NFO|BFO|MCX|CDS|DELTA):/g, ""), pl = / closed at .*P&L ([+−-]?)([\d.,]+)/.exec(t), zero = pl && !Number(pl[2].replace(/,/g, "")), k = pl ? "EXIT" : /^Limit order .* expired/.test(t) ? "EXPIRED" : /^Cancelled/.test(t) ? "CANCEL" : /^Changed/.test(t) ? "CHANGE" : / placed$/.test(t) ? "ORDER" : /: booked /.test(t) ? "PART" : (/\b(BUY|SELL)\b/.exec(t) || ["", "INFO"])[1];
       const c = pl && !zero ? (/[−-]/.test(pl[1]) ? "l" : "w") : "";
       return `<div class="acr ${c}"><time>${istDay(new Date(a.at)) === istDay() ? tIST(a.at).slice(0, 5) : dIST(a.at)}</time><b class="${k === "BUY" || c === "w" ? "up" : k === "SELL" || c === "l" ? "down" : ""}">${k}</b><span>${esc(k === "BUY" || k === "SELL" ? t.replace(k + " ", "") : t.replace(/^(Cancelled|Changed) /, ""))}</span></div>`;
     }).join("") || `<p class="empty">Nothing yet. Every order, exit and change shows here.</p>`;
@@ -1538,11 +1555,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
       return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last closed ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () =>
         tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
-          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price), px(o.exit_price), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
+          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
     }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
   }
   $("bExport").onclick = () => {
-    const cols = ["id", "created_at", "user_name", "symbol", "side", "qty", "product", "otype", "limit_price", "sl", "target", "strategy", "tf", "status", "entry_price", "entry_at", "exit_price", "exit_at", "exit_reason", "pnl"];
+    const cols = ["id", "created_at", "user_name", "symbol", "side", "qty", "product", "otype", "limit_price", "sl", "target", "strategy", "tf", "status", "entry_price", "entry_at", "exit_price", "exit_at", "exit_reason", "mult", "pnl"];
     const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = [cols.join(","), ...bookRows.map((o) => cols.map((c) => q(o[c])).join(","))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -1565,14 +1582,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
     const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval.split("/").pop()) + 6) * 6e4);
-    const why = !S.connected ? "Strategies are waiting: Zerodha is not connected today." : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
+    const why = !S.connected ? (S.bots.bots.some((b) => b.following && isDelta(b.symbol)) ? "Crypto strategies are running. The others are waiting: Zerodha is not connected today." : "Strategies are waiting: Zerodha is not connected today.") : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
     const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why;
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
       (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
-        <td class="n">${px(b.entry)}</td><td class="n">${px(b.stop)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
+        <td class="n">${px(b.entry, b.trading)}</td><td class="n">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
           ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Stop</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">No algo is running for you. Start one above.</td></tr>`) + "</tbody>";
@@ -1591,7 +1608,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   // The algo form: index or stock, strategy, timeframe, lots
   let ga = null; // the instrument picked: {sym, lot, exp}
-  const algoList = () => (S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !c.options || !ga || isIndex(ga.sym)) : []);
+  const algoList = () => (S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !ga || fits(c, ga.sym)) : []);
   function renderAlgoForm() {
     const list = algoList(), was = $("gStrat").value, ids = list.map((c) => c.id).join();
     if ($("gStrat").dataset.ids !== ids) {
@@ -1613,7 +1630,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("gEx").addEventListener("change", () => { ga = null; });
   $("gForm").addEventListener("submit", async (e) => {
     e.preventDefault(); algoErr("");
-    if (!ga) return algoErr("Search for an index, stock or commodity and pick it from the list.");
+    if (!ga) return algoErr("Search for an index, stock, commodity or crypto and pick it from the list.");
     const c = algoList().find((x) => x.id === $("gStrat").value); if (!c) return;
     $("gGo").disabled = true;
     try { await startAlgo(c, ga, framesOf("g"), Number($("gLots").value)); } catch (err) { algoErr(err.message); }
@@ -1650,11 +1667,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     old.forEach((e) => e.remove());
   }
   const row3 = (l1, l2, l3, r1, r2, r3) => `<div class="ln"><small>${l1}</small>${r1}</div><div class="ln"><b>${l2}</b>${r2}</div><div class="ln"><small>${l3}</small><small>${r3}</small></div>`;
-  const ltpOf = (sym) => { const c = chg(sym); return `LTP <i>${px(S.prices[sym])}</i>${c ? ` <span class="${cls(c.abs)}">(${pct(c.pct)})</span>` : ""}`; };
+  const ltpOf = (sym) => { const c = chg(sym); return `LTP <i>${px(S.prices[sym], sym)}</i>${c ? ` <span class="${cls(c.abs)}">(${pct(c.pct)})</span>` : ""}`; };
   const money = (v) => `<b class="${cls(v)}">${signed(v)}</b>`, tiny = (v, t) => `<small class="${cls(v)}">${t || "&nbsp;"}</small>`;
   const left = (o) => o.qty - (o.closed_qty || 0);
   // P&L of open trades, or null when a price is missing; cost is what the trades were opened for
-  function worth(list) { const v = list.map(livePnl), cost = list.reduce((a, o) => a + o.entry_price * o.qty, 0); return v.includes(null) ? { v: null, p: null } : { v: v.reduce((a, x) => a + x, 0), p: (v.reduce((a, x) => a + x, 0) / cost) * 100 }; }
+  function worth(list) { const v = list.map(livePnl), cost = list.reduce((a, o) => a + o.entry_price * o.qty * rs(o), 0); return v.includes(null) ? { v: null, p: null } : { v: v.reduce((a, x) => a + x, 0), p: (v.reduce((a, x) => a + x, 0) / cost) * 100 }; }
   const openAlgo = () => S.orders.filter((o) => o.bot_id && o.status === "OPEN");
   function pairStats(st, base) { // closed trades, all time; the server counts them all, the list on this page is limited
     if (S.detail) return S.detail.filter((d) => d.strategy === st && d.symbol === base).reduce((a, d) => ({ n: a.n + d.trades, w: a.w + d.wins, p: a.p + (d.pnl || 0) }), { n: 0, w: 0, p: 0 });
@@ -1670,8 +1687,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (pair) return renderPair();
     if (gTab === "open") return setRows($("gRows"), [...groups].map(([k, l]) => {
       const o = l[0], one = l.every((x) => x.symbol === o.symbol && x.side === o.side), q = l.reduce((a, x) => a + left(x), 0), inv = l.reduce((a, x) => a + x.entry_price * left(x), 0), w = worth(l);
-      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(inv / q)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
-        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? ` · ${esc(short(o.symbol))}` : ""}<br>Invested <i>${px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
+      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(inv / q, o.symbol)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
+        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? ` · ${esc(short(o.symbol))}` : ""}<br>Invested <i>${isDelta(o.symbol) ? inr(inv * rs(o)) : px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
     }), "No algo trade is open now.");
     const done = new Map(); hist.forEach((o) => { const k = pairKey(o); if (!done.has(k)) done.set(k, o); }); // newest trade first
     setRows($("gRows"), [...done].map(([k, o]) => { const s = pairStats(o.strategy, baseOf(o));
@@ -1684,12 +1701,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
     put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
     const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(tfText(o.tf)) + " · " : "");
-    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price)}</i>`, `Invested ${px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty)) * 100)), money(v), ltpOf(o.symbol)),
+    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol)),
       acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
     const rows = histAll ? pairRows : pairRows.slice(0, 20);
     $("gpTxt").textContent = s.n ? plural(s.n, "trade") + (pairRows.length && pairRows.length < s.n && pairRows.length >= 1000 ? `, latest ${pairRows.length} shown` : "") : "";
     $("gMoreR").hidden = histAll || pairRows.length <= 20; $("gMore").textContent = `Show all ${pairRows.length}`;
-    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price)} → ${px(o.exit_price)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty)) * 100)), money(o.pnl), "") })), "No trade has closed yet.");
+    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), "") })), "No trade has closed yet.");
   }
   async function loadPair() {
     const p = pair, pick = (l) => l.filter((o) => o.bot_id && o.status === "CLOSED" && pairKey(o) === p.k).sort((a, b) => b.exit_at.localeCompare(a.exit_at));
