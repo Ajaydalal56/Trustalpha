@@ -88,6 +88,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .me{margin-top:auto;border-top:1px solid var(--ln);padding:12px 6px 0;display:grid;gap:2px;font-size:14px}
 .me small{color:var(--mu)}
 .me #navAdmin[aria-current=page]{color:var(--tx);font-weight:600}
+.me #navAdmin.new{color:#fff;background:var(--down);border-radius:999px;padding:5px 11px;text-decoration:none;font-weight:600}
 .me button{justify-self:start;background:none;border:0;padding:4px 0;color:var(--mu);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
 .mh{align-self:start;margin:0 0 6px;border:0;background:none;color:var(--mu);font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}.mh:hover{background:var(--soft);color:var(--tx)}
 .tbrand{display:none;align-items:center;gap:14px;flex:1 0 100%}
@@ -252,7 +253,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   #lgErr:empty{min-height:0;margin-top:-12px}
   /* fixed, like the menu: it fills exactly the part above the browser's own bar, which 100vh does not. Scrolls if the screen is short */
   #login{position:fixed;inset:0;min-height:0;display:flex;overflow-y:auto;padding:16px 14px}#login .card{padding:20px 18px;margin:auto}
-  .me button{padding:10px 0 10px 6px}
+  .me{min-width:0;flex:0 1 auto}.me button{padding:10px 0 10px 6px;flex:none;white-space:nowrap}.me b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me #navAdmin.new{padding:7px 11px}
+  .side .brand{flex:none}.me:has(.new) b{display:none} /* the count needs the room */
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);overflow:visible}
   .nav button{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;min-height:48px;font-size:14px;text-align:center}
   .mainc{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
@@ -548,13 +550,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- ADMIN (L3, P3, S1) -->
     <section id="v-admin" hidden>
+      <div class="card" id="uWait" style="margin-bottom:14px" hidden>
+        <div class="ch"><h2>Waiting for your approval</h2></div>
+        <div class="pad"><p class="mute" style="font-size:13px;margin:0 0 10px">Anyone can ask from the login page, and emails are not checked. Approve only people you know.</p><div id="uWaitList"></div></div>
+      </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>Zerodha connection</h2><span class="tag dot" id="aKite"></span></div>
         <div class="pad"><p style="font-size:14px">Zerodha needs a fresh login every trading day (it ends at 6 AM). Press <b>Connect Zerodha</b> once each morning; everyone's prices then work for the day.</p><p style="font-size:14px;margin-top:10px"><b>Crypto (Delta Exchange):</b> <span id="aDelta">checking…</span></p></div>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>Users</h2></div>
-        <div class="pad" id="uWait" style="border-bottom:1px solid var(--ln)" hidden><h3>Waiting for your approval</h3><p class="mute" style="font-size:13px;margin:4px 0 10px">Anyone can ask from the login page, and emails are not checked. Approve only people you know.</p><div id="uWaitList"></div></div>
         <form class="pad form" id="uForm">
           <label>Name<input id="uName" required></label>
           <label>Email<input id="uEmail" type="email" required></label>
@@ -785,7 +790,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
     if (v === "admin") loadAdmin();
   }
-  function paintWaiting(n) { $("navAdmin").textContent = n ? `Admin (${n} new)` : "Admin"; }
+  function paintWaiting(n) { $("navAdmin").textContent = n ? `Admin (${n} new)` : "Admin"; $("navAdmin").classList.toggle("new", n > 0); }
   $("navAdmin").onclick = () => show("admin");
   $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { closePair(); show(b.dataset.v); } });
 
