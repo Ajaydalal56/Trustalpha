@@ -275,6 +275,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   table.cards td{display:block;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
   table.cards td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
   table.cards tr.sg{background:var(--soft)}table.cards tr.sg td{background:none}table.cards td.sub{padding-left:0}
+  table.cards td.nil{display:none}#sBots td:first-child{grid-column:1/-1}#sBots td:first-child::before{display:none}
   table.cards td[colspan]{grid-column:1/-1}table.cards tfoot td[colspan]{grid-column:auto}
   table.cards td.wide,table.cards td.empty{grid-column:1/-1}
   table.cards tfoot tr{border-top:1px solid var(--ln)}
@@ -471,7 +472,19 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- STRATEGIES: how well each one does, then by index or stock (S1, S2) -->
     <section id="v-strat" hidden>
-      <div class="card" id="cuCard" style="margin-bottom:14px">
+      <div class="card">
+        <div class="ch"><h2>All strategies</h2>
+          <select id="sWhen" aria-label="Period" style="width:auto"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select>
+          <select id="sWho" aria-label="Whose trades" style="width:auto" hidden><option value="">My trades</option><option value="all">Everyone's trades</option></select>
+        </div>
+        <div class="tw"><table id="sTable"></table></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:10px 0 14px">Win rate is the share of closed trades that made money. P&amp;L is before charges. Call-Put's option trades count under the index it watches.</p>
+      <div class="card" id="cuListCard" style="margin-bottom:14px" hidden>
+        <div class="ch"><h2 id="cuListH">Strategies people added</h2></div>
+        <div id="cuList"></div>
+      </div>
+      <div class="card" id="cuCard">
         <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
         <form class="pad cu" id="cuForm">
           <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
@@ -481,18 +494,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         </form>
         <div class="pad cu" id="cuOut" aria-live="polite" hidden></div>
       </div>
-      <div class="card" id="cuListCard" style="margin-bottom:14px" hidden>
-        <div class="ch"><h2 id="cuListH">Strategies people added</h2></div>
-        <div id="cuList"></div>
-      </div>
-      <div class="card">
-        <div class="ch"><h2>How each strategy is doing</h2>
-          <select id="sWhen" aria-label="Period" style="width:auto"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select>
-          <select id="sWho" aria-label="Whose trades" style="width:auto" hidden><option value="">My trades</option><option value="all">Everyone's trades</option></select>
-        </div>
-        <div class="tw"><table id="sTable"></table></div>
-      </div>
-      <p class="mute" style="font-size:13px;margin-top:10px">Win rate is the share of closed trades that made money. P&amp;L is before charges. Call-Put's option trades count under the index it watches.</p>
     </section>
 
     <!-- ALGO (S3-S5): start one, what it is doing, what it did -->
@@ -504,6 +505,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div><span>Closed today</span><b id="gDay">₹0</b></div>
         <div><span>All closed</span><b id="gBook">₹0</b></div>
         <div><span>Win rate</span><b id="gWin">–</b></div>
+      </div>
+      <div class="card trades" style="margin-bottom:14px">
+        <div class="ch"><h2>Running algos</h2><span class="mute" style="font-size:13px" id="sCount"></span></div>
+        <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
+        <div class="tw"><table id="sBots"></table></div>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>My algo trades</h2><div class="seg" id="gTabs"><button type="button" data-g="open" class="on">Holdings (<span id="gnOpen">0</span>)</button><button type="button" data-g="hist">History</button></div></div>
@@ -521,12 +527,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <button class="btn solid" id="gGo" type="submit">Start algo</button>
         </form>
         <p class="err" id="gErr" style="padding:0 18px 10px" aria-live="polite" hidden></p>
-        <p class="mute" id="gWhy" style="padding:0 18px 14px;font-size:13px"></p>
-      </div>
-      <div class="card trades">
-        <div class="ch"><h2>Running algos</h2></div>
-        <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
-        <div class="tw"><table id="sBots"></table></div>
+        <div class="mute" id="gWhy" style="padding:0 18px 14px;font-size:13px"></div>
       </div>
       <p class="mute" style="font-size:13px;margin:10px 0 14px">Click a row in My algo trades to see all its trades. If you stop an algo while its trade is open, it still closes that trade, or you can exit it yourself. P&amp;L is before charges.</p>
       </div>
@@ -718,7 +719,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   function logout(msg) {
     grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
-    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = null; if ($("ow").open) $("ow").close();
+    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close();
     clearInterval(S.pollP); clearInterval(S.pollO);
     showLogin(msg);
   }
@@ -1602,30 +1603,33 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try { const r = await api("/strategies"); S.strategies = r.strategies; S.detail = r.detail || null; } catch {}
   }
   async function loadBots() {
-    try { const r = await api("/bots"); S.bots = r.bots ? r : null; } catch { S.bots = null; } // an older server does not know this address
+    try { S.bots = await api("/bots"); S.botsErr = ""; } catch (e) { S.botsErr = e.message; } // what was loaded before stays on the page
     renderBots(); renderAlgoForm();
   }
+  const failed = (what, why) => `<tbody><tr><td class="empty" style="white-space:normal">Couldn't load ${what}. ${esc(why)}<br><button class="btn sm" data-again type="button" style="margin-top:10px">Try again</button></td></tr></tbody>`;
   const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.name || b.strategy }).name;
   // S3-S5: what each strategy is doing now, and whether it trades in my account
   function renderBots() {
     const t = $("sBots"), warn = $("sWarn");
     if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
-    if (!S.bots) { warn.hidden = true; t.innerHTML = `<tbody><tr><td class="empty">Strategies start trading after the desk server is updated.</td></tr></tbody>`; return; }
+    $("sCount").textContent = "";
+    if (!S.bots) { warn.hidden = true; t.innerHTML = failed("your algos", S.botsErr); return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
     const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval.split("/").pop()) + 6) * 6e4);
     const why = !S.connected ? (S.bots.bots.some((b) => b.following && isDelta(b.symbol)) ? "Crypto strategies are running. The others are waiting: Zerodha is not connected today." : "Strategies are waiting: Zerodha is not connected today.") : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
     const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
-    warn.hidden = !why; warn.textContent = why;
+    warn.hidden = !why; warn.textContent = why; $("sCount").textContent = inUse.length ? String(inUse.length) : "";
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
       (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
-        <td class="n">${px(b.entry, b.trading)}</td><td class="n">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
+        <td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.entry, b.trading)}</td><td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
           ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Stop</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
-        : `<tr><td colspan="7" class="empty">No algo is running for you. Start one above.</td></tr>`) + "</tbody>";
+        : `<tr><td colspan="7" class="empty">No algo is running for you. Start one below.</td></tr>`) + "</tbody>";
   }
   $("sBots").addEventListener("click", async (e) => {
+    if (e.target.closest("[data-again]")) return loadBots();
     if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
     const b = e.target.closest("button[data-f]"); if (!b) return;
     const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
@@ -1650,7 +1654,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("gGo").disabled = !list.length;
     const c = list.find((x) => x.id === $("gStrat").value), say = fillFrames("g", c);
     $("gLotTxt").textContent = c && c.options ? "(option lots)" : ga && ga.lot > 1 ? `(1 lot = ${ga.lot})` : "";
-    $("gWhy").textContent = c ? `${say}${c.rules} The first trade comes at its next signal while the market is open.` : "Starting an algo works after the desk server is updated.";
+    const open = !!$("gWhy").querySelector("details[open]");
+    $("gWhy").innerHTML = c ? `<p>${esc(say)}The first trade comes at its next signal while the market is open.</p><details${open ? " open" : ""} style="margin-top:8px"><summary class="lnk" style="display:inline-block">Rules of ${esc(c.name)}</summary><p style="margin-top:8px">${esc(c.rules)}</p></details>` : S.bots ? "No strategy fits this one." : "The strategies haven't loaded yet.";
   }
   $("gStrat").onchange = $("gInt").onchange = $("gEnt").onchange = renderAlgoForm;
   const algoErr = (t) => { $("gErr").textContent = t; $("gErr").hidden = !t; };
@@ -1775,7 +1780,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const q = new URLSearchParams(), days = $("sWhen").value;
     if (days) q.set("from", istDay(new Date(Date.now() - (days - 1) * 864e5)));
     if ($("sWho").value) q.set("scope", "all");
-    try { const r = await api("/strategies?" + q); R = r; if (!$("sWho").value) S.strategies = r.strategies; renderResults(); } catch (e) { toast(e.message, true); }
+    try { const r = await api("/strategies?" + q); R = r; if (!$("sWho").value) S.strategies = r.strategies; renderResults(); } catch (e) { if (R) toast(e.message, true); else $("sTable").innerHTML = failed("the strategies", e.message); }
   }
   function renderResults() {
     const { strategies, detail } = R;
@@ -1789,7 +1794,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         (rulesOpen.has(s.id) ? `<tr><td colspan="6" style="white-space:normal;color:var(--mu)">${esc(s.rules)}</td></tr>` : "") +
         parts.map((d) => `<tr><td class="sub">${esc(d.symbol.split(":")[1])}${d.tf ? ` <small class="mute">${esc(tfText(d.tf))}</small>` : ""}</td>${cells(d)}</tr>`).join("")).join("") + "</tbody>";
   }
-  $("sTable").addEventListener("click", (e) => { const b = e.target.closest("[data-rules]"); if (!b) return; const id = b.dataset.rules; if (!rulesOpen.delete(id)) rulesOpen.add(id); renderResults(); });
+  $("sTable").addEventListener("click", (e) => { if (e.target.closest("[data-again]")) return loadResults(); const b = e.target.closest("[data-rules]"); if (!b) return; const id = b.dataset.rules; if (!rulesOpen.delete(id)) rulesOpen.add(id); renderResults(); });
   $("sWhen").onchange = $("sWho").onchange = loadResults;
 
   // ---------------- Strategies people write in plain words ----------------
