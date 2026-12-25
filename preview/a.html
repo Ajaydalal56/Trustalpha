@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Option A · Market desk · Trust Alpha</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#0f1115;--mute:#5d6470;--line:#e7e8eb;--soft:#f5f6f7;--gold:#a87a1c;--up:#0b8a4a;--down:#c0392b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:20px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+/* top strip */
+.strip{background:var(--ink);color:#fff;font-size:13px}
+.strip .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:7px;vertical-align:1px}
+.dot.on{background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+header img{height:30px;width:auto}
+nav{display:flex;gap:26px;font-size:15px;font-weight:500}nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:860px){nav{display:none}}
+.tape{border-bottom:1px solid var(--line);min-height:46px}
+/* hero */
+.hero{padding:clamp(40px,6vw,84px) 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{color:var(--mute);font-size:clamp(17px,1.5vw,19px);margin:20px 0 30px;max-width:56ch}
+.hero .btns{display:flex;gap:12px;flex-wrap:wrap}
+.loc{font-size:14px;color:var(--gold);font-weight:600;margin-bottom:16px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.panel .ph b{font-size:15px}
+.panel .tvw{height:360px}
+.panel .note{font-size:12px;color:var(--mute);padding:10px 18px;border-top:1px solid var(--line)}
+/* facts */
+.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.facts div div{padding:26px 0}
+.facts b{display:block;font-size:clamp(26px,3vw,36px);font-weight:600}
+.facts span{color:var(--mute);font-size:14px}
+@media(max-width:700px){.facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* businesses */
+.sec{padding:clamp(56px,7vw,100px) 0}
+.sec .top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.sec .top p{color:var(--mute);max-width:52ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.biz{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:transform .25s,box-shadow .25s}
+.biz:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,17,21,.09)}
+.biz .im{aspect-ratio:16/10;overflow:hidden}.biz img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.biz:hover img{transform:scale(1.05)}
+.biz .tx{padding:18px 20px 22px}.biz .k{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:6px}
+.biz p{color:var(--mute);font-size:15px;margin-top:8px}
+.biz.feat{grid-column:span 2;display:grid;grid-template-columns:1.2fr 1fr}
+.biz.feat .im{aspect-ratio:auto;min-height:260px}
+@media(max-width:600px){.biz.feat{grid-column:auto;grid-template-columns:minmax(0,1fr)}.biz.feat .im{min-height:200px}}
+/* capital */
+.cap{background:var(--ink);color:#fff}
+.cap .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:900px){.cap .wrap{grid-template-columns:minmax(0,1fr)}}
+.cap p{color:#c4c8cf;margin-top:16px}
+.steps{display:grid;gap:2px;margin-top:26px}
+.steps div{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-top:1px solid #2a2e35}
+.steps b{color:#e3b552}
+.cap .cta{background:#e3b552;color:#111;margin-top:26px}
+.cap .tvw{height:320px;border-radius:14px;overflow:hidden;background:#161a20}
+.disc{font-size:12px;color:#8b919b;margin-top:18px}
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
+@media(max-width:800px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.contact dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:0}.contact dt{color:var(--mute)}.contact dd{margin:0;font-weight:500}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="strip"><div class="wrap"><span><span class="dot" id="mDot"></span><span id="mTxt">NSE</span></span><span id="clock">Rohtak, Haryana</span></div></div>
+<header><div class="wrap">
+  <a href="#top"><img src="../assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a>
+  <nav><a href="#businesses">Businesses</a><a href="#capital">Capital</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <a class="cta" href="#contact">Get in touch</a>
+</div></header>
+<div class="tape" id="tape"></div>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="loc">Rohtak, Haryana · Since 2026</p>
+    <h1>Seven businesses. One name you can hold us to.</h1>
+    <p class="lead">We trade the Indian stock market, advise companies and build their AI tools, move goods across borders, deal in property, deliver government contracts, research markets and run hotels.</p>
+    <div class="btns"><a class="cta" href="#businesses">See our businesses</a><a class="cta ghost" href="../stock-market.html">Stock market desk</a></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><b>Sensex today</b><span id="mTxt2">NSE hours 9:15 AM to 3:30 PM</span></div>
+    <div class="tvw" id="chart"></div>
+    <p class="note">Market data by TradingView, may be delayed.</p>
+  </div>
+</div></section>
+
+<section class="facts"><div class="wrap">
+  <div><div><b>7</b><span>businesses under one group</span></div></div>
+  <div><div><b>2026</b><span>the year we started</span></div></div>
+  <div><div><b>Rohtak</b><span>Haryana, where we're based</span></div></div>
+  <div><div><b>1 rule</b><span>say what we'll do, then do it</span></div></div>
+</div></section>
+
+<section class="sec" id="businesses"><div class="wrap">
+  <div class="top reveal"><h2>What we do</h2><p>Different kinds of work, run by the same people with the same standards.</p></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="sec cap" id="capital"><div class="wrap">
+  <div class="reveal">
+    <p class="loc" style="color:#e3b552">TrustAlpha Capital</p>
+    <h2>How our stock market desk works</h2>
+    <p>We do our homework, decide where we're wrong before we buy, and keep every position small enough that one bad trade can't hurt us much.</p>
+    <div class="steps">
+      <div><b>1</b><span>Research the company, the sector and the chart</span></div>
+      <div><b>2</b><span>Write the idea down as rules and test it on past data</span></div>
+      <div><b>3</b><span>Size each trade so a single loss stays small</span></div>
+      <div><b>4</b><span>Follow the plan, record the result, learn from it</span></div>
+    </div>
+    <a class="cta" href="../stock-market.html">Visit the stock market page</a>
+    <p class="disc">Investments in the securities market are subject to market risks. Read all related documents carefully before investing.</p>
+  </div>
+  <div class="tvw reveal" id="chart2"></div>
+</div></section>
+
+<section class="sec" id="about"><div class="wrap" style="max-width:860px">
+  <h2 class="reveal">Why we're called TrustAlpha</h2>
+  <p class="reveal" style="margin-top:18px;font-size:18px;color:var(--mute)">Trust comes first in the name on purpose. Whether it's a trade, a property deal or a government contract, the people on the other side need to know we'll do what we said. Alpha is a stock market word for doing better than the average. We want that in every business we run, but never at the cost of the first word.</p>
+</div></section>
+
+<section class="sec contact" id="contact" style="background:var(--soft)"><div class="wrap">
+  <div><h2>Talk to us</h2><p style="color:var(--mute);margin-top:12px">Buyer, supplier, partner or just curious. Tell us which business and what you have in mind.</p></div>
+  <dl><dt>Email</dt><dd><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></dd><dt>Office</dt><dd>Rohtak, Haryana, India</dd><dt>Form</dt><dd><a href="../index.html#contact">Send us a message</a></dd></dl>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 Trustalpha, Rohtak, Haryana</span><span>Design preview, option A</span></div></footer>
+
+<script>
+{
+const IMG={stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945'};
+const B=[
+ {k:'Stock market',n:'TrustAlpha Capital',d:'Research-led trading in Indian stocks, with clear rules and a stop loss on every position.',s:'stocks',h:'../stock-market.html',f:1},
+ {k:'Consultancy and AI',n:'TrustAlpha Consultancy',d:'Planning and growth advice, plus AI and software tools that help businesses run better.',s:'ai'},
+ {k:'Export-import',n:'TrustAlpha Global',d:'Sourcing, shipping and the paperwork in between.',s:'trade'},
+ {k:'Property',n:'TrustAlpha Realty',d:'Homes and commercial property, bought, developed and sold.',s:'estate'},
+ {k:'Government contracts',n:'TrustAlpha Contracts',d:'State and district government contracts and local public works.',s:'gov'},
+ {k:'Market research',n:'TrustAlpha Research',d:'Studies of markets and sectors that the whole group relies on.',s:'research'},
+ {k:'Hotels and stays',n:'TrustAlpha Stays',d:'Hotels and furnished Airbnb flats, clean, safe and easy to book.',s:'stays'}];
+document.getElementById('grid').innerHTML=B.map(b=>`<a class="biz reveal${b.f?' feat':''}" href="${b.h||'#contact'}"><div class="im"><img src="https://images.unsplash.com/photo-${IMG[b.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"></div><div class="tx"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p></div></a>`).join('');
+
+// NSE status from the clock (holidays not counted)
+function mkt(){
+  const ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000), d=ist.getDay(), m=ist.getHours()*60+ist.getMinutes();
+  const open=d>0&&d<6&&m>=555&&m<930;
+  document.getElementById('mDot').className='dot'+(open?' on':'');
+  document.getElementById('mTxt').textContent=open?'NSE is open · closes 3:30 PM IST':'NSE is closed · opens 9:15 AM IST on weekdays';
+  document.getElementById('clock').textContent=ist.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' IST · Rohtak, Haryana';
+}
+mkt();setInterval(mkt,15000);
+
+// TradingView widgets (free, data may be delayed)
+function tv(el,file,cfg){const c=document.getElementById(el);if(!c)return;c.innerHTML='<div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/'+file;s.async=true;s.text=JSON.stringify(cfg);c.firstChild.appendChild(s);}
+tv('tape','embed-widget-ticker-tape.js',{symbols:[{proName:'BSE:SENSEX',title:'Sensex'},{proName:'NSE:NIFTY',title:'Nifty 50'},{proName:'NSE:BANKNIFTY',title:'Bank Nifty'},{proName:'FX_IDC:USDINR',title:'USD/INR'},{proName:'TVC:GOLD',title:'Gold'},{proName:'TVC:USOIL',title:'Crude oil'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'}],showSymbolLogo:true,isTransparent:true,displayMode:'adaptive',colorTheme:'light',locale:'in'});
+tv('chart','embed-widget-mini-symbol-overview.js',{symbol:'BSE:SENSEX',width:'100%',height:'100%',locale:'in',dateRange:'1D',colorTheme:'light',isTransparent:true,autosize:true,trendLineColor:'rgba(168,122,28,1)',underLineColor:'rgba(168,122,28,.12)'});
+tv('chart2','embed-widget-market-overview.js',{colorTheme:'dark',dateRange:'1M',showChart:true,locale:'in',width:'100%',height:'100%',isTransparent:true,showSymbolLogo:true,plotLineColorGrowing:'rgba(227,181,82,1)',plotLineColorFalling:'rgba(227,181,82,1)',tabs:[{title:'India',symbols:[{s:'BSE:SENSEX',d:'Sensex'},{s:'NSE:NIFTY',d:'Nifty 50'},{s:'NSE:BANKNIFTY',d:'Bank Nifty'}]},{title:'Commodities',symbols:[{s:'TVC:GOLD',d:'Gold'},{s:'TVC:SILVER',d:'Silver'},{s:'TVC:USOIL',d:'Crude oil'}]}]});
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>

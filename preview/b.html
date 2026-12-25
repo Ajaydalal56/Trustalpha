@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Option B · Cinematic · Trust Alpha</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--mute:#5f5f5f;--line:#e8e6e1;--soft:#f6f4ef;--gold:#9a6f17}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.04;margin:0}
+h1{font-size:clamp(44px,7vw,92px)}h2{font-size:clamp(34px,4.6vw,58px)}h3{font-size:clamp(30px,3vw,42px)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:fixed;inset:0 0 auto;z-index:10;transition:background .3s,box-shadow .3s}
+header.solid{background:#fff;box-shadow:0 1px 0 var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:16px}
+header img{height:32px;width:auto}
+.wm-d{display:none}header.solid .wm-l{display:none}header.solid .wm-d{display:block}
+nav{display:flex;gap:28px;font-size:15px}nav a{text-decoration:none;color:#fff;opacity:.9}header.solid nav a{color:var(--ink)}
+@media(max-width:860px){nav{display:none}}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border:1px solid currentColor;color:#fff;text-decoration:none;font-weight:500;font-size:15px;border-radius:999px}
+header.solid .cta{color:var(--ink)}
+.cta.fill{background:#fff;color:#111;border-color:#fff}
+/* hero slideshow */
+.hero{position:relative;height:100svh;min-height:600px;color:#fff;overflow:hidden;background:#111}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.slide.on img{animation:kb 7s linear forwards}
+@keyframes kb{to{transform:scale(1)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.65))}
+.hcopy{position:absolute;z-index:2;left:0;right:0;bottom:clamp(90px,14vh,150px)}
+.hcopy p.k{font-size:15px;opacity:.9;margin-bottom:16px}
+.hcopy h1{max-width:13ch}
+.hcopy .lead{font-size:clamp(17px,1.6vw,20px);max-width:52ch;margin:22px 0 30px;opacity:.92}
+.hbar{position:absolute;z-index:2;left:0;right:0;bottom:28px}
+.hbar .wrap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.hbar button{all:unset;cursor:pointer;font-size:13px;color:rgba(255,255,255,.7);padding-top:10px;border-top:2px solid rgba(255,255,255,.3);position:relative}
+.hbar button.on{color:#fff}
+.hbar button i{position:absolute;left:0;top:-2px;height:2px;width:0;background:#fff}
+.hbar button.on i{animation:fill 7s linear forwards}
+@keyframes fill{to{width:100%}}
+@media(max-width:700px){.hbar button span{display:none}.hbar button{padding-top:0}}
+/* intro */
+.intro{padding:clamp(64px,9vw,130px) 0}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,80px)}
+@media(max-width:860px){.intro .wrap{grid-template-columns:minmax(0,1fr)}}
+.intro p{font-size:clamp(18px,1.7vw,21px);color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;border-top:1px solid var(--line);padding-top:28px}
+.nums b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(40px,5vw,60px);display:block;line-height:1}
+.nums span{color:var(--mute);font-size:14px}
+/* business rows */
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:520px}
+.row:nth-child(even) .ri{order:2}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr);min-height:0}.row:nth-child(even) .ri{order:0}}
+.ri{overflow:hidden;min-height:300px}.ri img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
+.row:hover .ri img{transform:scale(1.04)}
+.rt{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vw,90px);background:var(--soft)}
+.row:nth-child(even) .rt{background:#fff}
+.rt .k{color:var(--gold);font-size:14px;font-weight:600;margin-bottom:14px}
+.rt p{color:var(--mute);margin:16px 0 24px;font-size:17px;max-width:44ch}
+.rt a{font-weight:600;text-decoration:none;border-bottom:1px solid var(--ink);align-self:flex-start;padding-bottom:2px}
+.quote{background:#151412;color:#f2efe8;padding:clamp(64px,9vw,130px) 0;text-align:center}
+.quote h2{max-width:22ch;margin:0 auto}
+.quote p{color:#b9b4a9;margin-top:22px}
+.contact{padding:clamp(56px,7vw,100px) 0}
+.contact .wrap{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.contact p{color:var(--mute);margin-top:12px}
+.contact .cta{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:26px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header id="hd"><div class="wrap">
+  <a href="#top"><img class="wm-l" src="../assets/logo-wordmark.png" alt="Trust Alpha" width="715" height="120"><img class="wm-d" src="../assets/logo-wordmark-dark.png" alt="" width="715" height="120"></a>
+  <nav><a href="#businesses">Businesses</a><a href="../stock-market.html">Stock market</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <a class="cta" href="#contact">Get in touch</a>
+</div></header>
+
+<main id="top">
+<section class="hero" aria-label="Our businesses">
+  <div id="slides"></div>
+  <div class="hcopy"><div class="wrap">
+    <p class="k" id="hk">TrustAlpha Capital · Stock market</p>
+    <h1>Built on trust, run for the long term</h1>
+    <p class="lead">Seven businesses from Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research and hotels.</p>
+    <a class="cta fill" href="#businesses">Explore our businesses</a>
+  </div></div>
+  <div class="hbar"><div class="wrap" id="hbar"></div></div>
+</section>
+
+<section class="intro" id="about"><div class="wrap">
+  <h2 class="reveal">One group, seven kinds of work</h2>
+  <div class="reveal">
+    <p>We started Trustalpha in 2026 in Rohtak. Trust comes first in the name on purpose: whether it's a trade, a property deal or a government contract, the people on the other side need to know we'll do what we said. Alpha is a stock market word for doing better than the average. We want that everywhere, but never at the cost of the first word.</p>
+    <div class="nums"><div><b>7</b><span>businesses</span></div><div><b>2026</b><span>year we started</span></div><div><b>1</b><span>rule: keep our word</span></div></div>
+  </div>
+</div></section>
+
+<section id="businesses"><div id="rows"></div></section>
+
+<section class="quote"><div class="wrap">
+  <h2 class="reveal">If we can't deliver something, we tell you early.</h2>
+  <p class="reveal">How we work, in every business</p>
+</div></section>
+
+<section class="contact" id="contact"><div class="wrap">
+  <div><h2>Let's talk</h2><p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p></div>
+  <a class="cta" href="../index.html#contact">Send us a message</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 Trustalpha, Rohtak, Haryana</span><span>Design preview, option B</span></div></footer>
+
+<script>
+{
+const IMG={stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945'};
+const B=[
+ {k:'Stock market',n:'TrustAlpha Capital',d:'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.',s:'stocks',h:'../stock-market.html',l:'Visit the stock market page'},
+ {k:'Consultancy and AI',n:'TrustAlpha Consultancy',d:'We advise businesses on planning and growth, and build AI and software tools that help them run better.',s:'ai'},
+ {k:'Export-import',n:'TrustAlpha Global',d:'We export and import goods and take care of the sourcing, shipping and paperwork in between.',s:'trade'},
+ {k:'Property',n:'TrustAlpha Realty',d:'We buy, develop and deal in homes and commercial property.',s:'estate'},
+ {k:'Government contracts',n:'TrustAlpha Contracts',d:'We take on state and district government contracts and local public works.',s:'gov'},
+ {k:'Market research',n:'TrustAlpha Research',d:'We study markets and sectors and write up what we find. The rest of the group leans on it before big decisions.',s:'research'},
+ {k:'Hotels and stays',n:'TrustAlpha Stays',d:'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.',s:'stays'}];
+const src=(s,w)=>`https://images.unsplash.com/photo-${IMG[s]}?auto=format&fit=crop&w=${w}&q=70`;
+document.getElementById('slides').innerHTML=B.map((b,i)=>`<div class="slide${i?'':' on'}"><img src="${src(b.s,2000)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join('');
+document.getElementById('hbar').innerHTML=B.map((b,i)=>`<button type="button" class="${i?'':'on'}" aria-label="${b.n}"><i></i><span>${b.n.replace('TrustAlpha ','')}</span></button>`).join('');
+document.getElementById('rows').innerHTML=B.map(b=>`<article class="row"><div class="ri"><img src="${src(b.s,1400)}" alt="" loading="lazy"></div><div class="rt reveal"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p><a href="${b.h||'#contact'}">${b.l||'Enquire'}</a></div></article>`).join('');
+
+const slides=[...document.querySelectorAll('.slide')], bars=[...document.querySelectorAll('#hbar button')];
+let cur=0, t;
+function go(i){
+  slides[cur].classList.remove('on'); bars[cur].classList.remove('on');
+  cur=(i+B.length)%B.length;
+  slides[cur].classList.add('on'); bars[cur].classList.remove('on'); void bars[cur].offsetWidth; bars[cur].classList.add('on');
+  document.getElementById('hk').textContent=B[cur].n+' · '+B[cur].k;
+  clearTimeout(t); t=setTimeout(()=>go(cur+1),7000);
+}
+bars.forEach((b,i)=>b.onclick=()=>go(i));
+t=setTimeout(()=>go(1),7000);
+
+const hd=document.getElementById('hd');
+const onS=()=>hd.classList.toggle('solid',scrollY>innerHeight-90); addEventListener('scroll',onS,{passive:true}); onS();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>
