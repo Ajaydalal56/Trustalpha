@@ -7,65 +7,107 @@
 <title>Option F · Scroll story · Trust Alpha</title>
 <link rel="icon" href="../assets/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="motion.css">
 <style>
-:root{--ink:#111;--mute:#5e5e5e;--line:#e7e5e0;--gold:#9b7019;--gl:#d4a843}
+:root{--ink:#111;--mute:#5e5e5e;--line:#e7e5e0;--gold:#9b7019;--gl:#d4a843;--paper:#faf8f4}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}img{display:block;max-width:100%}p{margin:0}
 h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{position:fixed;inset:0 0 auto;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(10px)}
+.serif{font-family:"DM Serif Display",Georgia,serif}
+header{position:fixed;inset:0 0 auto;z-index:30;transition:background .4s,box-shadow .3s}
+header.scrolled{background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:16px}
 header img{height:30px;width:auto}
 .cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
-/* hero: photo grows from a circle to full screen as you scroll */
-.hero{height:230vh;position:relative}
-.hero .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
-.hero .ph{position:absolute;inset:0;clip-path:circle(16% at 50% 58%);will-change:clip-path}
-.hero .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);will-change:transform}
-.hero .tx{position:relative;z-index:2;text-align:center;padding:0 16px;margin-top:-34vh;will-change:transform,opacity}
-.hero h1{font-size:clamp(46px,8.4vw,120px)}
-.hero p{color:var(--mute);margin-top:14px;font-size:clamp(16px,1.5vw,19px)}
-.hero .late{position:absolute;z-index:3;left:0;right:0;bottom:12vh;text-align:center;color:#fff;opacity:0;padding:0 16px}
-.hero .late h2{font-size:clamp(34px,5.4vw,72px);text-shadow:0 4px 30px rgba(0,0,0,.35)}
-.hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);z-index:2;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translate(-50%,6px)}}
-/* story */
-.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
-.story .media{position:sticky;top:0;height:100svh;overflow:hidden;background:#eee}
-.story .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.75,.1,1)}
-.story .media img.on{opacity:1;transform:scale(1)}
-.story .media .idx{position:absolute;left:22px;bottom:20px;color:#fff;font:600 14px Inter,sans-serif;background:rgba(0,0,0,.35);padding:6px 12px;border-radius:999px}
-.story .media .pg{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
-.story .media .pg i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .4s}.story .media .pg i.on{background:#fff;height:26px;border-radius:5px}
-.story .txt{padding:0 clamp(24px,5vw,80px)}
-.blk{min-height:100svh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .6s}
-.blk.on{opacity:1}
-.blk .k{color:var(--gold);font-weight:600;margin-bottom:14px}
-.blk h3{font-size:clamp(38px,4.6vw,64px)}
-.blk p{color:var(--mute);font-size:clamp(17px,1.5vw,19px);margin:18px 0 26px;max-width:44ch}
-.blk a{align-self:flex-start;font-weight:600;text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size .4s}
-.blk a:hover{background-size:100% 2px}
-@media(max-width:860px){
-  .story{grid-template-columns:minmax(0,1fr)}
-  .story .media{top:68px;height:42svh;z-index:5}
-  .blk{min-height:70svh;padding:40px 0}
-}
-/* numbers */
-.nums{background:var(--ink);color:#fff;padding:clamp(56px,7vw,100px) 0}
+
+/* 1. zoom through the letters */
+.intro{height:260vh;position:relative}
+.intro .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.intro .photo{position:absolute;inset:0;background:#3a3631}
+.intro .photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);will-change:transform}
+.intro .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
+.intro svg.mask{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity;transform-origin:50% 50%}
+.intro .tag{position:absolute;left:0;right:0;bottom:15svh;text-align:center;color:var(--mute);font-size:15px;letter-spacing:.14em;text-transform:uppercase;will-change:opacity}
+.intro .over{position:absolute;left:0;right:0;bottom:11svh;color:#fff;opacity:0;will-change:opacity,transform}
+.intro .over h1{font-size:clamp(40px,7vw,104px);max-width:13ch}
+.intro .over h1 em{color:var(--gl)}
+.intro .over p{margin-top:16px;max-width:42ch;color:rgba(255,255,255,.85);font-size:clamp(16px,1.4vw,19px)}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:grid;justify-items:center;gap:8px}
+.hint i{width:1px;height:36px;background:var(--ink);transform-origin:top;animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 2. names drifting with your scroll */
+.drift{padding:clamp(44px,6vw,80px) 0;overflow:hidden;border-bottom:1px solid var(--line);background:#fff}
+.drift .row{display:flex;gap:.5em;white-space:nowrap;font-family:"DM Serif Display",serif;font-size:clamp(48px,9vw,132px);line-height:1.05;will-change:transform}
+.drift .row span{color:transparent;-webkit-text-stroke:1px #b9b4aa}
+.drift .row span.f{color:var(--ink);-webkit-text-stroke:0}
+.drift .row span.g{color:var(--gl);-webkit-text-stroke:0;font-style:italic}
+
+/* 3. sideways business gallery */
+.gal{position:relative;background:var(--paper)}
+.gal .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.gal .head{width:100%;display:flex;justify-content:space-between;align-items:end;gap:20px;padding-top:68px}
+.gal .head h2{font-size:clamp(32px,4.4vw,60px)}
+.gal .ct{font:600 15px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.gal .ct b{color:var(--ink);font-size:28px;font-family:"DM Serif Display",serif;font-weight:400}
+.track{display:flex;gap:clamp(16px,2.4vw,36px);padding:clamp(22px,3vh,40px) max(4vw,16px);will-change:transform}
+.pan{flex:0 0 min(78vw,560px);position:relative}
+.pan .im{background:#e4ded2;height:min(52svh,440px);overflow:hidden;border-radius:6px;clip-path:inset(14% 10% 14% 10% round 6px);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.pan.on .im{clip-path:inset(0 0 0 0 round 6px)}
+.pan .im img{width:130%;max-width:none;height:100%;object-fit:cover;will-change:transform}
+.pan .no{position:absolute;top:-.55em;right:10px;font:400 clamp(60px,7vw,96px)/1 "DM Serif Display",serif;color:#fff;mix-blend-mode:difference;z-index:2;pointer-events:none}
+.pan h3{font-size:clamp(26px,2.6vw,36px);margin-top:18px}
+.pan .k{color:var(--gold);font-weight:600;font-size:14px;margin-top:4px}
+.pan p.d{color:var(--mute);margin-top:8px;max-width:46ch;font-size:15.5px}
+.pan>*:not(.im){opacity:.0;transform:translateY(16px);transition:opacity .7s .25s,transform .7s .25s}
+.pan.on>*:not(.im){opacity:1;transform:none}
+.bar{height:2px;background:var(--line);margin:0 max(4vw,16px)}.bar i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+
+/* 4. stacking cards */
+.how{padding:clamp(70px,9vw,130px) 0 40px}
+.how .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:end;margin-bottom:40px}
+.how h2{font-size:clamp(36px,5vw,72px)}
+.how .lead p{color:var(--mute);max-width:42ch}
+@media(max-width:760px){.how .lead{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:22px}
+.sc{position:sticky;border-radius:10px;padding:clamp(26px,4vw,54px);min-height:min(62svh,460px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,60px);align-content:space-between;transform-origin:50% 0;will-change:transform,filter}
+.sc:nth-child(1){top:90px;background:#111;color:#fff}
+.sc:nth-child(2){top:110px;background:#efe6d2}
+.sc:nth-child(3){top:130px;background:#d4a843}
+.sc:nth-child(4){top:150px;background:#fff;border:1px solid var(--line)}
+.sc .n{font:400 clamp(70px,10vw,150px)/.85 "DM Serif Display",serif}
+.sc h3{font-size:clamp(28px,3.6vw,50px);align-self:end}
+.sc p{grid-column:1/-1;max-width:52ch;font-size:clamp(16px,1.4vw,19px);opacity:.82}
+
+/* 5. numbers */
+.nums{background:var(--ink);color:#fff;padding:clamp(56px,7vw,100px) 0;margin-top:60px}
 .nums .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .nums b{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(56px,8vw,110px);line-height:1;display:block;color:var(--gl)}
 .nums span{color:#bdbdbd}
 @media(max-width:700px){.nums .wrap{grid-template-columns:minmax(0,1fr)}}
-.about{padding:clamp(64px,8vw,120px) 0}
-.about p{font-family:"DM Serif Display",serif;font-size:clamp(26px,3.2vw,42px);line-height:1.25;max-width:30ch}
-.about p em{color:var(--gold);font-style:normal}
-.contact{padding:0 0 clamp(64px,8vw,110px)}
-.big{font-family:"DM Serif Display",serif;font-size:clamp(40px,8vw,120px);text-decoration:none;line-height:1;display:inline-block;background:linear-gradient(var(--gl),var(--gl)) 0 92%/0 .08em no-repeat;transition:background-size .6s cubic-bezier(.2,.75,.1,1)}
-.big:hover{background-size:100% .08em}
-.contact p{color:var(--mute);margin-top:18px}
+
+/* 6. a sentence that fills in as you read */
+.read{padding:clamp(70px,9vw,140px) 0}
+.read p{font-family:"DM Serif Display",serif;font-size:clamp(28px,3.8vw,54px);line-height:1.2;max-width:24ch}
+.read p .x{color:#d6d2ca;transition:color .35s}
+.read p .x.on{color:var(--ink)}
+.read p .x.g.on{color:var(--gold)}
+
+/* 7. closing */
+.close{position:relative;height:170vh}
+.close .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center;text-align:center}
+.close .bg{position:absolute;inset:0;clip-path:inset(40% 40% round 999px);will-change:clip-path}
+.close .bg img{width:100%;height:100%;object-fit:cover}
+.close .bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.close .in{position:relative;z-index:2;padding:0 16px}
+.close .big{font-family:"DM Serif Display",serif;font-size:clamp(56px,12vw,180px);line-height:.95;text-decoration:none;color:var(--ink);transition:color .4s;display:inline-block}
+.close .in p{margin-top:20px;color:var(--mute);transition:color .4s}
+.close.dark .big{color:#fff}.close.dark .in p{color:rgba(255,255,255,.85)}
+.close .big .ar{display:inline-block;transition:transform .4s}.close .big:hover .ar{transform:translateX(12px)}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
@@ -77,19 +119,48 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></header>
 
 <main id="top">
-<section class="hero" id="hero">
+<section class="intro" id="intro">
   <div class="stick">
-    <div class="ph" id="ph"><img id="phi" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high"></div>
-    <div class="tx" id="htx"><h1 data-split>Trust, then alpha</h1><p>Seven businesses from Rohtak, Haryana</p></div>
-    <div class="late" id="late"><h2>Say what we'll do. Then do it.</h2></div>
-    <span class="hint" id="hint">Scroll</span>
+    <div class="photo"><img id="ip" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high"></div>
+    <svg class="mask" id="mk" aria-hidden="true">
+      <defs><mask id="cut">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <text id="t1" x="50%" text-anchor="middle" fill="#000" font-family="DM Serif Display, Georgia, serif">TRUST</text>
+        <text id="t2" x="50%" text-anchor="middle" fill="#000" font-family="DM Serif Display, Georgia, serif">ALPHA</text>
+      </mask></defs>
+      <rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>
+    </svg>
+    <p class="tag" id="tag">Seven businesses · Rohtak, Haryana</p>
+    <div class="over" id="over"><div class="wrap">
+      <h1>Seven businesses. <em>One promise.</em></h1>
+      <p>Say what we'll do, then do it. In the stock market, in property, on a government contract or at a hotel front desk.</p>
+    </div></div>
+    <span class="hint" id="hint">Scroll<i></i></span>
   </div>
 </section>
 
-<section class="story" id="businesses">
-  <div class="media" id="media"><span class="idx" id="idx">01 / 07</span><div class="pg" id="pg"></div></div>
-  <div class="txt" id="txt"></div>
+<section class="drift" aria-hidden="true">
+  <div class="row" data-dir="-1"><span class="f">Capital</span><span>·</span><span>Consultancy</span><span>·</span><span class="g">Global</span><span>·</span><span>Realty</span><span>·</span><span class="f">Contracts</span><span>·</span><span>Research</span><span>·</span><span class="g">Stays</span><span>·</span><span class="f">Capital</span><span>·</span><span>Consultancy</span></div>
+  <div class="row" data-dir="1"><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span></div>
 </section>
+
+<section class="gal" id="businesses">
+  <div class="stick">
+    <div class="wrap head"><h2 data-split>What we do</h2><span class="ct"><b id="cn">01</b> / 07</span></div>
+    <div class="track" id="track"></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section class="how"><div class="wrap">
+  <div class="lead"><h2 data-split>How we work</h2><p class="rv">Four habits we keep in every business, whether it's a trade, a tender or a booking.</p></div>
+  <div class="stack" id="stack">
+    <article class="sc"><span class="n">01</span><h3>We tell you the plan first</h3><p>Before any money or paperwork moves, you know what we'll do, what it costs and how long it takes.</p></article>
+    <article class="sc"><span class="n">02</span><h3>We put a limit on risk</h3><p>Every trade has a stop loss. Every project has a budget we track every week.</p></article>
+    <article class="sc"><span class="n">03</span><h3>We report back</h3><p>You hear from us with numbers, on time, including when things go wrong.</p></article>
+    <article class="sc"><span class="n">04</span><h3>We stay for the long run</h3><p>We'd rather keep a client for ten years than win one deal.</p></article>
+  </div>
+</div></section>
 
 <section class="nums"><div class="wrap">
   <div class="rv"><b data-count="7">7</b><span>businesses, one team</span></div>
@@ -97,14 +168,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="rv"><b data-count="1">1</b><span>rule: keep our word</span></div>
 </div></section>
 
-<section class="about"><div class="wrap">
-  <p class="rv">Trust comes first in our name on purpose. <em>Alpha</em> means doing better than the average. We want that in every business we run, never at the cost of the first word.</p>
+<section class="read"><div class="wrap">
+  <p id="rd">Trust comes first in our name on purpose. Alpha means doing better than the average. We want that in every business we run, never at the cost of the first word.</p>
 </div></section>
 
-<section class="contact" id="contact"><div class="wrap">
-  <a class="big rv" href="../index.html#contact">Let's talk →</a>
-  <p class="rv">trustalpha.in@gmail.com · Rohtak, Haryana, India</p>
-</div></section>
+<section class="close" id="contact">
+  <div class="stick">
+    <div class="bg" id="cbg"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+    <div class="in">
+      <a class="big" href="../index.html#contact">Let's talk <span class="ar">→</span></a>
+      <p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer><div class="wrap"><span>© 2026 Trustalpha, Rohtak, Haryana</span><span>Design preview, option F</span></div></footer>
 
@@ -112,7 +188,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 {
 const IMG={stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945'};
 const B=[
- {k:'Stock market',n:'TrustAlpha Capital',d:'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.',s:'stocks',h:'../stock-market.html',l:'Visit the stock market page'},
+ {k:'Stock market',n:'TrustAlpha Capital',d:'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.',s:'stocks',h:'../stock-market.html'},
  {k:'Consultancy and AI',n:'TrustAlpha Consultancy',d:'We advise businesses on planning and growth, and build AI and software tools that help them run better.',s:'ai'},
  {k:'Export-import',n:'TrustAlpha Global',d:'We export and import goods and take care of the sourcing, shipping and paperwork in between.',s:'trade'},
  {k:'Property',n:'TrustAlpha Realty',d:'We buy, develop and deal in homes and commercial property.',s:'estate'},
@@ -121,32 +197,70 @@ const B=[
  {k:'Hotels and stays',n:'TrustAlpha Stays',d:'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.',s:'stays'}];
 const src=(s,w)=>`https://images.unsplash.com/photo-${IMG[s]}?auto=format&fit=crop&w=${w}&q=70`;
 const $=id=>document.getElementById(id);
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight));};
 
-// story: sticky photo that changes with the text block in view
-$('media').insertAdjacentHTML('afterbegin',B.map((b,i)=>`<img src="${src(b.s,1400)}" alt="" class="${i?'':'on'}" loading="lazy">`).join(''));
-$('pg').innerHTML=B.map((b,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-$('txt').innerHTML=B.map((b,i)=>`<article class="blk${i?'':' on'}" data-i="${i}"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p><a href="${b.h||'#contact'}">${b.l||'Enquire'} →</a></article>`).join('');
-const imgs=$('media').querySelectorAll('img'), dots=$('pg').querySelectorAll('i'), blks=document.querySelectorAll('.blk');
-const act=i=>{imgs.forEach((m,k)=>m.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));blks.forEach((b,k)=>b.classList.toggle('on',k===i));$('idx').textContent=`0${i+1} / 07`;};
-const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)act(+e.target.dataset.i);}),{rootMargin:'-45% 0px -45% 0px'});
-blks.forEach(b=>so.observe(b));
+// gallery panels
+$('track').innerHTML=B.map((b,i)=>`<a class="pan${i?'':' on'}" href="${b.h||'#contact'}" style="text-decoration:none"><span class="no">0${i+1}</span><div class="im"><img src="${src(b.s,1200)}" alt="" loading="lazy"></div><h3>${b.n}</h3><p class="k">${b.k}</p><p class="d">${b.d}</p></a>`).join('');
+const gal=$('businesses'), track=$('track'), pans=[...track.children];
+function sizeGal(){ gal.style.height=`${innerHeight+Math.max(0,track.scrollWidth-innerWidth)+innerHeight*.4}px`; }
 
-// hero: circle grows to full screen, headline lifts away, closing line fades in
-const hero=$('hero'), ph=$('ph'), phi=$('phi'), htx=$('htx'), late=$('late'), hint=$('hint');
-let tk=false;
-function hs(){
-  tk=false;
-  const r=hero.getBoundingClientRect(), k=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
-  const e=calm?(k>.4?1:0):k;
-  ph.style.clipPath=`circle(${16+e*95}% at 50% ${58-e*8}%)`;
-  phi.style.transform=`scale(${1.25-e*.25})`;
-  htx.style.opacity=String(Math.max(0,1-e*2.2)); htx.style.transform=`translateY(${-e*120}px)`;
-  late.style.opacity=String(Math.max(0,(e-.55)*2.5)); late.style.transform=`translateY(${(1-Math.min(1,e))*40}px)`;
-  hint.style.opacity=String(Math.max(0,1-k*6));
+// the reading sentence: each word darkens in turn
+const rd=$('rd'), gold=new Set(['Trust','Alpha']);
+rd.innerHTML=rd.textContent.split(' ').map(w=>`<span class="x${gold.has(w.replace(/[^A-Za-z]/g,''))?' g':''}">${w}</span>`).join(' ');
+const words=[...rd.children];
+
+// intro letters
+const mk=$('mk'), t1=$('t1'), t2=$('t2');
+function sizeMask(){
+  const W=innerWidth, H=innerHeight, fs=Math.min(W*0.27, H*0.27);
+  [t1,t2].forEach(t=>t.setAttribute('font-size',fs));
+  t1.setAttribute('y',H*0.5-fs*0.08); t2.setAttribute('y',H*0.5+fs*0.78);
 }
-addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(hs);}},{passive:true});
-addEventListener('resize',hs); hs();
+
+const intro=$('intro'), ip=$('ip'), over=$('over'), tag=$('tag'), hint=$('hint');
+const rows=[...document.querySelectorAll('.drift .row')];
+const stack=[...document.querySelectorAll('.sc')];
+const close=$('contact'), cbg=$('cbg');
+let tk=false;
+function frame(){
+  tk=false;
+  // 1. zoom through the letters, then the photo takes over
+  const p=prog(intro), z=clamp(p/0.7);
+  mk.style.transform=`scale(${1+Math.pow(z,2.6)*38})`;
+  mk.style.opacity=String(1-clamp((z-.55)/.3));
+  ip.style.transform=`scale(${1.15-z*.15})`;
+  tag.style.opacity=hint.style.opacity=String(1-clamp(p*6));
+  const o=clamp((p-.62)/.25); over.style.opacity=String(o); over.style.transform=`translateY(${(1-o)*40}px)`;
+  // 2. drifting names
+  const y=scrollY;
+  rows.forEach(r=>{const d=+r.dataset.dir; r.style.transform=`translateX(${d<0?-(y*.35)%2000:-1000+(y*.35)%1000}px)`;});
+  // 3. sideways gallery
+  const g=prog(gal), max=Math.max(0,track.scrollWidth-innerWidth), gx=clamp(g/.86)*max;
+  track.style.transform=`translateX(${-gx}px)`;
+  $('bar').style.transform=`scaleX(${clamp(g/.86)})`;
+  let best=0,bd=1e9;
+  pans.forEach((pn,i)=>{const r=pn.getBoundingClientRect(), c=r.left+r.width/2, d=Math.abs(c-innerWidth/2); if(d<bd){bd=d;best=i;}
+    const im=pn.querySelector('img'); im.style.transform=`translateX(${-((c/innerWidth)*23)}%)`;});
+  pans.forEach((pn,i)=>{ if(i<=best) pn.classList.add('on'); });
+  $('cn').textContent='0'+(best+1);
+  // 4. stacking cards: each card shrinks and dims as the next one covers it
+  stack.forEach((c,i)=>{const nx=stack[i+1]; if(!nx){c.style.transform='';return;}
+    const a=c.getBoundingClientRect(), b=nx.getBoundingClientRect(), k=clamp(1-(b.top-a.top)/Math.max(1,a.height));
+    c.style.transform=`scale(${1-k*.06})`; c.style.filter=`brightness(${1-k*.25})`;});
+  // 6. reading sentence
+  const rr=rd.getBoundingClientRect(), rp=clamp((innerHeight*.8-rr.top)/(rr.height+innerHeight*.4));
+  const n=Math.round(rp*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n));
+  // 7. closing: a small pill of photo opens to the full screen
+  const cp=prog(close), e=clamp(cp/.7);
+  cbg.style.clipPath=`inset(${40*(1-e)}% ${40*(1-e)}% round ${999*(1-e)+0}px)`;
+  close.classList.toggle('dark',e>.55);
+}
+function resize(){ sizeMask(); sizeGal(); frame(); }
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(frame);}},{passive:true});
+addEventListener('resize',resize);
+document.fonts && document.fonts.ready.then(resize);
+resize();
 }
 </script>
 <script src="motion.js"></script>
