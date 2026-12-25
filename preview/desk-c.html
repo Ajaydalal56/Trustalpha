@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html data-look="c" lang="en" data-tm="day">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Option C, The quote board · Trading desk preview</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1b1a">
+<!-- Stops dark-mode tools (Dark Reader, Brave night mode) from recolouring the page -->
+<meta name="darkreader-lock">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<!--
+  TrustAlpha Capital trading desk, Phase 1 (paper trading only).
+  Built against the BRD: https://claude.ai/artifact/CR8HzfkBNzdbJJdDHtgVcE
+  Requirement IDs (L1, P4, W6, C2 ...) are noted in comments next to the code that meets them.
+  All data lives on the Cloudflare Worker (code: private trading repo, desk/). No real orders are ever sent.
+-->
+<style>
+:root{--pg:#f4f4f1;--cd:#fff;--tx:#141414;--mu:#6c6c68;--ln:#e6e5e0;--soft:#f3f2ee;--chip:#efeee9;--acc:#2f6fd6;--up:#1f9d61;--down:#d64541;--upbg:#e6f5ec;--downbg:#fbe9e8;--goldbg:#fbf1dc;--btn:#141414;--btntx:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--pg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-weight:600;line-height:1.2;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(22px,2.4vw,28px);font-weight:500}h2{font-size:16px}h3{font-size:15px}
+p{margin:0}
+.mute{color:var(--mu)}.up{color:var(--up)}.down{color:var(--down)}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font:500 14px/1 Inter,sans-serif;border:1px solid var(--ln);color:var(--tx);background:var(--cd);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mu)}
+.btn.solid{background:var(--btn);border-color:var(--btn);color:var(--btntx)}
+.btn.buy{background:var(--up);border-color:var(--up);color:#fff}.btn.sell{background:var(--down);border-color:var(--down);color:#fff}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:15px/1.4 Inter,sans-serif;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+/* Safari ignores the height of its own select boxes, so they are drawn like the other boxes */
+select{-webkit-appearance:none;appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236c6c68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:11px!important}
+input[type="date"]{-webkit-appearance:none;appearance:none;height:40px}
+textarea{min-height:80px;resize:vertical}
+label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.lnk{border:0;background:none;color:var(--acc);font:500 15px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pw{position:relative;display:block}.pw input{padding-right:70px}.pw input::-ms-reveal{display:none}
+.pw button{position:absolute;right:1px;top:1px;bottom:1px;min-width:60px;border:0;border-radius:10px;background:none;color:var(--acc);font:500 14px Inter,sans-serif;cursor:pointer}
+.err{color:var(--down);font-size:14px;min-height:1.3em}
+.tag{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:999px;background:var(--chip);color:var(--mu);white-space:nowrap}
+.tag.g{background:var(--upbg);color:var(--up)}.tag.r{background:var(--downbg);color:var(--down)}.tag.y{background:var(--goldbg);color:#8a6414}
+.tag.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:16px}
+.pad{padding:18px}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ch h2{margin-right:auto}
+.note{background:var(--goldbg);color:#6b4e0f;font-size:13px;padding:8px 14px;border-radius:10px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-size:12px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right}
+td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
+.tw{overflow-x:auto}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font:500 13px Inter,sans-serif;color:var(--mu);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--cd);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button i{font-style:normal;font-size:11px;background:var(--ln);border-radius:999px;padding:1px 7px;margin-left:4px}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+#login .card{width:min(420px,100%);padding:26px;display:grid;gap:14px}
+/* The company name is real text, not part of a picture, so it stays readable when a browser recolours the page */
+.tal{display:inline-flex;align-items:center;gap:.62em;font:500 20px/1 Inter,sans-serif;letter-spacing:.235em;white-space:nowrap;color:var(--tx)}.tal img{height:2.36em!important;width:auto;display:block}.tal span{margin-right:-.235em}
+#login .tal{font-size:13px}
+#login form{display:grid;gap:12px}
+
+/* shell */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--ln);background:var(--cd)}
+.brand{display:grid;gap:2px;padding:0 8px 14px;text-decoration:none;color:inherit}
+.brand .tal,.tbrand .tal{font-size:11px}.brand small{color:var(--mu);font-size:12px}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.nav button:hover{background:var(--soft)}
+.nav button[aria-current=page]{background:var(--btn);color:var(--btntx)}
+.me{margin-top:auto;border-top:1px solid var(--ln);padding:12px 6px 0;display:grid;gap:2px;font-size:14px}
+.me small{color:var(--mu)}
+.me #navAdmin[aria-current=page]{color:var(--tx);font-weight:600}
+.me #navAdmin.new{color:#fff;background:var(--down);border-radius:999px;padding:5px 11px;text-decoration:none;font-weight:600}
+.me button{justify-self:start;background:none;border:0;padding:4px 0;color:var(--mu);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.mh{align-self:start;margin:0 0 6px;border:0;background:none;color:var(--mu);font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}.mh:hover{background:var(--soft);color:var(--tx)}
+.tbrand{display:none;align-items:center;gap:14px;flex:1 0 100%}
+@media(min-width:901px){.nomenu.app{grid-template-columns:minmax(0,1fr)}.nomenu .side{display:none}.nomenu .tbrand{display:flex}}@media(max-width:900px){.mh{display:none}}
+.mainc{padding:20px clamp(14px,2.4vw,28px) 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin-right:auto}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--ln)}
+  .brand{padding:0 8px 0 0}.brand small{display:none}
+  .nav{display:flex;overflow-x:auto;flex:1 1 100%;order:3}.nav button{flex:none}
+  .me{margin:0 0 0 auto;border:0;padding:0;display:flex;gap:8px;align-items:center}.me small{display:none}
+}
+
+/* KPIs */
+.kpis{display:flex;align-items:center;gap:10px 28px;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.kpis span{display:block;font-size:12px;color:var(--mu)}
+.kpis b{display:block;font:600 16px/1.35 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis>div:first-child{flex:1.4}.kpis>div{flex:1;min-width:0}.kpis>div:first-child b{font-size:25px}
+@media(max-width:1200px){.kpis{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.kpis>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--ln);padding-bottom:10px}}
+
+/* terminal */
+.term{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:14px;align-items:start}
+.cback{display:none}
+@media(max-width:980px){ /* the list alone; tapping a name opens its chart over the whole screen */
+  .term{grid-template-columns:minmax(0,1fr)}.cpane{display:none}
+  .chart-on{overflow:hidden}
+  .chart-on .cpane{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;background:var(--cd);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .cpane .card{border:0;border-radius:0;box-shadow:none}
+  .cback{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--ln);background:var(--cd);color:var(--tx);font:500 15px Inter,sans-serif;cursor:pointer;position:sticky;top:0;z-index:1}
+  .chart-on .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+.wl-tabs{padding:10px 12px 0}
+.wl-search{position:relative;padding:10px 12px}
+.wl-search .row{display:flex;flex-wrap:wrap;gap:6px}.wl-search select{flex:1 0 128px}.wl-search input{min-width:0;flex:1 1 140px}
+.res{position:absolute;left:12px;right:12px;top:100%;background:var(--cd);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto;z-index:30}
+.res button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--cd);color:var(--tx);border:0;border-bottom:1px solid var(--ln);padding:9px 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.res button>*{min-width:0;overflow-wrap:anywhere}.res small{grid-column:1/-1;font-size:13px}.res em{font:500 12px Inter,sans-serif;background:var(--soft);border:1px solid var(--ln);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.res button:hover,.res button.on{background:var(--soft)}.res small{color:var(--mu);font-weight:400}
+.res p{padding:12px;color:var(--mu);font-size:14px}
+.wl{max-height:max(400px,calc(100vh - 300px));overflow:auto;border-top:1px solid var(--ln)}
+.wr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
+.wr:hover,.wr.sel{background:var(--soft)}@media(max-width:980px){.wr.sel:not(:hover){background:none}}
+.wr .nm{font-weight:500;font-size:14px;overflow-wrap:anywhere}.wr .nm small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+.wr .px{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.wr .px small{display:block;font-size:12px}
+.wr .acts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;gap:4px;background:var(--soft);padding-left:6px}
+.wr:hover .acts,.wr:focus-within .acts{display:flex}
+@media(hover:none){.wr .acts{position:static;transform:none;display:flex;grid-column:1/-1;background:none;padding:0}}
+/* my list: the full name and the price on one line; market, trend and change below */
+#wl{container-type:inline-size}#wl .wr{display:block}.w1{display:flex;gap:10px;align-items:baseline}.w1 .nm{flex:1;min-width:0}
+.w2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(100px,auto);gap:8px;align-items:center;margin-top:2px}.w2 small{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.w2 .cg{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.w2 .cg.up{color:var(--up)}.w2 .cg.down{color:var(--down)}
+#wl .sp5{height:26px}#wl .acts{margin-top:8px}@media(hover:hover){#wl .acts{margin-top:0}}@container(max-width:320px){.cn{display:none}}
+.sp5{width:56px;height:30px;display:block;overflow:visible}.sp5 path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.sp5 .old{opacity:.35}
+/* top gainers and losers: side by side on a computer, one at a time on a phone */
+.mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
+.mv .wr{padding:12px 16px;gap:16px}.mv .wr:last-child{border-bottom:0}.mv .sp5{width:110px;height:34px}.mv .nm{font-size:15px}.mv .px{font-size:15px;min-width:84px}.mv .px small{color:var(--tx)}
+.mv .wr{grid-template-columns:minmax(0,1fr) auto auto auto}.mv .add{width:36px;min-width:36px;height:36px;padding:0;font-size:18px;font-weight:500}.mv .add.in{border-color:transparent;background:none;color:var(--up);font-size:16px}
+.mvm{display:flex;gap:8px;padding:10px 16px 14px}.mvm:empty{display:none}.mvm .btn{flex:1}
+.mvf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--ln);color:var(--mu);font-size:12px}.wview{display:none}
+@media(max-width:980px){
+  .wview{display:flex;margin-bottom:12px}.wview button{flex:1}.mv{margin-top:0}.mvs{grid-template-columns:minmax(0,1fr)}.mvc+.mvc{border-left:0}.mvc h3{display:none}
+  [data-w=list] .mv,[data-w=up] .term>.card,[data-w=dn] .term>.card,[data-w=up] .mvc[data-m=dn],[data-w=dn] .mvc[data-m=up]{display:none}
+  .wr .sp5{width:84px}
+}
+@media(max-width:420px){.wview button{padding:10px 6px}}
+@media(max-width:420px){.mv .wr{gap:8px;padding:12px}.mv .sp5{width:60px}.mv .px{min-width:70px}}@media(max-width:350px){.mv .sp5{width:32px}.mv .nm,.mv .px{font-size:14px}}
+.ab{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:600 13px Inter,sans-serif;cursor:pointer;padding:0 8px}
+.ab.b{background:var(--up);border-color:var(--up);color:#fff}.ab.s{background:var(--down);border-color:var(--down);color:#fff}
+.wl-empty{padding:28px 16px;color:var(--mu);text-align:center;font-size:14px}
+.chart-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.chart-h b{font-size:17px}.chart-h .px{font:600 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.chart-h .sp{margin-left:auto;display:flex;gap:8px}
+#chart{display:block;width:100%}
+.chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
+.chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
+.lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
+.trades{margin-top:14px}
+/* a timeframe the strategy sets itself: text, not a box */
+/* Dashboard: total and small figures on the left, growth of the P&L on the right */
+.pf{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}.pf-l{padding:18px 20px}.pf-l>span{font-size:14px}.pf-l p{margin:2px 0 0;font-size:13px}
+#kTot{display:block;font:600 40px/1.2 Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.pf-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--ln)}
+.pf-s span{display:block;font-size:12px;color:var(--mu)}.pf-s b{display:block;font:600 15px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-r{position:relative;padding:18px 16px 10px;border-left:1px solid var(--ln)}.pf-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pf-h b{font-weight:600}.pf-h span{font-size:13px;text-align:right}
+#gwBox{margin-top:6px;outline-offset:-2px;touch-action:pan-y}#gwBox svg{display:block;width:100%}#gwBox p{padding:36px 20px;text-align:center;color:var(--mu)}
+#gwTip{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:210px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:12px;color:var(--mu);line-height:1.45}#gwTip b{display:block;font-size:14px;color:var(--tx)}
+.acr{display:grid;grid-template-columns:auto 62px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 16px;border-bottom:1px solid var(--ln);font-size:13px;font-variant-numeric:tabular-nums}
+.acr:last-child{border-bottom:0}.acr time{color:var(--mu);white-space:nowrap}.acr>b{font-size:12px;letter-spacing:.03em}.acr span{overflow-wrap:anywhere}.acr.w{background:var(--upbg)}.acr.l{background:var(--downbg)}
+#acMore{display:block;margin:0 auto}#acList .empty{padding:26px 18px;text-align:center;color:var(--mu)}
+@media(min-width:1201px){.dash2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:14px;align-items:start}}
+@media(max-width:1100px){.pf{grid-template-columns:minmax(0,1fr)}.pf-r{border-left:0;border-top:1px solid var(--ln)}}
+.trades td .in{width:84px;min-height:30px;padding:2px 6px;text-align:right}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
+
+.tline{font-size:14px;margin-bottom:12px;color:var(--mu)}.tline b{font-variant-numeric:tabular-nums}
+@media(min-width:981px){ /* the order window opens on the right, so the chart's candles stay in view */
+  dialog#ow{margin:auto 28px auto auto}
+}
+.ivs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.ivs button{border:0;background:none;color:var(--mu);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ivs button:hover{background:var(--soft)}.ivs button[aria-pressed=true]{background:var(--btn);color:var(--btntx)}
+.cu{display:grid;gap:12px}.cu h3{font-size:16px}
+.rl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 14px;margin:0;font-size:14px}.rl dt,.rl dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ln)}.rl dt{color:var(--mu)}
+.cu .note{margin:0}.cu .note ul{margin:4px 0 0;padding-left:18px}.cu .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.cu .row label{flex:1 1 220px}
+.cs{padding:14px 18px;border-bottom:1px solid var(--ln);display:grid;gap:10px}.cs:last-child{border-bottom:0}.cs .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cs .row b{margin-right:auto;overflow-wrap:anywhere;min-width:0}
+.cs q{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+/* holdings and trades, three short lines a row like a broker's app */
+/* Dashboard: one line per instrument and strategy, which opens to its trades */
+.tg{border-bottom:1px solid var(--ln)}.tgh{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border:0;background:none;color:var(--tx);font:14px/1.4 Inter,sans-serif;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.tgh:hover{background:var(--soft)}.tgh *{pointer-events:none}.tgh .ar{width:10px;color:var(--mu);transition:transform .15s}.tgh[aria-expanded=true] .ar{transform:rotate(90deg)}
+.tgh .wh{flex:1;min-width:0;overflow-wrap:anywhere}.tgh small{display:block;color:var(--mu);font-size:13px}.tgh .rt{text-align:right;white-space:nowrap}.tgb{background:var(--soft);border-top:1px solid var(--ln);overflow-x:auto}.tgb table{background:none}
+#tTable .empty,#bTable .empty{padding:26px 18px;text-align:center;color:var(--mu)}#bTable .empty{border-bottom:1px solid var(--ln)}
+/* closed trades on a phone: two lines a trade, under the day they closed */
+.ct{padding:11px 16px;border-top:1px solid var(--ln);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}.ct:first-child,.cd+.ct{border-top:0}
+.ct>div{display:flex;align-items:center;gap:8px}.ct .tag{padding:4px 7px;font-size:11px}.ct .pr{flex:1;overflow-wrap:anywhere}.ct .pl{font-weight:600;white-space:nowrap}
+.ct small{display:block;margin-top:4px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.cd{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 2px;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}.ct+.cd{border-top:1px solid var(--ln)}
+.tgt{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:14px;font-variant-numeric:tabular-nums}
+.hr{border-bottom:1px solid var(--ln)}.hr:last-child{border-bottom:0}
+.hb{display:grid;gap:4px;width:100%;padding:14px 18px;border:0;background:none;color:var(--tx);font:14px/1.4 Inter,sans-serif;text-align:left;font-variant-numeric:tabular-nums}
+button.hb{cursor:pointer}button.hb:hover{background:var(--soft)}button.hb *{pointer-events:none}
+.ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ln>:first-child{min-width:0}.ln>:last-child{flex:none;text-align:right;white-space:nowrap}#gpSym{outline:0}
+.hb b{font-size:17px;font-weight:500;overflow-wrap:anywhere}.hb small{font-size:13px;color:var(--mu)}.hb small i{font-style:normal;color:var(--tx)}.hb small.up,.hb small .up,.hb b.up{color:var(--up)}.hb small.down,.hb small .down,.hb b.down{color:var(--down)}
+.ha{display:flex;gap:8px;padding:0 18px 14px}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln)}.gsum div{padding:10px 18px;display:grid;gap:2px}.gsum span{font-size:12px;color:var(--mu)}.gsum b{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.gback{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 18px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:500 15px Inter,sans-serif;cursor:pointer}
+.gbar{position:sticky;bottom:0;z-index:15;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:var(--cd);border:1px solid var(--ln);border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:15px;font-variant-numeric:tabular-nums}
+.gbar small{font-size:12px;color:var(--mu)}.gbar span:first-child small{display:block}.gbar b{font-size:18px;font-weight:500}.gbar>:last-child{white-space:nowrap}.gbar small.up{color:var(--up)}.gbar small.down{color:var(--down)}
+.wl-search.gs{padding:0}.gs .res{left:0;right:auto;width:max(100%,min(400px,calc(100vw - 56px)))}
+@media(min-width:981px){#res{right:auto;width:max(calc(100% - 24px),360px)}}
+.sg td{background:var(--soft);font-weight:500}
+.sg .lnk{font-size:13px;font-weight:400;margin-left:8px}
+td.sub{padding-left:24px}.ph{display:none}
+
+/* order window */
+dialog{width:min(460px,calc(100vw - 24px));border:1px solid var(--ln);border-radius:16px;padding:0;background:var(--cd);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.ow-h{padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ow-h.BUY{background:var(--up)}.ow-h.SELL{background:var(--down)}
+.ow-h b{font-size:17px;display:block}.ow-h small{opacity:.9;font-variant-numeric:tabular-nums}
+.ow-h .sw{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.ow-b{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ow-h.AUTO{background:var(--btn);color:var(--btntx)}
+.ow-b .full{grid-column:1/-1}
+.ow-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px 16px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.acti div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.acti time{color:var(--mu);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btntx);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
+.toast.bad{background:var(--down)}
+
+/* phones: menu at the bottom, tables become cards, order window slides up from the bottom */
+@media(max-width:700px){
+  input,select,textarea{font-size:16px;min-height:44px}input[type="date"]{height:44px} /* 16px stops the iPhone from zooming in */
+  .btn{min-height:44px}.btn.sm{min-height:40px}.ab{height:40px;min-width:44px;padding:0 12px}.seg button{padding:10px 14px}
+  .side{position:sticky;top:0;z-index:20;padding:10px 14px;flex-wrap:nowrap}
+  .brand .tal{font-size:10px}
+  .pf-l{padding:14px 16px}#kTot{font-size:34px}.pf-s{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px}.wide-only{display:none}.pf-r{padding:14px 10px 8px}.pf-h{padding:0 6px}
+  #lgErr:empty{min-height:0;margin-top:-12px}
+  /* fixed, like the menu: it fills exactly the part above the browser's own bar, which 100vh does not. Scrolls if the screen is short */
+  #login{position:fixed;inset:0;min-height:0;display:flex;overflow-y:auto;padding:16px 14px}#login .card{padding:20px 18px;margin:auto}
+  .me{min-width:0;flex:0 1 auto}.me button{padding:10px 0 10px 6px;flex:none;white-space:nowrap}.me b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me #navAdmin.new{padding:7px 11px}
+  .side .brand{flex:none}.me:has(.new) b{display:none} /* the count needs the room */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);overflow:visible}
+  .nav button{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;min-height:48px;font-size:14px;text-align:center}
+  .mainc{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
+  .top{margin-bottom:10px}.top h1{font-size:22px}
+  .note{padding:8px 12px;margin-bottom:10px;font-size:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 16px;margin-bottom:10px}.kpis>div:not(:first-child) b{font-size:15px}
+  .wl{max-height:none}.wr .acts .ab{flex:1}
+  .chart-empty{height:260px}
+  .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
+  .gbar{bottom:calc(57px + env(safe-area-inset-bottom));margin:0 -12px;border-width:1px 0;border-radius:0}.hb{padding:14px}.ha{padding:0 14px 14px}.ha .ab{flex:1}.gsum div{padding:10px 14px}
+  .rl{grid-template-columns:104px minmax(0,1fr)}#cuRead{width:100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
+  .form .gs{grid-column:1/-1;order:-1}
+  .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
+  .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
+  .ph{display:block}#sTable th:nth-child(n+3):nth-child(-n+5),#sTable td:nth-child(n+3):nth-child(-n+5){display:none}#sTable td,#sTable th{white-space:normal;padding:10px}#sTable .sub{padding-left:20px}#sTable .sg .lnk{display:block;margin:2px 0 0;padding:6px 0}
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tfoot{display:block}
+  table.cards tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px;border-bottom:1px solid var(--ln)}
+  table.cards tbody tr:last-child{border-bottom:0}
+  table.cards td{display:block;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
+  table.cards td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
+  table.cards tr.sg{background:var(--soft)}table.cards tr.sg td{background:none}table.cards td.sub{padding-left:0}
+  table.cards td.nil{display:none}#sBots td:first-child{grid-column:1/-1}#sBots td:first-child::before{display:none}
+  table.cards td[colspan]{grid-column:1/-1}table.cards tfoot td[colspan]{grid-column:auto}
+  table.cards td.wide,table.cards td.empty{grid-column:1/-1}
+  table.cards tfoot tr{border-top:1px solid var(--ln)}
+  table.cards td.wide span[style*="flex"]{justify-content:flex-start!important}
+  table.cards td.wide .btn,table.cards td.wide .ab{flex:1}
+  .trades td .in{width:100%;min-height:44px;text-align:left}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0;max-height:92dvh;overflow:auto}
+  .ow-f{position:sticky;bottom:0;background:var(--cd);padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
+  .ow-f>span:last-child{flex:1 1 100%}.ow-f .btn{flex:1}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
+}
+</style>
+<script src="../assets/theme.js?v=2"></script>
+<link rel="stylesheet" href="desk-demo.css">
+<link rel="stylesheet" href="desk-fx.css">
+<link rel="stylesheet" href="desk-c.css">
+<script src="desk-demo.js"></script>
+</head>
+<body>
+
+<!-- LOGIN (BRD L1). First visit ever: create the admin with the setup key. -->
+<div id="login">
+  <div class="card">
+    <a href="../index.html" aria-label="Trust Alpha home"><span class="tal"><img src="../assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a>
+    <div>
+      <h1 id="lgH">Trading desk login</h1>
+      <p class="mute" id="lgP" style="margin-top:6px;font-size:14px">TrustAlpha Capital · paper trading. No real orders are placed.</p>
+    </div>
+    <form id="lgForm" novalidate>
+      <label id="lgNameR" hidden>Your name<input id="lgName" autocomplete="name"></label>
+      <label>Email<input id="lgEmail" type="email" autocomplete="username" required></label>
+      <label><span id="lgPassT">Password</span><input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <label id="lgKeyR" hidden>Setup key (the site password set in Cloudflare)<input id="lgKey" type="password" autocomplete="off"></label>
+      <p class="err" id="lgErr" aria-live="polite"></p>
+      <p id="lgOk" role="status" style="font-size:14px;color:var(--up)" hidden></p>
+      <button class="btn solid" id="lgBtn" type="submit">Log in</button>
+      <button class="lnk" id="lgAdmin" type="button">Forgot password?</button>
+    </form>
+    <div id="lgNew" hidden style="border-top:1px solid var(--ln);padding-top:14px;display:grid;gap:8px"><p class="mute" style="font-size:14px;text-align:center">New here?</p><button class="btn" id="lgSign" type="button">Create account</button></div>
+    <p class="mute" id="lgAsk" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <a class="brand" href="../index.html"><span class="tal"><img src="../assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span><small>Capital · Paper desk</small></a>
+    <button class="mh" id="menuHide" type="button">← Hide menu</button>
+    <nav class="nav" id="nav" aria-label="Desk">
+      <button type="button" data-v="term">Watchlist</button>
+      <button type="button" data-v="algo">Algo</button>
+      <button type="button" data-v="dash">Dashboard</button>
+      <button type="button" data-v="strat">Strategies</button>
+    </nav>
+    <div class="me"><b id="meName"></b><small id="meRole"></small><button type="button" id="navAdmin" hidden>Admin</button><button type="button" id="logout">Log out</button></div>
+  </aside>
+
+  <main class="mainc">
+    <div class="top">
+      <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="../index.html" aria-label="Trust Alpha home"><span class="tal"><img src="../assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a></div>
+      <h1 id="vTitle">Watchlist</h1>
+      <span class="tag dot" id="feed">Prices: checking…</span>
+      <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
+    </div>
+    <p class="note">Paper trading only. Prices are live from Zerodha, and crypto from Delta Exchange, but no order is ever sent to either.</p>
+
+    <!-- TERMINAL -->
+    <section id="v-term" data-w="list">
+      <p class="tline" id="tLine"></p>
+      <div class="seg wview" id="wView"><button type="button" data-w="list" class="on">My list</button><button type="button" data-w="up">Top gainers</button><button type="button" data-w="dn">Top losers</button></div>
+      <div class="term">
+        <div class="card">
+          <div class="wl-tabs"><div class="seg" id="wlTabs"></div></div>
+          <div class="wl-search">
+            <div class="row">
+              <select id="exSel" aria-label="Market">
+                <option value="ALL">All markets</option><option value="NSE">Stocks (NSE)</option><option value="BSE">Stocks (BSE)</option><option value="NFO">F&amp;O (NFO)</option><option value="BFO">F&amp;O (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option><option value="DELTA">Crypto (Delta)</option>
+              </select>
+              <input id="q" placeholder="e.g. RELIANCE, BTC" autocomplete="off" aria-label="Search instruments">
+            </div>
+            <div class="res" id="res" hidden></div>
+          </div>
+          <div class="wl" id="wl"></div>
+        </div>
+
+        <div class="cpane" id="cPane">
+          <button class="cback" id="cBack" type="button"><span aria-hidden="true">←</span> <span id="cBackTxt">Back to watchlist</span></button>
+          <div class="card">
+            <div class="chart-h">
+              <div><b id="cSym">Chart</b> <small class="mute" id="cEx"></small></div>
+              <span class="px" id="cPx"></span><small id="cChg"></small>
+              <div class="sp">
+                <button class="btn sm buy" id="cBuy" type="button" disabled>Buy</button>
+                <button class="btn sm sell" id="cSell" type="button" disabled>Sell</button>
+              </div>
+            </div>
+            <p class="note" id="cView" style="margin:12px 16px" hidden>Price and chart only. GIFT Nifty trades on a separate exchange (NSE IX), so you can't buy or sell it here. To trade the Nifty, use NIFTY 50 or its future.</p>
+            <div class="ivs" id="ivs" role="group" aria-label="Chart interval"></div>
+            <div id="chartBox"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
+            <div class="chart-f" id="chartF" hidden>
+              <span id="cSrc"></span>
+              <span class="lg"><i style="color:var(--acc)"></i>Entry</span>
+              <span class="lg"><i style="color:var(--down)"></i>Stop loss</span>
+              <span class="lg"><i style="color:var(--up)"></i>Target</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDER WINDOW (O1-O7) -->
+        <dialog id="ow" aria-labelledby="owSym">
+          <form id="owForm" method="dialog" novalidate>
+            <div class="ow-h BUY" id="owH">
+              <div><b id="owSym" tabindex="-1" style="outline:0"></b><small id="owLtp"></small></div>
+              <button type="button" class="sw" id="owSwap">Switch to Sell</button>
+            </div>
+            <div class="ow-b">
+              <p class="full note" id="owShut" style="margin:0" hidden></p>
+              <p class="full mute" id="owInfo" style="font-size:13px" hidden></p>
+              <label class="full">Strategy<select id="owStrat"></select></label>
+              <label class="auto" hidden>Strategy timeframe<select id="owInt"></select></label>
+              <label class="auto" id="owEntR" hidden>Entry timeframe<select id="owEnt"></select></label>
+              <label class="man">Quantity <small id="owLotTxt"></small><input id="owQty" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label class="man" id="owProdR">Product<select id="owProd"><option value="MIS">Intraday (MIS)</option><option value="NRML">Carry forward (NRML)</option></select></label>
+              <label class="man">Order type<select id="owType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
+              <label class="man">Limit price<input id="owLimit" type="number" step="0.05" min="0" disabled></label>
+              <label class="man">Stop loss (optional)<input id="owSl" type="number" step="0.05" min="0"></label>
+              <label class="man">Target (optional)<input id="owTgt" type="number" step="0.05" min="0"></label>
+              <label class="auto full" hidden>Lots per trade <small id="owLotsTxt"></small><input id="owLots" type="number" min="1" max="100" step="1" value="1" inputmode="numeric"></label>
+              <p class="auto full mute" id="owWhy" style="font-size:13px" hidden></p>
+            </div>
+            <p class="err" id="owErr" style="padding:0 18px"></p>
+            <div class="ow-f">
+              <span class="mute man" style="font-size:14px">Approx. value <b class="num" id="owVal">–</b></span>
+              <span style="display:flex;gap:8px;margin-left:auto">
+                <button type="button" class="btn" id="owCancel">Cancel</button>
+                <button type="submit" class="btn buy" id="owGo">Buy</button>
+              </span>
+            </div>
+          </form>
+        </dialog>
+      </div>
+
+      <div class="card mv" id="mv">
+        <div class="ch"><h2>Top movers today</h2><span class="mute" id="mvAt"></span></div>
+        <div class="mvs"><div class="mvc" data-m="up"><h3>Top gainers</h3><div id="mvUp"></div><div class="mvm" id="mvUpM"></div></div><div class="mvc" data-m="dn"><h3>Top losers</h3><div id="mvDn"></div><div class="mvm" id="mvDnM"></div></div></div>
+        <div class="mvf"><span>Lines show the last 5 trading days</span><span id="mvSet">NSE stocks that have futures</span></div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD: live trades, running strategies, closed trades, P&L (T1-T5, D1-D3) -->
+    <section id="v-dash" hidden>
+      <div class="card pf">
+        <div class="pf-l">
+          <span class="mute">Overall P&amp;L</span><b id="kTot">₹0</b>
+          <p class="mute" id="kRoi"></p>
+          <div class="pf-s" id="kpis">
+            <div><span>Live trades</span><b id="kOpen">₹0</b></div>
+            <div><span>Closed today</span><b id="kDay">₹0</b></div>
+            <div><span>All closed</span><b id="kBook">₹0</b></div>
+            <div><span>Best trade</span><b id="kBest">–</b></div>
+            <div><span>Worst trade</span><b id="kWorst">–</b></div>
+            <div><span>Peak P&amp;L</span><b id="kPeak">–</b></div>
+            <div class="wide-only"><span>Closed trades</span><b id="kN">0</b></div>
+            <div><span>Won / lost</span><b id="kWL">–</b></div>
+            <div><span>Win rate</span><b id="kWin">–</b></div>
+          </div>
+        </div>
+        <div class="pf-r"><div class="pf-h"><b>P&amp;L growth</b><span class="mute" id="gwNote"></span></div><div id="gwBox"></div><div id="gwTip" hidden></div></div>
+      </div>
+      <div class="card trades">
+        <div class="ch"><h2>Live trades</h2>
+          <div class="seg" id="tTabs">
+            <button type="button" data-t="open" class="on">Open <i id="nOpen">0</i></button>
+            <button type="button" data-t="pend">Waiting orders <i id="nPend">0</i></button>
+          </div>
+        </div>
+        <div id="tTable"></div>
+      </div>
+      <div class="dash2">
+      <div class="card trades">
+        <div class="ch"><h2>Closed trades</h2><button class="btn sm" id="bExport" type="button">Export CSV</button></div>
+        <div class="pad form" style="padding-bottom:6px">
+          <label>From<input type="date" id="bFrom"></label>
+          <label>To<input type="date" id="bTo"></label>
+          <label>Strategy<select id="bStrat"><option value="">All</option></select></label>
+          <label id="bAllR" hidden>Whose<select id="bAll"><option value="">Mine</option><option value="all">Everyone</option></select></label>
+        </div>
+        <div id="bTable"></div>
+      </div>
+      <div class="card trades act">
+        <div class="ch"><h2>Activity</h2><span class="tag" id="acRun"></span></div>
+        <div id="acList"></div>
+        <button class="lnk" id="acMore" type="button" hidden>Show more</button>
+      </div>
+      </div>
+      <p class="mute" style="font-size:13px;margin-top:10px">Your own trades and algo trades together. P&amp;L is before charges.</p>
+    </section>
+
+    <!-- STRATEGIES: how well each one does, then by index or stock (S1, S2) -->
+    <section id="v-strat" hidden>
+      <div class="card">
+        <div class="ch"><h2>All strategies</h2>
+          <select id="sWhen" aria-label="Period" style="width:auto"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select>
+          <select id="sWho" aria-label="Whose trades" style="width:auto" hidden><option value="">My trades</option><option value="all">Everyone's trades</option></select>
+        </div>
+        <div class="tw"><table id="sTable"></table></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:10px 0 14px">Win rate is the share of closed trades that made money. P&amp;L is before charges. Call-Put's option trades count under the index it watches.</p>
+      <div class="card" id="cuListCard" style="margin-bottom:14px" hidden>
+        <div class="ch"><h2 id="cuListH">Strategies people added</h2></div>
+        <div id="cuList"></div>
+      </div>
+      <div class="card" id="cuCard">
+        <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
+        <form class="pad cu" id="cuForm">
+          <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
+          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. You check the rules before anything is saved.</p>
+          <p class="err" id="cuErr" aria-live="polite" hidden></p>
+          <div><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
+        </form>
+        <div class="pad cu" id="cuOut" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- ALGO (S3-S5): start one, what it is doing, what it did -->
+    <section id="v-algo" hidden>
+      <div id="gMain">
+      <div class="kpis">
+        <div><span>Overall algo P&amp;L</span><b id="gTot">₹0</b></div>
+        <div><span>Live trades</span><b id="gOpen">₹0</b></div>
+        <div><span>Closed today</span><b id="gDay">₹0</b></div>
+        <div><span>All closed</span><b id="gBook">₹0</b></div>
+        <div><span>Win rate</span><b id="gWin">–</b></div>
+      </div>
+      <div class="card trades" style="margin-bottom:14px">
+        <div class="ch"><h2>Running algos</h2><span class="mute" style="font-size:13px" id="sCount"></span></div>
+        <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
+        <div class="tw"><table id="sBots"></table></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h2>My algo trades</h2><div class="seg" id="gTabs"><button type="button" data-g="open" class="on">Holdings (<span id="gnOpen">0</span>)</button><button type="button" data-g="hist">History</button></div></div>
+        <div id="gRows"></div>
+      </div>
+      <div class="card" style="overflow:visible">
+        <div class="ch"><h2>Start an algo</h2><span class="mute" style="font-size:13px">It then buys, sells and exits on paper by itself</span></div>
+        <form class="pad form" id="gForm">
+          <label>Market<select id="gEx"><option value="ALL">All markets</option><option value="NSE">Stocks, indices (NSE)</option><option value="BSE">Stocks, indices (BSE)</option><option value="NFO">Futures (NFO)</option><option value="BFO">Futures (BFO)</option><option value="MCX">Commodity (MCX)</option><option value="CDS">Currency (CDS)</option><option value="DELTA">Crypto (Delta)</option></select></label>
+          <div class="wl-search gs"><label>Stock, index or crypto<input id="gQ" placeholder="e.g. NIFTY, INFY, BTC" autocomplete="off"></label><div class="res" id="gRes" hidden></div></div>
+          <label>Strategy<select id="gStrat"></select></label>
+          <label>Strategy timeframe<select id="gInt"></select></label>
+          <label id="gEntR">Entry timeframe<select id="gEnt"></select></label>
+          <label><span>Lots <small id="gLotTxt"></small></span><input id="gLots" type="number" min="1" max="100" step="1" value="1"></label>
+          <button class="btn solid" id="gGo" type="submit">Start algo</button>
+        </form>
+        <p class="err" id="gErr" style="padding:0 18px 10px" aria-live="polite" hidden></p>
+        <div class="mute" id="gWhy" style="padding:0 18px 14px;font-size:13px"></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:10px 0 14px">Click a row in My algo trades to see all its trades. If you stop an algo while its trade is open, it still closes that trade, or you can exit it yourself. P&amp;L is before charges.</p>
+      </div>
+      <!-- one index or stock under one strategy: all its trades -->
+      <div id="gPair" hidden>
+        <div class="card" style="margin-bottom:14px">
+          <button class="gback" id="gBack" type="button"><span aria-hidden="true">←</span> Back to algo</button>
+          <div class="hr"><div class="hb"><div class="ln"><b id="gpSym" tabindex="-1"></b><b id="gpTot"></b></div><div class="ln"><small id="gpStrat"></small><small>Total P&amp;L</small></div></div></div>
+          <div class="gsum"><div><span>Live P&amp;L</span><b id="gpLive"></b></div><div><span>Closed P&amp;L</span><b id="gpBook"></b></div><div><span>Win rate</span><b id="gpWin"></b></div></div>
+        </div>
+        <div class="card trades"><div class="ch"><h2>Open now</h2></div><div id="gpOpen"></div></div>
+        <div class="card trades"><div class="ch"><h2>Closed trades</h2><span class="mute" style="font-size:13px" id="gpTxt"></span></div><div id="gpHist"></div>
+          <p style="padding:10px 16px" id="gMoreR" hidden><button class="btn sm" id="gMore" type="button">Show all</button></p></div>
+        <p class="mute" style="font-size:13px;margin:10px 0 14px">P&amp;L is before charges.</p>
+      </div>
+      <div class="gbar" aria-label="Account profit and loss"><span>Account P&amp;L<small>algo and your own trades</small></span><span><b id="gAcc"></b> <small id="gAccPct"></small></span></div>
+    </section>
+
+    <!-- ADMIN (L3, P3, S1) -->
+    <section id="v-admin" hidden>
+      <div class="card" id="uWait" style="margin-bottom:14px" hidden>
+        <div class="ch"><h2>Waiting for your approval</h2></div>
+        <div class="pad"><p class="mute" style="font-size:13px;margin:0 0 10px">Anyone can ask from the login page, and emails are not checked. Approve only people you know.</p><div id="uWaitList"></div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h2>Zerodha connection</h2><span class="tag dot" id="aKite"></span></div>
+        <div class="pad"><p style="font-size:14px">Zerodha needs a fresh login every trading day (it ends at 6 AM). Press <b>Connect Zerodha</b> once each morning; everyone's prices then work for the day.</p><p style="font-size:14px;margin-top:10px"><b>Crypto (Delta Exchange):</b> <span id="aDelta">checking…</span></p></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h2>Users</h2></div>
+        <form class="pad form" id="uForm">
+          <label>Name<input id="uName" required></label>
+          <label>Email<input id="uEmail" type="email" required></label>
+          <label>Temporary password<input id="uPass" type="text" minlength="8" required autocomplete="off"></label>
+          <label>Role<select id="uRole"><option value="trader">Trader</option><option value="admin">Admin</option></select></label>
+          <button class="btn solid" type="submit">Add user</button>
+        </form>
+        <p class="err" id="uErr" style="padding:0 18px"></p>
+        <div class="tw"><table id="uTable"></table></div>
+      </div>
+      <div class="card" style="margin-bottom:14px" id="aBotCard" hidden>
+        <div class="ch"><h2>Strategies that trade by themselves</h2><span class="tag dot" id="aTg"></span><button class="btn sm" id="aTgTest" type="button">Send test alert</button></div>
+        <form class="pad form" id="abForm">
+          <label>Strategy<select id="abStrat"></select></label>
+          <label>Instrument<input id="abSym" required placeholder="NSE:NIFTY 50" autocomplete="off"></label>
+          <label>Candle size<select id="abInt"></select></label>
+          <label>Units per lot<input id="abLot" type="number" min="1" step="1" value="1"></label>
+          <label>Expiry (futures only)<input id="abExp" type="date"></label>
+          <button class="btn solid" type="submit">Start strategy</button>
+        </form>
+        <p class="err" id="abErr" style="padding:0 18px"></p>
+        <div class="tw"><table id="abTable"></table></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Add or edit a manual strategy</h2></div>
+        <form class="pad" id="stForm" style="display:grid;gap:12px">
+          <div class="form">
+            <label>Edit existing<select id="stPick"><option value="">New strategy</option></select></label>
+            <label>Name<input id="stName" required maxlength="60"></label>
+            <label>Status<select id="stStatus"><option value="active">Active</option><option value="paused">Paused</option></select></label>
+          </div>
+          <label>Rules (shown to users)<textarea id="stRules" maxlength="2000" required></textarea></label>
+          <p class="err" id="stErr"></p>
+          <div><button class="btn solid" type="submit">Save strategy</button></div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="ch"><h2>My password</h2></div>
+        <form class="pad form" id="pwForm">
+          <label>Current password<input id="pwOld" type="password" autocomplete="current-password"></label>
+          <label>New password<input id="pwNew" type="password" minlength="8" autocomplete="new-password"></label>
+          <button class="btn" type="submit">Change password</button>
+        </form>
+        <p class="err" id="pwErr" style="padding:0 18px 12px"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<script>
+(() => {
+  "use strict";
+  const Date = DEMO.Date; // the previews always show a weekday morning
+  // Worker address. On localhost only, a test server can be set with DEMO.local.ta_api.
+  const API = (location.hostname === "localhost" && DEMO.local.getItem("ta_api")) || "https://ancient-mouse-d50b.trustalpha-in.workers.dev";
+  const IDLE_MS = 30 * 60 * 1000; // L4: log out after 30 minutes of no activity
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inr = (n, d = 2) => (n == null || isNaN(n) ? "–" : "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  // Crypto comes from Delta Exchange: priced in dollars, open day and night, and it does not need Zerodha
+  const isDelta = (sym) => String(sym || "").startsWith("DELTA:");
+  const canPrice = (sym) => (isDelta(sym) ? S.delta : S.connected);
+  const usd = (n, like = n) => { const a = Math.abs(like), d = a >= 100 || !a ? 2 : a >= 1 ? 4 : Math.min(12, 3 - Math.floor(Math.log10(a))); return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: Math.min(2, d), maximumFractionDigits: d }); };
+  const px = (n, sym) => (n == null || isNaN(n) ? "–" : isDelta(sym) ? usd(n) : Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const signed = (n) => (n == null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + inr(Math.abs(n)));
+  const cls = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
+  const istNow = () => new Date(Date.now() + 5.5 * 3600e3);
+  const istDay = (d = new Date()) => new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const tIST = (iso) => iso ? new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const dIST = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+
+  // The login lives in this tab only: a refresh keeps it, but opening the desk fresh asks again
+  DEMO.local.removeItem("ta_tok"); // logins that older versions of this page kept on the device
+  const S = {
+    token: DEMO.session.getItem("ta_tok") || "", me: null, view: "term",
+    lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
+    prices: {}, closes: {}, feed: "off", connected: false, delta: false,
+    meta: JSON.parse(DEMO.local.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
+    orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null, candles: [], chartSrc: "",
+    inst: {}, // exchange -> parsed instrument list
+  };
+
+  function toast(msg, bad) {
+    const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+  }
+
+  async function api(path, opt = {}) {
+    const r = await DEMO.fetch(API + path, {
+      method: opt.method || "GET",
+      headers: { "Content-Type": "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) },
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+    });
+    if (opt.text && r.ok) return r.text();
+    const j = await r.json().catch(() => ({ error: "Server did not answer properly" }));
+    if (j.relogin && path === "/auth/admin-reset") throw new Error("This works after the newest server file is in Cloudflare."); // an older server does not know it
+    if (r.status === 401 && j.relogin) { logout("Your session ended. Please log in again."); throw new Error(j.error); }
+    if (!r.ok) { const e = new Error(j.error || "Something went wrong"); e.data = j; throw e; }
+    return j;
+  }
+
+  // Every password box gets a Show button. Typing is hidden again when the form is sent or the login page opens.
+  const pwBoxes = [...document.querySelectorAll('input[type="password"]')].map((box) => {
+    const wrap = document.createElement("span"), btn = document.createElement("button"); wrap.className = "pw"; btn.type = "button";
+    const see = (on) => { box.type = on ? "text" : "password"; btn.textContent = on ? "Hide" : "Show"; btn.setAttribute("aria-label", (on ? "Hide" : "Show") + " what is typed"); };
+    box.autocapitalize = "off"; box.spellcheck = false; box.setAttribute("autocorrect", "off");
+    box.replaceWith(wrap); wrap.append(box, btn); see(false);
+    btn.addEventListener("pointerdown", (e) => e.preventDefault()); // keeps the keypad as it is
+    btn.onclick = (e) => { e.preventDefault(); see(box.type === "password"); };
+    box.form.addEventListener("submit", () => see(false));
+    return see;
+  });
+
+  // ---------------- Login (L1) ----------------
+  let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
+  async function showLogin(msg) {
+    document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
+    resetMode = signMode = false; lgSay(""); paintLogin(); pwBoxes.forEach((see) => see(false));
+    try {
+      const st = await api("/auth/state");
+      setupMode = st.needsSetup; canSign = !!st.signup; // an older server does not know sign-up
+    } catch (e) { $("lgErr").textContent = "Can't reach the desk server. " + e.message; }
+    paintLogin();
+  }
+  const LG_NOTE = $("lgP").textContent;
+  const lgSay = (t) => { $("lgOk").textContent = t; $("lgOk").hidden = !t; };
+  function paintLogin() {
+    $("lgNew").hidden = !canSign || setupMode || resetMode || signMode; $("lgAsk").hidden = canSign || setupMode;
+    $("lgNameR").hidden = !setupMode && !signMode; $("lgKeyR").hidden = !setupMode && !resetMode;
+    $("lgH").textContent = setupMode ? "Create the admin account" : resetMode ? "Set a new admin password" : signMode ? "Create your account" : "Trading desk login";
+    $("lgBtn").textContent = setupMode ? "Create admin" : resetMode ? "Save and log in" : signMode ? "Create account" : "Log in";
+    $("lgPassT").textContent = resetMode ? "New password (8 or more characters)" : signMode ? "Password (8 or more characters)" : "Password";
+    $("lgAdmin").textContent = resetMode || signMode ? "Back to login" : "Forgot password?"; $("lgAdmin").hidden = setupMode;
+    $("lgP").textContent = resetMode ? "Not the admin? Ask the admin to reset your password. If you are the admin, enter your email, a new password and your setup key." : signMode ? "The admin checks every new account. You can log in once yours is approved." : LG_NOTE;
+    $("lgPass").autocomplete = setupMode || resetMode || signMode ? "new-password" : "current-password";
+  }
+  function lgMode(reset, sign) { resetMode = reset; signMode = sign; $("lgPass").value = $("lgKey").value = $("lgErr").textContent = ""; lgSay(""); pwBoxes.forEach((see) => see(false)); paintLogin(); }
+  $("lgAdmin").onclick = () => lgMode(!resetMode && !signMode, false);
+  $("lgSign").onclick = () => { lgMode(false, true); scrollTo(0, 0); }; // no box is selected, so a phone keeps its keypad closed
+  $("lgForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("lgErr").textContent = ""; lgSay(""); $("lgBtn").disabled = true;
+    if (document.activeElement) document.activeElement.blur(); // closes a phone's keypad
+    try {
+      const body = { email: $("lgEmail").value.trim(), password: $("lgPass").value };
+      if (signMode) {
+        await api("/auth/signup", { method: "POST", body: { ...body, name: $("lgName").value.trim() } });
+        lgMode(false, false); $("lgName").value = "";
+        lgSay("Your account is created. The admin has to approve it first. After that, log in here with your email and password.");
+        scrollTo(0, 0); $("lgBtn").disabled = false; return;
+      }
+      const r = setupMode
+        ? await api("/auth/setup", { method: "POST", body: { ...body, name: $("lgName").value.trim(), setupKey: $("lgKey").value } })
+        : resetMode ? await api("/auth/admin-reset", { method: "POST", body: { ...body, setupKey: $("lgKey").value } })
+        : await api("/auth/login", { method: "POST", body });
+      S.token = r.token; DEMO.session.setItem("ta_tok", r.token); active(); $("lgPass").value = ""; $("lgKey").value = "";
+      await start();
+      // A phone moves the page while its keypad closes, so go back to the top until that is over or the user scrolls
+      const wait = [100, 300, 600].map((ms) => setTimeout(() => scrollTo(0, 0), ms)), stop = () => wait.forEach(clearTimeout);
+      ["touchstart", "wheel", "keydown"].forEach((t) => addEventListener(t, stop, { once: true, passive: true }));
+    } catch (err) { $("lgErr").textContent = err.message; }
+    $("lgBtn").disabled = false;
+  });
+  function logout(msg) {
+    grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
+    S.token = ""; DEMO.session.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close();
+    clearInterval(S.pollP); clearInterval(S.pollO);
+    showLogin(msg);
+  }
+  $("logout").onclick = () => logout();
+  // The time of the last touch is kept with the login. A phone stops the page in the background, so the time away is also
+  // checked when the page comes back, before anything on it counts as activity.
+  let lastAct = Number(DEMO.session.getItem("ta_act")) || 0, savedAct = 0;
+  function active() { lastAct = Date.now(); if (lastAct - savedAct > 5000) { savedAct = lastAct; DEMO.session.setItem("ta_act", lastAct); } }
+  const away = () => Date.now() - lastAct > IDLE_MS;
+  function checkAway() { if (S.me && away()) logout("Logged out after 30 minutes of no activity."); return !!S.me; }
+  ["pointerdown", "keydown", "scroll"].forEach((ev) => addEventListener(ev, () => checkAway() && active(), { passive: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAway(); });
+  addEventListener("pageshow", checkAway);
+  setInterval(checkAway, 30000);
+
+  async function start() {
+    const r = await api("/me");
+    S.me = r.user;
+    $("login").hidden = true; $("app").hidden = false;
+    $("meName").textContent = S.me.name; $("meRole").textContent = S.me.role === "admin" ? "" : "Trader";
+    paintWaiting(r.waiting);
+    $("navAdmin").hidden = $("bAllR").hidden = $("sWho").hidden = S.me.role !== "admin";
+    const q = new URLSearchParams(location.search);
+    if (q.get("kite")) {
+      toast(q.get("kite") === "ok" ? "Zerodha connected for today." : "Zerodha connection did not finish. Please try again.", q.get("kite") !== "ok");
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+    const wl = await api("/watchlists"); S.lists = wl.lists; S.li = 0;
+    await Promise.all([loadStatus(), loadStrategies(), loadOrders(), loadBots()]);
+    if (history.state) history.replaceState(null, ""); // reloaded with a chart or a list of trades open
+    show(location.hash.replace("#", "") || "term");
+    renderWl();
+    if (S.lists[0].symbols[0]) openChart(S.lists[0].symbols[0]);
+    pollPrices();
+    clearInterval(S.pollP); clearInterval(S.pollO);
+    S.pollP = setInterval(pollPrices, 1000); // P5
+    S.pollO = setInterval(() => { loadOrders(); if (!S.connected || S.feed !== "live") loadStatus(); if (S.view === "algo" && !document.hidden) loadBots(); }, 5000);
+  }
+
+  // ---------------- Menu (computer only; phones have it at the bottom) ----------------
+  function setMenu(hide, byUser) {
+    $("app").classList.toggle("nomenu", hide);
+    if (!byUser) return;
+    DEMO.local.setItem("ta_nomenu", hide ? "1" : ""); $(hide ? "menuShow" : "menuHide").focus({ preventScroll: true });
+    if (S.chartSym) drawChart(); // the chart gets the new width
+  }
+  $("menuHide").onclick = () => setMenu(true, true); $("menuShow").onclick = () => setMenu(false, true);
+  setMenu(DEMO.local.getItem("ta_nomenu") === "1");
+
+  // ---------------- Views ----------------
+  const TITLES = { term: "Watchlist", dash: "Dashboard", strat: "Strategies", algo: "Algo", admin: "Admin" };
+  history.scrollRestoration = "manual"; // the desk decides where a page opens, not the browser
+  function show(v) {
+    if (v === "book") v = "dash"; // old links
+    if (!TITLES[v] || (v === "admin" && S.me.role !== "admin")) v = "term";
+    S.view = v;
+    for (const k of Object.keys(TITLES)) $("v-" + k).hidden = k !== v;
+    document.querySelectorAll("#nav button, #navAdmin").forEach((b) => { if ((b.dataset.v || "admin") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $("vTitle").textContent = TITLES[v]; scrollTo(0, 0); // every page opens at its top
+    if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+    if (v === "dash") { renderKpis(); renderTrades(); loadBook(); loadGrowth(); loadActivity(); }
+    if (v === "strat") { loadResults(); loadCustom(); }
+    if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
+    if (v === "admin") loadAdmin();
+  }
+  function paintWaiting(n) { $("navAdmin").textContent = n ? `Admin (${n} new)` : "Admin"; $("navAdmin").classList.toggle("new", n > 0); }
+  $("navAdmin").onclick = () => show("admin");
+  $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { closePair(); show(b.dataset.v); } });
+
+  // ---------------- Zerodha status (P3, P4) ----------------
+  async function loadStatus() {
+    try { const s = await api("/status"); S.connected = s.connected; S.delta = !!s.delta; } catch { S.connected = S.delta = false; }
+    renderFeed();
+  }
+  function renderFeed() {
+    const f = $("feed");
+    const coins = S.delta && wanted().some(isDelta), st = !S.connected && !coins ? "off" : S.feed;
+    f.className = "tag dot " + (st === "live" ? "g" : st === "stale" ? "y" : "r");
+    if (!S.connected && coins && st === "live") { f.className = "tag dot y"; f.textContent = "Crypto live, Zerodha off"; }
+    else f.textContent = st === "live" ? "Prices: live" : st === "stale" ? "Prices: delayed" : "Prices: disconnected";
+    $("kiteBtn").hidden = !(S.me && S.me.role === "admin" && !S.connected);
+    if ($("aKite")) { $("aKite").className = "tag dot " + (S.connected ? "g" : "r"); $("aKite").textContent = S.connected ? "Connected today" : "Not connected"; }
+    $("aDelta").textContent = S.delta ? "on, day and night. It uses Delta's public prices, so there is no login, account or key to connect." : "works after the new server file is in Cloudflare.";
+  }
+  $("kiteBtn").onclick = async () => {
+    try { const r = await api("/kite/start", { method: "POST" }); location.href = r.url; } catch (e) { toast(e.message, true); }
+  };
+
+  // ---------------- Prices ----------------
+  function wanted() {
+    const set = new Set(["NSE:NIFTY 50", ...S.lists[S.li].symbols]); // Nifty always, so the feed status is real
+    S.orders.forEach((o) => (o.status === "OPEN" || o.status === "PENDING") && set.add(o.symbol));
+    if (S.chartSym) set.add(S.chartSym);
+    if (S.view === "term") {
+      mv.shown.forEach((x) => set.add(x));
+      if (moversDue()) mv.all.forEach((x) => set.add(x.s)); // last, so a long watchlist never pushes out the user's own items
+    }
+    return [...set];
+  }
+  let polling = false;
+  async function pollPrices() {
+    if (!S.me || polling || document.hidden) return;
+    const full = S.view === "term" && moversDue(), syms = wanted();
+    if (!S.connected && !(S.delta && syms.some(isDelta))) { S.feed = "off"; renderFeed(); return; }
+    polling = true;
+    try {
+      const r = await api("/ltp?symbols=" + encodeURIComponent(syms.join(",")));
+      Object.assign(S.prices, r.prices); Object.assign(S.closes, r.closes || {});
+      if (r.kiteOff) S.connected = false;
+      S.feed = r.stale ? "stale" : "live";
+      if (full && !r.stale) mv.at = Date.now();
+    } catch (e) {
+      if (e.data && e.data.needConnect) S.connected = false;
+      S.feed = "stale";
+    }
+    polling = false;
+    renderFeed(); renderPrices();
+  }
+  function chg(sym) {
+    const p = S.prices[sym], c = S.closes[sym];
+    if (p == null || !c) return null;
+    return { abs: p - c, pct: ((p - c) / c) * 100 };
+  }
+  const diff = (c, sym) => (isDelta(sym) ? (S.prices[sym] < 1 ? "" : (c.abs < 0 ? "−" : "+") + usd(Math.abs(c.abs), S.prices[sym])) : (c.abs >= 0 ? "+" : "") + c.abs.toFixed(2)) + (isDelta(sym) && S.prices[sym] < 1 ? (c.pct > 0 ? "+" : "") + c.pct.toFixed(2) + "%" : " (" + c.pct.toFixed(2) + "%)");
+  function renderPrices() {
+    // watchlist rows (W3)
+    document.querySelectorAll("#wl .wr").forEach((row) => {
+      const s = row.dataset.s, c = chg(s), el = row.querySelector(".px"), cg = row.querySelector(".cg"), k = c ? cls(c.abs) : "";
+      el.className = "px " + k; el.textContent = px(S.prices[s], s);
+      cg.className = "cg " + k; cg.textContent = c ? diff(c, s) : "";
+      drawSpark(row);
+    });
+    if (S.view === "term") renderMovers();
+    if (S.chartSym) { updateChartLive(); }
+    renderTrades(); renderKpis(); renderAlgo();
+    if (ow && ow.sym) renderOwPrice();
+  }
+
+  // ---------------- Instruments (W1) ----------------
+  const loading = {};
+  const instruments = (ex) => S.inst[ex] ? Promise.resolve(S.inst[ex]) : (loading[ex] = loading[ex] || loadInst(ex).finally(() => delete loading[ex]));
+  async function loadInst(ex) {
+    // GIFT Nifty is the only index on NSE IX. It is not in Zerodha's lists for the other markets.
+    if (ex === "NSEIX") return (S.inst.NSEIX = [{ s: "GIFT NIFTY", q: "GIFTNIFTY", n: "GIFT NIFTY", lot: 1, tok: "291849", exp: "", t: "INDEX", ex }]);
+    const csv = await api("/instruments?exchange=" + ex, { text: true });
+    const lines = csv.split("\n"), head = lines[0].trim().split(","), ix = (k) => head.indexOf(k);
+    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment"), iMul = ix("mult"), iCon = ix("contract"), iUnit = ix("unit"); // the last three: crypto only
+    const out = [];
+    for (let i = 1; i < lines.length; i++) {
+      const c = lines[i].split(","); if (c.length < head.length) continue;
+      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex, ...(iMul < 0 ? {} : { mult: Number(c[iMul]), coin: `${Number(c[iCon]).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${c[iUnit]}` }) });
+    }
+    return (S.inst[ex] = out);
+  }
+  async function metaFor(sym) {
+    if (S.meta[sym]) return S.meta[sym];
+    const [ex, ts] = sym.split(":");
+    try {
+      const it = (await instruments(ex)).find((x) => x.s === ts);
+      if (it) saveMeta(sym, it);
+    } catch {}
+    return S.meta[sym] || { n: "", lot: 1, tok: null };
+  }
+  function saveMeta(sym, it) {
+    S.meta[sym] = { n: it.n, lot: it.lot, tok: it.tok, exp: it.exp || null, mult: it.mult, coin: it.coin };
+    DEMO.local.setItem("ta_meta", JSON.stringify(S.meta));
+  }
+  const dayOf = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
+  // One search box, used by the watchlist and by the algo form
+  const MARKETS = ["NSE", "NSEIX", "BSE", "MCX", "NFO", "BFO", "CDS", "DELTA"];
+  const INDEX_OF = { "NIFTY 50": "NIFTY", "NIFTY BANK": "BANKNIFTY", "NIFTY FIN SERVICE": "FINNIFTY", "NIFTY MID SELECT": "MIDCPNIFTY", "NIFTY NEXT 50": "NIFTYNXT50", SENSEX: "SENSEX", BANKEX: "BANKEX" };
+  const INDEX_NAMES = new Set(Object.values(INDEX_OF));
+  const isOpt = (r) => r.t === "CE" || r.t === "PE";
+  function kindOf(r) { // what a search result is, in plain words
+    if (r.t === "INDEX") return "Index";
+    if (r.t === "PERP") return "Crypto future";
+    if (r.t === "FUT" || isOpt(r)) return (r.ex === "MCX" ? "Commodity" : r.ex === "CDS" ? "Currency" : INDEX_NAMES.has(r.n) || /^(NIFTY|SENSEX)/.test(r.n) ? "Index" : "Stock") + (isOpt(r) ? " option" : " future");
+    if (/-(GB|GS|TB|SG|N\d|N[A-Z]|Y\w|Z\w)$|^\d{3,}[A-Z]+\d\d$/.test(r.s)) return "Bond";
+    return /ETF|BEES|\bFUND\b|\bAMC\b|AMC -/.test(r.s + " " + r.n) ? "ETF" : "Stock";
+  }
+  const FULL = { GOLDM: "Gold Mini", GOLDPETAL: "Gold Petal", GOLDGUINEA: "Gold Guinea", GOLDTEN: "Gold Ten", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", CRUDEOIL: "Crude Oil", CRUDEOILM: "Crude Oil Mini", NATURALGAS: "Natural Gas", NATGASMINI: "Natural Gas Mini" };
+  const aboutOf = (r) => (r.t === "PERP" ? `${r.n} · Delta Exchange · 1 lot = ${r.coin}` : r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City · price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
+  // Lower comes first: main indices and exact matches, then futures of exactly that name, then names that start with it
+  // Spaces and word order don't matter, so "bank nifty", "banknifty" and "nifty bank" all find the same index
+  function rank(r, typed) {
+    const t = typed.replace(/ /g, ""), alias = r.t === "INDEX" && INDEX_OF[r.s];
+    if (r.t === "PERP") { const c = r.coin.split(" ")[1]; return c === t || r.q === t || r.n.toUpperCase() === typed ? 0 : c.startsWith(t) || r.n.toUpperCase().startsWith(typed) ? 3 : 5; }
+    if (r.q === t || alias === t || r.s === typed) return 0;
+    if (isOpt(r)) return r.q.startsWith(t) ? 6 : 7;
+    if (r.t === "FUT" && r.n === t) return 1;
+    if (alias && (alias.startsWith(t) || r.q.startsWith(t))) return 2;
+    if (r.q.startsWith(t)) return r.t === "FUT" ? 3 : 4;
+    return r.t === "INDEX" ? 4.5 : 5;
+  }
+  function finder(qId, exId, resId, onPick, { keep, onType, none } = {}) {
+    const q = $(qId), exSel = $(exId), res = $(resId); let timer, hits = [], on = 0, moved = false;
+    const text = () => q.value.trim().toUpperCase().replace(/\s+/g, " ");
+    const paint = (more) => {
+      res.innerHTML = hits.map((r, i) => `<button type="button" data-i="${i}" class="${i === on ? "on" : ""}"><span>${esc(r.s)}</span><em>${kindOf(r)}</em><small>${esc(aboutOf(r))}</small></button>`).join("")
+        + (more ? "<p>Loading more markets…</p>" : hits.length ? "" : `<p>${esc((none && none(text())) || "No match.")}</p>`);
+    };
+    const mark = () => res.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
+    const choose = (it) => { res.hidden = true; hits = []; onPick(it); };
+    async function search() {
+      const t = text(), ex = exSel.value;
+      if (t.length < 2) { res.hidden = true; return; }
+      res.hidden = false;
+      const list = (ex === "ALL" ? MARKETS : ex === "NSE" ? ["NSE", "NSEIX"] : [ex]).filter((x) => canPrice(x + ":")), part = ex === "ALL" && !S.connected ? "<p>Only crypto can be searched until Zerodha is connected today.</p>" : "";
+      if (!list.length) { res.innerHTML = ex === "DELTA" ? "<p>Crypto works after the new server file is in Cloudflare.</p>" : "<p>Search needs Zerodha to be connected today.</p>"; return; }
+      const tq = t.replace(/ /g, ""), words = t.split(" "), left = new Set(list.filter((x) => !S.inst[x])); let failed = "";
+      const show = () => {
+        if (t !== text() || ex !== exSel.value || res.hidden) return; // the search changed while a list was loading
+        const nse = ex === "ALL" && S.inst.NSE ? new Set(S.inst.NSE.map((x) => x.s)) : null, perName = {};
+        const found = list.flatMap((x) => S.inst[x] || []).filter((it) => (!it.exp || it.exp >= istDay()) && (!keep || keep(it)) && (it.q.includes(tq) || it.n.toUpperCase().includes(t) || (it.t === "INDEX" && (INDEX_OF[it.s] || "").includes(tq)) || (words.length > 1 && words.every((w) => it.s.includes(w) || it.n.toUpperCase().includes(w))))
+          && !(nse && it.ex === "BSE" && it.t !== "INDEX" && nse.has(it.s))); // a stock on both exchanges shows once
+        found.forEach((it) => (it.r = rank(it, t)));
+        const at = hits[on]; // keep the marked row while more markets load
+        hits = found.sort((a, b) => a.r - b.r || (a.exp || "").localeCompare(b.exp || "") || a.s.length - b.s.length || a.s.localeCompare(b.s))
+          .filter((it) => ex !== "ALL" || it.t !== "FUT" || (perName[it.ex + it.n] = (perName[it.ex + it.n] || 0) + 1) <= (it.n === tq ? 3 : 1)).slice(0, 40); // nearest expiries only
+        on = Math.max(0, moved ? hits.indexOf(at) : 0);
+        if (!hits.length && !left.size && failed) res.innerHTML = "<p>" + esc(failed) + "</p>"; else paint(left.size);
+        if (part) res.insertAdjacentHTML("beforeend", part);
+      };
+      show();
+      await Promise.all([...left].map((x) => instruments(x).catch((e) => { failed = e.message; }).then(() => { left.delete(x); show(); })));
+    }
+    q.addEventListener("input", () => { clearTimeout(timer); hits = []; moved = false; res.innerHTML = ""; if (onType) onType(); timer = setTimeout(search, 200); });
+    exSel.addEventListener("change", search);
+    q.addEventListener("keydown", (e) => {
+      if (res.hidden) return;
+      if (e.key === "ArrowDown") { moved = true; on = Math.min(on + 1, hits.length - 1); mark(); e.preventDefault(); }
+      if (e.key === "ArrowUp") { moved = true; on = Math.max(on - 1, 0); mark(); e.preventDefault(); }
+      if (e.key === "Enter") { e.preventDefault(); if (hits[on]) choose(hits[on]); }
+      if (e.key === "Escape") res.hidden = true;
+    });
+    document.addEventListener("click", (e) => { if (!q.closest(".wl-search").contains(e.target)) res.hidden = true; });
+    res.addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) choose(hits[+b.dataset.i]); });
+  }
+  finder("q", "exSel", "res", addSym);
+  async function addSym(it) {
+    const sym = it.ex + ":" + it.s;
+    saveMeta(sym, it);
+    const l = S.lists[S.li];
+    if (!l.symbols.includes(sym)) {
+      if (l.symbols.length >= 250) return toast("A watchlist can hold 250 items.", true);
+      l.symbols.unshift(sym); await saveLists();
+    }
+    $("q").value = ""; $("res").hidden = true; renderWl(); openChart(sym); pollPrices();
+  }
+  async function saveLists() {
+    try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; return true; } catch (e) { toast(e.message, true); return false; }
+  }
+
+  // ---------------- Watchlist (W2-W7) ----------------
+  function renderWl() {
+    $("wlTabs").innerHTML = S.lists.map((l, i) => `<button type="button" data-i="${i}" class="${i === S.li ? "on" : ""}">${esc(l.name)}</button>`).join("")
+      + (S.lists.length < 5 ? `<button type="button" data-add="1" aria-label="Add watchlist">+</button>` : "");
+    const syms = S.lists[S.li].symbols;
+    $("wl").innerHTML = syms.length ? syms.map((s) => {
+      const [ex, ts] = s.split(":"); const m = S.meta[s] || {};
+      return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
+        <div class="w1"><div class="nm">${esc(ts)}</div><div class="px"></div></div>
+        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small></div>
+        <div class="acts">
+          ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
+          <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>`}
+          <button type="button" class="ab" data-a="del" title="Remove">✕</button>
+        </div></div>`;
+    }).join("") : `<div class="wl-empty">This watchlist is empty. Search above to add instruments.</div>`;
+    sparkSeen.disconnect(); $("wl").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
+    renderPrices();
+  }
+  $("wlTabs").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.add) { S.lists.push({ name: "Watchlist " + (S.lists.length + 1), symbols: [] }); S.li = S.lists.length - 1; await saveLists(); }
+    else if (+b.dataset.i === S.li) {
+      const n = prompt("Rename this watchlist", S.lists[S.li].name);
+      if (n && n.trim()) { S.lists[S.li].name = n.trim().slice(0, 30); await saveLists(); }
+    } else S.li = +b.dataset.i;
+    renderWl(); pollPrices();
+  });
+  $("wl").addEventListener("click", async (e) => {
+    const row = e.target.closest(".wr"); if (!row) return;
+    const s = row.dataset.s, a = e.target.closest("[data-a]");
+    if (!a) return showChart(s); // W7: a row opens its chart; only Buy and Sell open the order window
+    const act = a.dataset.a;
+    if (act === "BUY" || act === "SELL") { if (S.chartSym !== s) openChart(s); openOrder(s, act); } // W6
+    else if (act === "del") { const l = S.lists[S.li]; l.symbols = l.symbols.filter((x) => x !== s); await saveLists(); renderWl(); }
+  });
+  $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) showChart(row.dataset.s); });
+
+  // ---------------- 5-day trend lines ----------------
+  // Built from Zerodha's 1-hour candles: four prices a day for five trading days. Only rows on the screen ask for one,
+  // two a second at most (Zerodha allows three), and the answers are kept in the browser.
+  const SPARK_OLD = 30 * 6e4, sparks = JSON.parse(DEMO.local.getItem("ta_sp") || "{}"), sparkQ = new Set(); let sparkBusy = false, sparkOff = false;
+  const sparkSeen = new IntersectionObserver((es) => es.forEach((e) => { e.target.dataset.seen = e.isIntersecting ? 1 : ""; if (e.isIntersecting) wantSpark(e.target.dataset.s); }), { rootMargin: "800px 0px" });
+  function wantSpark(sym) {
+    const k = sparks[sym], age = k ? Date.now() - k.at : Infinity;
+    if (age < SPARK_OLD || (k && marketShut(sym.split(":")[0]) && k.shut && age < 6 * 36e5)) return;
+    sparkQ.add(sym); runSparks();
+  }
+  async function runSparks() {
+    if (sparkBusy || sparkOff) return; sparkBusy = true;
+    while (sparkQ.size && S.me && !document.hidden) {
+      const sym = sparkQ.values().next().value, ex = sym.split(":")[0]; sparkQ.delete(sym); if (!canPrice(sym)) continue;
+      try {
+        const m = await metaFor(sym); if (!m.tok) continue;
+        const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=60minute&exchange=${ex}`), days = {};
+        if (r.error) continue; // Zerodha was busy: the next check asks again
+        if (!r.interval) { sparkOff = true; break; } // an older server answers with 1-minute candles
+        (r.candles || []).forEach((c) => (days[istDay(new Date(c[0]))] = days[istDay(new Date(c[0]))] || []).push(c[4]));
+        const last = Object.keys(days).sort().slice(-5);
+        sparks[sym] = { at: Date.now(), shut: !!marketShut(ex), day: last[4] || last[last.length - 1] || "", d: last.map((k) => { const a = days[k], n = Math.min(4, a.length); return Array.from({ length: n }, (_, i) => a[Math.ceil(((i + 1) * a.length) / n) - 1]); }) };
+        const keep = Object.entries(sparks).sort((a, b) => b[1].at - a[1].at); keep.slice(300).forEach(([k]) => delete sparks[k]);
+        try { DEMO.local.setItem("ta_sp", JSON.stringify(sparks)); } catch {}
+        document.querySelectorAll("#v-term .wr").forEach((row) => row.dataset.s === sym && drawSpark(row));
+      } catch {} finally { await new Promise((ok) => setTimeout(ok, 500)); }
+    }
+    sparkBusy = false;
+  }
+  setInterval(() => { if (S.me && S.view === "term" && !document.hidden) document.querySelectorAll("#v-term .wr[data-seen='1']").forEach((r) => wantSpark(r.dataset.s)); }, 2e4);
+  function drawSpark(row) {
+    const sym = row.dataset.s, k = sparks[sym], svg = row.querySelector(".sp5"); if (!k || !k.d.length || !svg) return;
+    const old = k.d.slice(0, -1).flat(), now = k.d[k.d.length - 1].slice(), p = S.prices[sym], c = chg(sym), key = k.at + "|" + p;
+    if (svg.dataset.k === key) return; svg.dataset.k = key;
+    if (p != null) now.push(p);
+    const pts = [...old, ...now], lo = Math.min(...pts), hi = Math.max(...pts), X = (i) => ((i / Math.max(1, pts.length - 1)) * 96 + 2).toFixed(1), Y = (v) => (hi > lo ? 27 - ((v - lo) / (hi - lo)) * 24 : 15).toFixed(1);
+    const line = (from, to) => pts.slice(from, to).map((v, i) => (i ? "L" : "M") + X(from + i) + " " + Y(v)).join(""), at = Math.max(0, old.length - 1);
+    svg.setAttribute("class", "sp5 " + (c && c.abs ? cls(c.abs) : "mute"));
+    svg.innerHTML = (old.length > 1 ? `<path class="old" d="${line(0, old.length)}"/>` : "") + `<path d="${line(at, pts.length)}"/><path style="stroke-width:6" d="M${X(at)} ${Y(pts[at])}h.01"/>`; // the dot is where the last day starts
+  }
+
+  // ---------------- Top gainers and losers ----------------
+  // Zerodha has no ready list, so the desk ranks the NSE stocks that have futures (about 200) by today's change.
+  // Their names come from Zerodha's own list once a day; their prices ride along with the normal price request.
+  const mv = { all: [], shown: [], at: 0, day: "", key: "", n: { up: 10, dn: 10 } };
+  const moversDue = () => mv.all.length && Date.now() - mv.at > (marketShut("NSE") ? 6e5 : 2e4);
+  async function loadMovers() {
+    const day = istDay(); if (mv.day === day || mv.busy || !S.connected) return;
+    let c = {}; try { c = JSON.parse(DEMO.local.getItem("ta_mv") || "{}"); } catch {}
+    if (c.day !== day) {
+      mv.busy = true;
+      try {
+        const [fo, nse] = await Promise.all([instruments("NFO"), instruments("NSE")]), has = new Set(fo.filter((x) => x.t === "FUT" && !INDEX_NAMES.has(x.n)).map((x) => x.n));
+        c = { day, all: nse.filter((x) => x.t !== "INDEX" && has.has(x.s)).map((x) => ({ s: "NSE:" + x.s, n: x.n, tok: x.tok })) };
+        if (c.all.length) DEMO.local.setItem("ta_mv", JSON.stringify(c));
+      } catch { c = {}; }
+      mv.busy = false;
+    }
+    if (!c.all || !c.all.length) return;
+    mv.all = c.all; mv.day = day; mv.at = 0;
+    mv.all.forEach((x) => { if (!S.meta[x.s]) S.meta[x.s] = { n: x.n, lot: 1, tok: x.tok, exp: null }; });
+  }
+  setInterval(() => { if (S.me && S.view === "term" && !document.hidden) loadMovers(); }, 3000);
+  const dayName = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+  function renderMovers() {
+    const box = { up: $("mvUp"), dn: $("mvDn") }, say = (t) => { mv.key = ""; mv.shown = []; box.up.innerHTML = box.dn.innerHTML = `<div class="wl-empty">${t}</div>`; $("mvUpM").innerHTML = $("mvDnM").innerHTML = ""; $("mvAt").textContent = ""; };
+    if (!S.connected) return say("Prices are disconnected. The admin needs to connect Zerodha.");
+    const all = mv.all.map((x) => ({ s: x.s, n: x.n, c: chg(x.s) })).filter((x) => x.c);
+    if (!mv.at || !all.length) return say("Loading…");
+    const shut = !!marketShut("NSE"), moved = all.filter((x) => Math.abs(x.c.pct) >= 0.01);
+    let up, dn, old = null;
+    if (moved.length < all.length / 10) { // before the open Zerodha resets the day's change to zero, so show the last result
+      try { old = JSON.parse(DEMO.local.getItem("ta_mvlast")); } catch {}
+      if (!old) return say("The list fills in when the market opens at 9:15 AM.");
+      up = old.up; dn = old.dn;
+    } else {
+      // The order changes only when all prices are read (every 20 seconds), so rows don't jump under a finger; prices stay live
+      if (mv.rankAt !== mv.at) { mv.rankAt = mv.at; moved.sort((a, b) => b.c.pct - a.c.pct); mv.rank = { up: moved.filter((x) => x.c.pct > 0).map((x) => x.s), dn: moved.filter((x) => x.c.pct < 0).map((x) => x.s).reverse() }; }
+      const by = Object.fromEntries(all.map((x) => [x.s, x])), row = (k) => ({ s: k, n: by[k].n, p: S.prices[k], pct: by[k].c.pct });
+      up = mv.rank.up.filter((k) => by[k]).map(row); dn = mv.rank.dn.filter((k) => by[k]).map(row);
+    }
+    // the day of the newest candle: an earlier day during market hours means today is a holiday
+    const total = { up: up.length, dn: dn.length }, full = { up, dn }; up = up.slice(0, mv.n.up); dn = dn.slice(0, mv.n.dn);
+    const k = [...up, ...dn].map((x) => sparks[x.s]).find((x) => x && x.day), day = old ? old.day : k ? k.day : "", live = !old && !shut && !(k && k.day < istDay() && !k.shut && new Date(k.at + 198e5).getUTCHours() >= 10);
+    if (!old && day && mv.saved !== mv.at + day) mv.saved = mv.at + day, DEMO.local.setItem("ta_mvlast", JSON.stringify({ day, ...full }));
+    $("mvAt").textContent = live ? "Live" : "Market closed" + (day ? " · result of " + dayName(day) : "");
+    const key = [...up, 0, ...dn].map((x) => x.s).join();
+    if (key !== mv.key) {
+      mv.key = key; mv.shown = [...up, ...dn].map((x) => x.s);
+      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>NSE${x.n ? " · " + esc(x.n) : ""}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div><button class="ab add" type="button"></button></div>`).join("") || `<div class="wl-empty">${none}</div>`;
+      box.up.innerHTML = html(up, "No stock is up today."); box.dn.innerHTML = html(dn, "No stock is down today.");
+      $("mv").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
+    }
+    for (const [d, el] of [["up", $("mvUpM")], ["dn", $("mvDnM")]]) {
+      const left = total[d] - mv.n[d], h = (left > 0 ? `<button class="btn sm" type="button" data-more="${d}">Show next ${Math.min(10, left)}</button>` : "") + (mv.n[d] > 10 ? `<button class="btn sm" type="button" data-less="${d}">Show less</button>` : "");
+      if (el.dataset.h !== h || !el.innerHTML) { el.dataset.h = h; el.innerHTML = h; }
+    }
+    const by = Object.fromEntries([...up, ...dn].map((x) => [x.s, x]));
+    const list = S.lists[S.li];
+    $("mv").querySelectorAll(".wr").forEach((r) => {
+      const x = by[r.dataset.s], el = r.querySelector(".px"), add = r.querySelector(".add"), has = list.symbols.includes(x.s), t = has ? "✓" : "+";
+      if (add.textContent !== t) { add.textContent = t; add.classList.toggle("in", has); }
+      add.title = `${has ? "Already in" : "Add to"} ${list.name}`; add.setAttribute("aria-label", `${x.s.slice(4)}: ${add.title}`);
+      el.className = "px " + cls(x.pct); el.innerHTML = `${px(x.p)}<small>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(2)}%</small>`; drawSpark(r); });
+  }
+  async function addMover(sym) { // into the watchlist that is open now
+    const l = S.lists[S.li], name = sym.slice(4), at = S.li;
+    if (l.symbols.includes(sym)) return toast(`${name} is already in ${l.name}.`);
+    if (l.symbols.length >= 250) return toast("A watchlist can hold 250 items.", true);
+    l.symbols.unshift(sym); renderWl(); // shows at once
+    if (await saveLists()) toast(`${name} added to ${S.lists[at].name}.`);
+    else { l.symbols = l.symbols.filter((x) => x !== sym); renderWl(); }
+  }
+  const openMover = (e) => {
+    const m = e.target.closest("[data-more],[data-less]");
+    if (m) { if (e.type === "keydown") return; const d = m.dataset.more || m.dataset.less; mv.n[d] = m.dataset.more ? mv.n[d] + 10 : 10; renderMovers(); if (m.dataset.less) $(d === "up" ? "mvUp" : "mvDn").closest(small.matches ? "#v-term" : ".mv").scrollIntoView({ block: "start" }); return; }
+    const r = e.target.closest(".wr"); if (!r) return;
+    if (e.target.closest(".add")) { if (e.type === "click") addMover(r.dataset.s); return; }
+    showChart(r.dataset.s); if (!small.matches) $("cPane").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  $("mv").addEventListener("click", openMover);
+  $("mv").addEventListener("keydown", (e) => { if (e.key === "Enter") openMover(e); });
+  $("wView").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("v-term").dataset.w = b.dataset.w; $("wView").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
+
+  // ---------------- Chart (C1-C4) ----------------
+  // Zerodha's name, button text, minutes in one candle
+  const IVS = [["minute", "1 min", 1], ["5minute", "5 min", 5], ["15minute", "15 min", 15], ["30minute", "30 min", 30], ["60minute", "1 hour", 60], ["4hour", "4 hour", 240], ["6hour", "6 hour", 360], ["day", "1 day"], ["week", "1 week"], ["month", "1 month"]];
+  let iv = IVS.find((x) => x[0] === DEMO.local.getItem("ta_iv")) || IVS[0], chartAt = 0, chartNote = "";
+  const paintIvs = () => { $("ivs").innerHTML = IVS.map((x) => `<button type="button" data-iv="${x[0]}" aria-pressed="${x === iv}">${x[1]}</button>`).join(""); };
+  paintIvs();
+  $("ivs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-iv]"); if (!b) return;
+    iv = IVS.find((x) => x[0] === b.dataset.iv); DEMO.local.setItem("ta_iv", iv[0]); paintIvs();
+    if (S.chartSym) openChart(S.chartSym);
+  });
+  // When the candle holding this moment started. The server groups candles the same way.
+  function candleStart(ms, ex) {
+    const D = 864e5, off = ex === "DELTA" ? 0 : 198e5, ist = ms + off, day = Math.floor(ist / D), d = new Date(ist), open = ex === "DELTA" ? 0 : ex === "MCX" || ex === "CDS" ? 540 : ex === "NSEIX" && iv[2] <= 60 ? 390 : 555;
+    if (iv[0] === "day") return day * D - off;
+    if (iv[0] === "week") return (day - ((d.getUTCDay() + 6) % 7)) * D - off;
+    if (iv[0] === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off;
+    return day * D + (open + Math.floor(((ist % D) / 6e4 - open) / iv[2]) * iv[2]) * 6e4 - off;
+  }
+  // On a phone or small tablet the chart is a page of its own. The phone's back button closes it, like the Back button on top.
+  const small = matchMedia("(max-width:980px)"), chartOn = () => document.documentElement.classList.contains("chart-on");
+  function showChart(sym, from = "term", y = scrollY) {
+    if (small.matches) {
+      if (!chartOn()) history.pushState({ chart: from }, "");
+      document.documentElement.classList.add("chart-on"); chartFrom = from; $("cPane").scrollTop = 0; chartY = y;
+      $("cBackTxt").textContent = "Back to " + TITLES[from].toLowerCase(); $("cBack").focus({ preventScroll: true });
+    }
+    openChart(sym);
+  }
+  let chartFrom = "term", chartY = 0;
+  function closeChart() {
+    if (!chartOn()) return;
+    document.documentElement.classList.remove("chart-on");
+    if (chartFrom !== "term") show(chartFrom);
+    scrollTo(0, chartY); // back to the same place in the list
+    if (chartFrom !== "term") return;
+    const row = document.querySelector("#wl .wr.sel"); if (row) row.focus({ preventScroll: true });
+  }
+  $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
+  addEventListener("popstate", () => {
+    if (!chartOn()) return closePair(true);
+    if ($("ow").open) { $("ow").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
+    closeChart();
+  });
+  async function openChart(sym) {
+    S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
+    document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
+    const [ex, ts] = sym.split(":");
+    $("cSym").textContent = ts; $("cEx").textContent = { NSEIX: "NSE IX", DELTA: "Delta Exchange" }[ex] || ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
+    $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; $("chartF").hidden = false;
+    await loadCandles();
+  }
+  async function loadCandles() {
+    const sym = S.chartSym, want = iv, ex = sym.split(":")[0], same = () => S.chartSym === sym && iv === want;
+    chartAt = Date.now();
+    const m = await metaFor(sym); let got = null, old = false;
+    if (m.tok && canPrice(sym)) {
+      try {
+        const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=${want[0]}&exchange=${ex}`);
+        old = !r.interval && want[0] !== "minute"; // an older server does not know every interval
+        if (!old && r.candles && r.candles.length) got = r.candles.map((c) => ({ t: c[0], o: c[1], h: c[2], l: c[3], c: c[4] }));
+      } catch {}
+    }
+    if (!same()) return; // another chart was opened meanwhile
+    if (got) { S.candles = got; S.chartSrc = `${want[1]} candles from ${isDelta(sym) ? "Delta Exchange" : "Zerodha"}, then live`; }
+    else if (old) chartNote = "This interval works after the new server code is in Cloudflare. 1 min works now.";
+    else if (!S.chartSrc) S.chartSrc = "Built from live prices since you opened this chart";
+    updateChartLive();
+  }
+  // Prices stop while the page is in the background, so fill the gap from Zerodha
+  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && canPrice(S.chartSym) && !document.hidden && Date.now() - chartAt > age) loadCandles(); };
+  document.addEventListener("visibilitychange", () => refreshChart(3e4));
+  setInterval(() => refreshChart(3e5), 3e4);
+  $("cBuy").onclick = () => S.chartSym && openOrder(S.chartSym, "BUY"); // C2
+  $("cSell").onclick = () => S.chartSym && openOrder(S.chartSym, "SELL");
+  function updateChartLive() {
+    const sym = S.chartSym, p = S.prices[sym], c = chg(sym);
+    $("cPx").textContent = px(p, sym); $("cPx").className = "px " + (c ? cls(c.abs) : "");
+    $("cChg").textContent = c ? diff(c, sym) + (isDelta(sym) ? " in 24 hours" : "") : ""; $("cChg").className = c ? cls(c.abs) : "";
+    if (p != null && S.chartSrc && !chartNote) {
+      const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = S.candles[S.candles.length - 1], shut = marketShut(ex);
+      if (last && last.t === t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
+      else if (!last || (t > last.t && !shut)) S.candles.push({ t, o: p, h: p, l: p, c: p });
+      if (S.candles.length > 400) S.candles.shift();
+    }
+    drawChart();
+  }
+  function drawChart() {
+    const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = small.matches && chartOn() ? Math.max(240, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
+    const pl = 10, pr = 96, pt = 14, pb = 26, cs = S.candles.slice(-Math.floor((W - pl - pr) / 4)); // as many as stay readable
+    $("cSrc").textContent = S.chartSrc;
+    if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : canPrice(S.chartSym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
+    const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
+    const lv = [];
+    lines.forEach((o) => {
+      if (o.status === "OPEN") lv.push({ y: o.entry_price, c: "var(--acc)", t: `${o.side === "BUY" ? "B" : "S"} ${o.qty}` });
+      else lv.push({ y: o.limit_price, c: "var(--mu)", t: "Limit" });
+      if (o.sl) lv.push({ y: o.sl, c: "var(--down)", t: "SL" });
+      if (o.target) lv.push({ y: o.target, c: "var(--up)", t: "Tgt" });
+    });
+    let lo = Math.min(...cs.map((x) => x.l)), hi = Math.max(...cs.map((x) => x.h));
+    lv.forEach((l) => { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); });
+    if (hi === lo) { hi += 1; lo -= 1; }
+    const padv = (hi - lo) * 0.06; hi += padv; lo -= padv;
+    const n = Math.max(cs.length, 30), cw = (W - pl - pr) / n;
+    const X = (i) => pl + i * cw + cw / 2, Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}">`;
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * k / 4, y = Y(v);
+      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="var(--mu)">${px(v, S.chartSym)}</text>`;
+    }
+    const bw = Math.max(1, Math.min(9, cw * 0.65));
+    cs.forEach((x, i) => {
+      const up = x.c >= x.o, col = up ? "var(--up)" : "var(--down)", y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
+      svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}" stroke="${col}"/><rect x="${X(i) - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" fill="${col}"/>`;
+    });
+    lv.forEach((l) => {
+      const y = Y(l.y);
+      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-dasharray="5 4"/><rect x="${W - pr + 2}" y="${y - 9}" width="${pr - 4}" height="18" rx="4" fill="${l.c}"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="#fff">${esc(l.t)} ${px(l.y, S.chartSym)}</text>`;
+    });
+    const last = cs[cs.length - 1];
+    svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(last.c)}" y2="${Y(last.c)}" stroke="var(--tx)" stroke-opacity=".25"/>`;
+    const oneDay = istDay(new Date(cs[0].t)) === istDay(new Date(last.t));
+    const when = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...(iv[0] === "month" ? { month: "short", year: "numeric" } : iv[2] && oneDay ? { hour: "2-digit", minute: "2-digit", hour12: false }
+      : iv[2] ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false } : { day: "numeric", month: "short", year: "2-digit" }) });
+    const ends = cs.length > 40 ? [0, Math.floor(cs.length / 2), cs.length - 1] : cs.length > 1 && cs.length > n / 3 ? [0, cs.length - 1] : [0];
+    ends.forEach((i) => (svg += `<text x="${i ? X(i) : pl}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="${i ? "middle" : "start"}">${when(cs[i].t)}</text>`));
+    box.innerHTML = svg + "</svg>";
+  }
+  addEventListener("resize", () => S.chartSym && drawChart());
+
+  // ---------------- Order window (O1-O7) ----------------
+  let ow = { sym: null, side: "BUY", lot: 1 };
+  const closeOrder = () => { if ($("ow").open) $("ow").close(); };
+  const viewOnly = (sym) => sym.startsWith("NSEIX:");
+  async function openOrder(sym, side) {
+    if (viewOnly(sym)) return toast("GIFT Nifty is price and chart only. To trade the Nifty, use NIFTY 50 or its future.", true);
+    if (isDelta(sym) && !S.delta) return toast("Crypto works after the new server file is in Cloudflare.", true);
+    if (!canPrice(sym)) return toast("Prices are disconnected, so orders can't be placed. The admin needs to connect Zerodha.", true);
+    const m = await metaFor(sym);
+    const ex = sym.split(":")[0];
+    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
+    ow = { sym, side, lot: m.lot || 1, exp: m.exp || null, mult: m.mult || 1, coin: m.coin };
+    $("owSym").textContent = sym.split(":")[1] + " · " + (isDelta(sym) ? "Delta Exchange" : ex); $("owProdR").dataset.no = isDelta(sym) ? 1 : "";
+    $("owInfo").textContent = isDelta(sym) ? `1 lot = ${ow.coin}. The price is in dollars; P&L is in rupees at Delta's fixed rate of ₹85 a dollar. The trade stays open day and night until you close it.` : (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
+    $("owQty").value = ow.lot; $("owQty").step = ow.lot; $("owQty").min = ow.lot;
+    $("owLotTxt").textContent = isDelta(sym) ? "(lots)" : ow.lot > 1 ? `(lot ${ow.lot})` : ""; ["owLimit", "owSl", "owTgt"].forEach((id) => ($(id).step = isDelta(sym) ? "any" : "0.05"));
+    $("owType").value = "MARKET"; $("owLimit").value = ""; $("owLimit").disabled = true;
+    $("owSl").value = ""; $("owTgt").value = ""; $("owErr").textContent = "";
+    // No strategy: a plain trade of your own. With one: it takes its own trades on this instrument.
+    const own = S.strategies.filter((x) => x.status === "active" && !x.auto && x.id !== "manual"), auto = S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => fits(c, sym)) : [];
+    $("owStrat").innerHTML = `<option value="manual">None, I place this trade myself</option>`
+      + (auto.length ? `<optgroup label="Trades by itself">${auto.map((x) => `<option value="auto:${esc(x.id)}">${esc(x.name)}${x.own === "mine" ? " (yours)" : ""}</option>`).join("")}</optgroup>` : "")
+      + (own.length ? `<optgroup label="My trade, tagged with">${own.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>` : "");
+    const shut = marketShut(ex);
+    $("owShut").hidden = !shut; $("owShut").textContent = shut ? `${shut} You can start a strategy now; it waits for the market to open.` : "";
+    delete $("owEnt").dataset.mine; $("owLots").value = 1; $("owLotsTxt").textContent = ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    $("owStrat").onchange();
+    renderOwPrice();
+    if (!$("ow").open) $("ow").showModal();
+    $("owSym").focus({ preventScroll: true }); // the title, not a box, so a phone's keypad stays away until a box is tapped
+  }
+  // Call-Put buys options, so it is offered only on indices that have them, or their futures
+  const isIndex = (sym) => /^(NSE:NIFTY (50|BANK|FIN SERVICE|MID SELECT|NEXT 50)|BSE:(SENSEX|BANKEX)|(NFO|BFO):(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|NIFTYNXT50|SENSEX|BANKEX)\d.*FUT)$/.test(sym);
+  // Red Bar and Call-Put (they have `entry`) are built around Indian market hours
+  const fits = (c, sym) => (isDelta(sym) ? !c.options && !c.entry && !c.frames : !c.options || isIndex(sym));
+  function marketShut(ex) { // the server decides; this only explains it early (it also knows holidays)
+    if (ex === "DELTA") return "";
+    const n = istNow(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes();
+    if (ex === "NSEIX") return (d % 6 && ((m >= 390 && m < 940) || m >= 995)) || (d > 1 && m < 165) ? "" : "GIFT Nifty is closed now."; // 6:30 AM to 3:40 PM, then 4:35 PM to 2:45 AM
+    const [a, z, txt] = ex === "MCX" ? [540, 1410, "9:00 AM to 11:30 PM"] : ex === "CDS" ? [540, 1020, "9:00 AM to 5:00 PM"] : [555, 930, "9:15 AM to 3:30 PM"];
+    return d % 6 && m >= a && m < z ? "" : `The market is closed. New trades open Monday to Friday, ${txt}.`;
+  }
+  const stratName = (id) => (S.strategies.find((x) => x.id === id) || { name: id }).name;
+  const autoPick = () => ($("owStrat").value.startsWith("auto:") ? S.bots.catalog.find((c) => "auto:" + c.id === $("owStrat").value) : null);
+  const IV = { std: "5/15/30 min", "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour" };
+  // A trade's timeframe is "60m", or "60m/5m" when the entry has its own smaller candle
+  const tfText = (iv) => { const [a, b] = String(iv).split("/"); return (IV[a] || a) + (b ? ", entry " + (IV[b] || b) : ""); }, tfShort = (iv) => esc(String(iv).replace("std", "5/15/30m").replace("/", ", entry "));
+  const setOpts = (el, list, keep) => { const h = list.map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join(""), was = el.value; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } if (keep && list.includes(was)) el.value = was; };
+  // Fills the two timeframe boxes (`f` is "ow" or "g") for strategy c. Returns a line that explains the choice.
+  function fillFrames(f, c) {
+    const two = S.bots && S.bots.twoFrames, big = $(f + "Int"), ent = $(f + "Ent"), old = c && c.frames; // old: a server from before Red Bar's timeframes could be chosen
+    $(f + "EntR").hidden = !two || !c;
+    setOpts(big, c ? (old ? ["std"] : c.intervals) : [], true);
+    if (c && big.dataset.of !== c.id) { big.dataset.of = c.id; if (c.entry) big.value = c.intervals[0]; if (c.entry || big.dataset.red) delete ent.dataset.mine; big.dataset.red = c.entry || c.frames || ""; } // Red Bar and Call-Put open on the bot's own setup
+    const mix = big.value === "std", all = Object.keys(IV).slice(1);
+    setOpts(ent, old ? ["1m"] : all.slice(0, all.indexOf(mix ? "5m" : big.value) + 1).reverse(), true);
+    if (!ent.dataset.mine) ent.value = old ? "1m" : (c && c.entry) || big.value; // until someone picks an entry timeframe, it follows the strategy's
+    if (!two || !c || old) return "";
+    const [a, b] = [big, ent].map((x) => IV[x.value].replace(/s$/, "").replace(" ", "-")); // "5-minute"
+    if (c.entry && mix) return ent.value === "1m" ? "This is your bot's own setup, with entry on 1-minute candles. " : `Levels as in your bot. The trade opens when a ${b} candle closes past them, so it comes later than in your bot, and the first stop loss uses ${b} candles. `;
+    if (c.entry) return `Differs from your bot: all three levels come from ${a} candles, and the trade opens when a ${b} candle closes past them. Stop loss and trailing use ${b} candles. The bot's own rules: `;
+    return a === b ? `Signal, entry, stop loss and exits all use ${a} candles. ` : `The signal comes from ${a} candles. The trade opens when a ${b} candle closes with that signal, and its stop loss and exits use ${b} candles. `;
+  }
+  // The bot's own mix with 1-minute entries is called "1m" on the server
+  const framesOf = (f) => { const i = $(f + "Int").value, e = $(f + "Ent").value; return i === "std" && e === "1m" ? { interval: "1m", entry: S.bots.twoFrames ? "1m" : undefined } : { interval: i, entry: S.bots.twoFrames ? e : undefined }; };
+  $("owStrat").onchange = () => {
+    const c = autoPick();
+    document.querySelectorAll("#ow .man").forEach((e) => (e.hidden = !!c || !!e.dataset.no)); document.querySelectorAll("#ow .auto").forEach((e) => (e.hidden = !c));
+    $("owSwap").hidden = !!c; $("owErr").textContent = "";
+    if (!c) return setSide(ow.side);
+    const say = fillFrames("ow", c);
+    $("owLotsTxt").textContent = c.options ? "(option lots)" : ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
+    $("owWhy").textContent = `${say}${c.rules} It decides buy or sell and moves its own stop loss. The first trade comes at its next signal, not straight away.`;
+    $("owH").className = "ow-h AUTO"; $("owGo").className = "btn solid"; $("owGo").textContent = "Start strategy";
+  };
+  ["owEnt", "gEnt"].forEach((id) => $(id).addEventListener("change", () => { $(id).dataset.mine = "1"; }));
+  $("owInt").onchange = $("owEnt").onchange = () => $("owStrat").onchange();
+  // Used by the order window and by the Algo page
+  async function startAlgo(c, { sym, lot, exp }, { interval, entry }, lots) {
+    if (!Number.isInteger(lots) || lots < 1 || lots > 100) throw new Error("Lots must be a whole number from 1 to 100.");
+    const [ex, ts] = sym.split(":");
+    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA") exp = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || exp; // it must close before a future expires
+    await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: sym, interval, entry, lots, lot, expiry: exp || null } });
+    loadBots(); toast(`${c.name} started on ${ts}, ${tfText(entry && entry !== interval ? interval + "/" + entry : interval)}. It trades at its next signal.${S.view === "algo" ? "" : " See it on the Algo page."}`);
+  }
+  async function startStrategy(c) {
+    $("owGo").disabled = true; $("owErr").textContent = "";
+    try { await startAlgo(c, ow, framesOf("ow"), Number($("owLots").value)); closeOrder(); } catch (err) { $("owErr").textContent = err.message; }
+    $("owGo").disabled = false;
+  }
+  function setSide(side) {
+    ow.side = side;
+    $("owH").className = "ow-h " + side;
+    $("owSwap").textContent = side === "BUY" ? "Switch to Sell" : "Switch to Buy";
+    $("owGo").className = "btn " + (side === "BUY" ? "buy" : "sell"); $("owGo").textContent = side === "BUY" ? "Buy" : "Sell";
+  }
+  function renderOwPrice() {
+    const p = S.prices[ow.sym];
+    $("owLtp").textContent = "LTP " + px(p, ow.sym);
+    const q = Number($("owQty").value) || 0, price = $("owType").value === "LIMIT" ? Number($("owLimit").value) || p : p;
+    $("owVal").textContent = price ? inr(q * price * ow.mult, 0) : "–"; // O7
+  }
+  $("owSwap").onclick = () => setSide(ow.side === "BUY" ? "SELL" : "BUY");
+  $("owType").onchange = () => { const lim = $("owType").value === "LIMIT"; $("owLimit").disabled = !lim; if (lim && !$("owLimit").value && S.prices[ow.sym]) $("owLimit").value = S.prices[ow.sym]; renderOwPrice(); };
+  ["owQty", "owLimit"].forEach((id) => $(id).addEventListener("input", renderOwPrice));
+  $("owCancel").onclick = closeOrder;
+  $("owForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = autoPick(); if (c) return startStrategy(c);
+    const qty = Number($("owQty").value);
+    if (!Number.isInteger(qty) || qty < 1) return ($("owErr").textContent = "Enter a whole-number quantity.");
+    if (qty % ow.lot) return ($("owErr").textContent = `Quantity must be a multiple of the lot size (${ow.lot}).`);
+    $("owGo").disabled = true; $("owErr").textContent = "";
+    try {
+      const r = await api("/orders", { method: "POST", body: {
+        symbol: ow.sym, side: ow.side, qty, lot: ow.lot, otype: $("owType").value, limit: $("owLimit").value || null,
+        sl: $("owSl").value || null, target: $("owTgt").value || null, product: $("owProd").value, strategy: $("owStrat").value, expiry: ow.exp || null } });
+      closeOrder();
+      const o = r.order;
+      toast(o.status === "OPEN" ? `${o.side} ${o.qty} ${o.symbol.split(":")[1]} filled at ${px(o.entry_price, o.symbol)}` : `Limit order placed at ${px(o.limit_price, o.symbol)}`);
+      S.tTab = o.status === "OPEN" ? "open" : "pend";
+      await loadOrders();
+    } catch (err) { $("owErr").textContent = err.message; }
+    $("owGo").disabled = false;
+  });
+
+  // ---------------- Orders, trades and P&L (T1-T4, E1-E3) ----------------
+  async function loadOrders() {
+    if (!S.me) return;
+    try {
+      const [o, s] = await Promise.all([api("/orders"), api("/summary")]);
+      const more = S.summary && S.summary.closed !== s.closed;
+      S.orders = o.orders; S.summary = s;
+      if (S.view === "dash") { if (more) { loadBook(); loadGrowth(); } loadActivity(); }
+      if (more && S.view === "algo") loadAlgo();
+      renderTrades(); renderKpis(); renderAlgo();
+      if (S.chartSym) drawChart();
+    } catch {}
+  }
+  let live = 0; // P&L of the open trades now
+  const rs = (o) => o.mult || 1; // rupees for one point on one unit; not 1 only for crypto
+  const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)) * rs(o); };
+  function renderKpis() {
+    const s = S.summary; if (!s) return;
+    let open = 0, unknown = false;
+    S.orders.filter((o) => o.status === "OPEN").forEach((o) => { const v = livePnl(o); if (v == null) unknown = true; else open += v; });
+    const put = (id, v, txt) => { $(id).textContent = txt ?? signed(v); $(id).className = cls(v); };
+    put("kOpen", open, unknown && !open ? "–" : undefined); put("kBook", s.booked); put("kTot", s.booked + open); put("kDay", s.bookedToday);
+    const n = S.orders.filter((o) => o.status === "OPEN").length;
+    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b> · Paper capital <b>${inr(s.capital, 0)}</b>`;
+    $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "%";
+    $("kN").textContent = s.closed; $("kWL").textContent = s.closed ? `${s.wins} / ${s.closed - s.wins}` : "–";
+    $("kRoi").innerHTML = s.capital > 0 ? `<span class="${cls(s.booked + open)}">${pct(((s.booked + open) / s.capital) * 100)}</span> of your ${inr(s.capital, 0)} paper capital` : "";
+    live = open; if (S.view === "dash") drawGrowth();
+  }
+  $("tTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) { S.tTab = b.dataset.t; renderTrades(); } });
+  // heads: [title, is a number]; rows: {at: attributes, c: [html or [html, class]]}. On phones each row is a card, so cells carry their column's name
+  const tbl = (heads, rows) => `<table class="cards"><thead><tr>${heads.map(([t, n]) => `<th${n ? ' class="n"' : ""}>${t}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((r) => `<tr ${r.at || ""}>${r.c.map((c, k) => { const [h, x] = Array.isArray(c) ? c : [c, ""], [t, n] = heads[k]; return `<td class="${n ? "n " : ""}${k === 0 || !t ? "wide " : ""}${x || ""}" data-l="${t}">${h}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  const sideTag = (o) => `<span class="tag ${o.side === "BUY" ? "g" : "r"}">${o.side}</span>`;
+  // One group per instrument and strategy, in the order of their newest trade. "Manual" counts as a strategy.
+  function groupTrades(list) {
+    const m = new Map(); list.forEach((o) => { const k = pairKey(o); if (!m.has(k)) m.set(k, []); m.get(k).push(o); }); return [...m];
+  }
+  const groupHtml = (k, on, sub, right, body) => { const [st, base] = k.split("|"); return `<div class="tg" data-g="${esc(k)}"><button class="tgh" type="button" aria-expanded="${on}"><span class="ar" aria-hidden="true">›</span><span class="wh"><b>${esc(short(base))}</b> · ${esc(stratName(st))}<small>${sub}</small></span><span class="rt">${right}</span></button>${on ? `<div class="tgb">${body()}</div>` : ""}</div>`; };
+  const tOpen = new Set(), bOpen = new Set(); let tKey = ""; // the groups the user has opened
+  function toggleGroup(e, set, paint) {
+    const h = e.target.closest(".tgh"); if (!h) return; const k = h.parentElement.dataset.g; set.has(k) ? set.delete(k) : set.add(k); paint();
+    const n = [...document.querySelectorAll(`#${e.currentTarget.id} .tg`)].find((x) => x.dataset.g === k); if (n) n.firstElementChild.focus({ preventScroll: true });
+  }
+  function renderTrades() {
+    const open = S.orders.filter((o) => o.status === "OPEN"), pend = S.orders.filter((o) => o.status === "PENDING"), t = $("tTable"), isOpen = S.tTab === "open", list = isOpen ? open : pend;
+    $("nOpen").textContent = open.length; $("nPend").textContent = pend.length;
+    document.querySelectorAll("#tTabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === S.tTab));
+    // The list is rebuilt only when a trade changes; prices are written into it, so nothing moves under a finger or while typing
+    const key = JSON.stringify([S.tTab, [...tOpen], S.strategies.length, list.map((o) => [o.id, o.sl, o.target, o.qty, o.closed_qty, o.entry_price, o.limit_price])]);
+    const typing = t.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+    if (key !== tKey && !typing) {
+      tKey = key;
+      if (!list.length) t.innerHTML = `<p class="empty">${isOpen ? "No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page." : "No pending limit orders. They fill when the price reaches your limit, even if this page is closed."}</p>`;
+      else if (isOpen) t.innerHTML = groupTrades(open).map(([k, l]) => groupHtml(k, tOpen.has(k), `${plural(l.length, "open trade")} <span data-gl="${esc(l.every((o) => o.symbol === baseOf(o)) ? l[0].symbol : "")}"></span>`, `<b data-gp="${esc(k)}"></b>`, () =>
+        tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
+          `<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`,
+          o.bot_id ? px(o.sl, o.symbol) : `<input class="in" data-f="sl" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.target ?? ""}" aria-label="Target">`,
+          `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
+      else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl, o.symbol), px(o.target, o.symbol), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
+    }
+    const put = (el, txt, c) => { if (el.textContent !== txt) el.textContent = txt; if (c != null && el.className !== c) el.className = c; };
+    const live = Object.fromEntries(open.map((o) => [o.id, livePnl(o)])), sum = Object.fromEntries(groupTrades(open).map(([k, l]) => [k, worth(l).v]));
+    t.querySelectorAll("[data-ltp]").forEach((el) => put(el, px(S.prices[el.dataset.ltp], el.dataset.ltp)));
+    t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `· LTP ${px(S.prices[el.dataset.gl], el.dataset.gl)}` : ""));
+    t.querySelectorAll("[data-pnl]").forEach((el) => put(el, signed(live[el.dataset.pnl]), cls(live[el.dataset.pnl])));
+    t.querySelectorAll("[data-gp]").forEach((el) => put(el, signed(sum[el.dataset.gp]), cls(sum[el.dataset.gp])));
+  }
+  const tradeClick = async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const tr = b.closest("[data-id]"), id = +tr.dataset.id, o = S.orders.find((x) => x.id === id);
+    b.disabled = true;
+    try {
+      if (b.dataset.act === "save") { // E2
+        await api("/orders/modify", { method: "POST", body: { id, sl: tr.querySelector('[data-f="sl"]').value || null, target: tr.querySelector('[data-f="target"]').value || null } });
+        toast("Stop loss and target saved."); document.activeElement.blur();
+      } else if (b.dataset.act === "exit") { // E3
+        const r = await api("/orders/exit", { method: "POST", body: { id } });
+        toast(`Exited at ${px(r.order.exit_price, r.order.symbol)}. P&L ${signed(r.order.pnl)}`);
+      } else if (b.dataset.act === "cancel") {
+        await api("/orders/cancel", { method: "POST", body: { id } }); toast("Order cancelled.");
+      } else if (b.dataset.act === "chart" && o) { const from = S.view, y = scrollY; show("term"); showChart(o.symbol, from, y); b.disabled = false; return; }
+      await loadOrders();
+    } catch (err) { toast(err.message, true); }
+    b.disabled = false;
+  };
+  $("tTable").addEventListener("click", (e) => { toggleGroup(e, tOpen, renderTrades); tradeClick(e); }); $("bTable").addEventListener("click", (e) => toggleGroup(e, bOpen, renderBook)); $("gpOpen").addEventListener("click", tradeClick);
+
+  // ---------------- Dashboard: growth of the P&L ----------------
+  // One step per closed trade, oldest first; the last, dashed step adds the open trades at their price now
+  let grow = null, gwKey = "", gwAt = -1; // grow: {o, sum} per closed trade
+  async function loadGrowth() {
+    try {
+      const rows = (await api("/orders?status=closed")).orders.filter((o) => o.status === "CLOSED").sort((a, b) => a.exit_at.localeCompare(b.exit_at) || a.id - b.id);
+      let sum = rows.length >= 900 ? S.summary.booked - rows.reduce((a, o) => a + o.pnl, 0) : 0; // the server sends the newest 1,000; older ones are in the starting value
+      const start = sum; grow = rows.map((o) => ({ o, sum: (sum += o.pnl) })); grow.start = start;
+    } catch { return; }
+    const by = (f) => grow.reduce((a, x) => (!a || f(x.o.pnl, a.pnl) ? x.o : a), null), top = by((a, b) => a > b), low = by((a, b) => a < b), best = top && top.pnl > 0 ? top : null, worst = low && low.pnl < 0 ? low : null, peak = grow.reduce((a, x) => Math.max(a, x.sum), Math.max(0, grow.start));
+    [["kBest", best && best.pnl], ["kWorst", worst && worst.pnl], ["kPeak", grow.length ? peak : null]].forEach(([id, v]) => { $(id).textContent = v == null ? "–" : signed(v); $(id).className = v == null ? "" : cls(v); });
+    gwKey = ""; drawGrowth();
+  }
+  const compact = (v) => (v < 0 ? "−" : "") + "₹" + (Math.abs(v) >= 1e7 ? +(Math.abs(v) / 1e7).toFixed(2) + "Cr" : Math.abs(v) >= 1e5 ? +(Math.abs(v) / 1e5).toFixed(2) + "L" : Math.abs(v) >= 1e4 ? +(Math.abs(v) / 1e3).toFixed(1) + "k" : (+Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0)).toLocaleString("en-IN"));
+  let gwPts = [];
+  function drawGrowth() {
+    const box = $("gwBox"); if (!grow || S.view !== "dash") return;
+    const nOpen = S.orders.filter((o) => o.status === "OPEN").length, W = Math.max(260, box.clientWidth), H = innerWidth <= 700 ? 200 : 236, key = [grow.length, nOpen, live.toFixed(2), W, H].join();
+    if (key === gwKey) return; gwKey = key;
+    $("gwNote").textContent = grow.length ? grow.start ? `Latest ${grow.length.toLocaleString("en-IN")} trades` : `Since ${dayOf(istDay(new Date(grow[0].o.exit_at)))}` : "";
+    if (!grow.length && !nOpen) { gwPts = []; hideTip(); box.innerHTML = `<p>Your growth line starts with your first trade.</p>`; return; }
+    const v = [grow.start, ...grow.map((x) => x.sum)], n = v.length + (nOpen ? 1 : 0), end = v[v.length - 1] + (nOpen ? live : 0), all = nOpen ? [...v, end] : v;
+    let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi === lo) hi = lo + 1;
+    // round steps, so the lines read ₹0, ₹500, ₹1,000
+    const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].find((k) => k * mag >= raw) * mag; lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const pl = 52, pr = 16, pt = 30, pb = 24, X = (i) => pl + (i * (W - pl - pr)) / Math.max(1, n - 1), Y = (y) => pt + ((hi - y) / (hi - lo)) * (H - pt - pb), c = end < 0 ? "var(--down)" : "var(--up)", gap = (W - pl - pr) / Math.max(1, n - 1);
+    let g = "";
+    for (let y = lo; y <= hi + step / 2; y += step) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--ln)"${Math.abs(y) < step / 2 ? ' stroke-width="1.5"' : ""}/><text x="${pl - 8}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--mu)">${compact(Math.abs(y) < step / 1e6 ? 0 : y)}</text>`;
+    const line = v.map((y, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join(""), L = v.length - 1;
+    g += `<path d="${line}L${X(L)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="${c}" opacity=".1"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (nOpen) g += `<line x1="${X(L)}" y1="${Y(v[L])}" x2="${X(n - 1)}" y2="${Y(end)}" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/>`;
+    // a dot for each trade while they fit; with more trades, only the best and the worst
+    let bi = -1, wi = -1; grow.forEach((x, i) => { if (x.o.pnl > 0 && (bi < 0 || x.o.pnl > grow[bi].o.pnl)) bi = i; if (x.o.pnl < 0 && (wi < 0 || x.o.pnl < grow[wi].o.pnl)) wi = i; });
+    grow.forEach((x, i) => { if (gap >= 11 || i === bi || i === wi) g += `<circle cx="${X(i + 1)}" cy="${Y(x.sum)}" r="4.5" fill="${x.o.pnl < 0 ? "var(--down)" : x.o.pnl > 0 ? "var(--up)" : "var(--mu)"}" stroke="var(--cd)" stroke-width="2"/>`; });
+    const lab = (x, y, t) => `<text x="${x}" y="${Math.max(12, y)}" text-anchor="${x > W - 70 ? "end" : x < pl + 60 ? "start" : "middle"}" font-size="12" font-weight="600" fill="var(--tx)" stroke="var(--cd)" stroke-width="3" paint-order="stroke">${t}</text>`;
+    if (bi >= 0 && X(n - 1) - X(bi + 1) > 90) g += lab(X(bi + 1), Y(grow[bi].sum) - 11, "Best " + signed(grow[bi].o.pnl));
+    g += `<circle cx="${X(n - 1)}" cy="${Y(end)}" r="5.5" fill="${c}" stroke="var(--cd)" stroke-width="2"/>` + lab(X(n - 1), end < all[n - 2] && Y(end) + 20 < H - pb ? Y(end) + 20 : Y(end) - 12, signed(end));
+    const day = (o) => new Date(o.exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+    if (grow.length) g += `<text x="${pl}" y="${H - 6}" font-size="11" fill="var(--mu)">${day(grow[0].o)}</text>`;
+    g += `<text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--mu)">${nOpen ? "Now" : day(grow[grow.length - 1].o)}</text><line id="gwX" y1="${pt}" y2="${H - pb}" stroke="var(--mu)" stroke-opacity=".5" visibility="hidden"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Growth of your P&amp;L over ${plural(grow.length, "closed trade")}. Now ${signed(end)}.">${g}</svg>`;
+    gwPts = all.map((y, i) => ({ x: X(i), y: Y(y), sum: y, o: i ? (grow[i - 1] || {}).o : null, now: nOpen && i === n - 1 }));
+    if (gwAt >= 0) showTip(Math.min(gwAt, gwPts.length - 1));
+  }
+  function hideTip() { gwAt = -1; $("gwTip").hidden = true; const l = $("gwX"); if (l) l.setAttribute("visibility", "hidden"); }
+  function showTip(i) {
+    const q = gwPts[i], t = $("gwTip"), box = $("gwBox"), l = $("gwX"); if (!q) return hideTip(); if (!q.o && !q.now) return hideTip(); gwAt = i;
+    const put = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; t.append(e); };
+    t.textContent = ""; put("b", signed(q.now ? live : q.o.pnl));
+    if (!q.now) put("div", `${short(q.o.symbol)} · ${stratName(q.o.strategy)}`);
+    put("div", q.now ? "Open trades now" : `${q.o.exit_reason || "Closed"}, ${dIST(q.o.exit_at)}`); put("div", `Total then ${signed(q.sum)}`.replace("then", q.now ? "now" : "after it"));
+    l.setAttribute("x1", q.x); l.setAttribute("x2", q.x); l.setAttribute("visibility", "visible"); t.hidden = false;
+    const W = box.clientWidth, w = t.offsetWidth; t.style.left = box.offsetLeft + Math.max(0, Math.min(W - w, q.x > W / 2 ? q.x - w - 12 : q.x + 12)) + "px"; t.style.top = box.offsetTop + (q.y > box.clientHeight / 2 ? 4 : box.clientHeight - t.offsetHeight - 26) + "px";
+  }
+  $("gwBox").tabIndex = 0;
+  ["pointermove", "pointerdown"].forEach((n) => $("gwBox").addEventListener(n, (e) => { if (!gwPts.length) return; const x = e.clientX - $("gwBox").getBoundingClientRect().left; let b = 0; gwPts.forEach((q, i) => { if (Math.abs(q.x - x) < Math.abs(gwPts[b].x - x)) b = i; }); showTip(b); }));
+  ["pointerleave", "blur"].forEach((n) => $("gwBox").addEventListener(n, (e) => { if (n === "blur" || e.pointerType === "mouse") hideTip(); }));
+  $("gwBox").addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === "Escape") hideTip(); if (!d || !gwPts.length) return; e.preventDefault(); showTip(Math.max(1, Math.min(gwPts.length - 1, gwAt < 0 ? gwPts.length - 1 : gwAt + d))); });
+  document.addEventListener("pointerdown", (e) => { if (!$("gwBox").contains(e.target)) hideTip(); });
+  addEventListener("resize", () => drawGrowth());
+
+  // ---------------- Dashboard: activity ----------------
+  let acts = [], acAll = false, acKey = "";
+  async function loadActivity() { try { acts = (await api("/activity")).events || []; } catch { return; } renderActivity(); }
+  function renderActivity() {
+    const mine = S.bots ? S.bots.bots.filter((b) => b.enabled && b.following).length : 0; $("acRun").textContent = plural(mine, "algo") + " running"; $("acRun").className = "tag" + (mine ? " dot g" : "");
+    const n = acAll || !matchMedia("(max-width:700px)").matches ? 30 : 8, key = [n, acts.length, acts[0] && acts[0].at + acts[0].text].join("|"); $("acMore").hidden = acts.length <= n;
+    if (key === acKey) return; acKey = key;
+    $("acList").innerHTML = acts.slice(0, n).map((a) => {
+      const t = a.text.replace(/\b(NSE|BSE|NFO|BFO|MCX|CDS|DELTA):/g, ""), pl = / closed at .*P&L ([+−-]?)([\d.,]+)/.exec(t), zero = pl && !Number(pl[2].replace(/,/g, "")), k = pl ? "EXIT" : /^Limit order .* expired/.test(t) ? "EXPIRED" : /^Cancelled/.test(t) ? "CANCEL" : /^Changed/.test(t) ? "CHANGE" : / placed$/.test(t) ? "ORDER" : /: booked /.test(t) ? "PART" : (/\b(BUY|SELL)\b/.exec(t) || ["", "INFO"])[1];
+      const c = pl && !zero ? (/[−-]/.test(pl[1]) ? "l" : "w") : "";
+      return `<div class="acr ${c}"><time>${istDay(new Date(a.at)) === istDay() ? tIST(a.at).slice(0, 5) : dIST(a.at)}</time><b class="${k === "BUY" || c === "w" ? "up" : k === "SELL" || c === "l" ? "down" : ""}">${k}</b><span>${esc(k === "BUY" || k === "SELL" ? t.replace(k + " ", "") : t.replace(/^(Cancelled|Changed) /, ""))}</span></div>`;
+    }).join("") || `<p class="empty">Nothing yet. Every order, exit and change shows here.</p>`;
+  }
+  $("acMore").onclick = () => { acAll = true; renderActivity(); };
+
+  // ---------------- Trade book (T5) ----------------
+  let bookRows = [];
+  ["bFrom", "bTo", "bStrat", "bAll"].forEach((id) => $(id).addEventListener("change", loadBook));
+  async function loadBook() {
+    if (!$("bFrom").value) { const d = new Date(Date.now() - 7 * 864e5); $("bFrom").value = istDay(d); $("bTo").value = istDay(); }
+    const pick = $("bStrat").value;
+    $("bStrat").innerHTML = `<option value="">All</option>` + S.strategies.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    $("bStrat").value = pick;
+    const q = new URLSearchParams({ from: $("bFrom").value, to: $("bTo").value });
+    if ($("bStrat").value) q.set("strategy", $("bStrat").value);
+    q.set("status", "closed");
+    if ($("bAll").value) q.set("scope", "all");
+    try { bookRows = (await api("/orders?" + q)).orders.filter((o) => o.status === "CLOSED").sort((a, b) => b.exit_at.localeCompare(a.exit_at)); } catch (e) { toast(e.message, true); bookRows = []; }
+    renderBook();
+  }
+  const phone = matchMedia("(max-width:700px)"); phone.addEventListener("change", () => renderBook());
+  // Phones: the group's name is not repeated in its trades, only what differs (an option's own name, say)
+  function tradeLines(l, everyone) {
+    const days = new Map(); l.forEach((o) => { const d = istDay(new Date(o.exit_at)); if (!days.has(d)) days.set(d, []); days.get(d).push(o); });
+    return [...days.values()].map((t) => {
+      const sum = t.reduce((a, o) => a + o.pnl, 0);
+      return `<div class="cd"><span>${new Date(t[0].exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" })}</span>${days.size > 1 ? `<span class="${cls(sum)}">${signed(sum)}</span>` : ""}</div>` + t.map((o) =>
+        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small>${[
+          tIST(o.exit_at), everyone && esc(o.user_name), o.symbol !== baseOf(o) && esc(short(o.symbol)), "Qty " + o.qty, o.tf && tfShort(o.tf), esc(o.exit_reason)].filter(Boolean).join(" · ")}</small></div>`).join("");
+    }).join("");
+  }
+  function renderBook() {
+    const everyone = !!$("bAll").value, total = bookRows.reduce((a, o) => a + o.pnl, 0);
+    $("bTable").innerHTML = (groupTrades(bookRows).map(([k, l]) => {
+      const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
+      return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () => phone.matches ? tradeLines(l, everyone) :
+        tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
+          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
+    }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
+  }
+  $("bExport").onclick = () => {
+    const cols = ["id", "created_at", "user_name", "symbol", "side", "qty", "product", "otype", "limit_price", "sl", "target", "strategy", "tf", "status", "entry_price", "entry_at", "exit_price", "exit_at", "exit_reason", "mult", "pnl"];
+    const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = [cols.join(","), ...bookRows.map((o) => cols.map((c) => q(o[c])).join(","))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `trustalpha-trades-${$("bFrom").value}-to-${$("bTo").value}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  // ---------------- Strategies (S1, S2) ----------------
+  async function loadStrategies() {
+    try { const r = await api("/strategies"); S.strategies = r.strategies; S.detail = r.detail || null; } catch {}
+  }
+  async function loadBots() {
+    try { S.bots = await api("/bots"); S.botsErr = ""; } catch (e) { S.botsErr = e.message; } // what was loaded before stays on the page
+    renderBots(); renderAlgoForm();
+  }
+  const failed = (what, why) => `<tbody><tr><td class="empty" style="white-space:normal">Couldn't load ${what}. ${esc(why)}<br><button class="btn sm" data-again type="button" style="margin-top:10px">Try again</button></td></tr></tbody>`;
+  const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.name || b.strategy }).name;
+  // S3-S5: what each strategy is doing now, and whether it trades in my account
+  function renderBots() {
+    const t = $("sBots"), warn = $("sWarn");
+    if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
+    $("sCount").textContent = "";
+    if (!S.bots) { warn.hidden = true; t.innerHTML = failed("your algos", S.botsErr); return; }
+    const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
+    const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval.split("/").pop()) + 6) * 6e4);
+    const why = !S.connected ? (S.bots.bots.some((b) => b.following && isDelta(b.symbol)) ? "Crypto strategies are running. The others are waiting: Zerodha is not connected today." : "Strategies are waiting: Zerodha is not connected today.") : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
+    const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
+    const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
+    warn.hidden = !why; warn.textContent = why; $("sCount").textContent = inUse.length ? String(inUse.length) : "";
+    t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+        <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
+        <td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.entry, b.trading)}</td><td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
+        <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
+          ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Stop</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
+        : `<tr><td colspan="7" class="empty">No algo is running for you. Start one below.</td></tr>`) + "</tbody>";
+  }
+  $("sBots").addEventListener("click", async (e) => {
+    if (e.target.closest("[data-again]")) return loadBots();
+    if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
+    b.disabled = true;
+    try {
+      await api("/bots/follow", { method: "POST", body: { id: +tr.dataset.id, on, lots: on ? lots : 1 } });
+      toast(b.dataset.f === "off" ? "Stopped. It opens no new trades in your account." : `${b.dataset.f === "on" ? "Turned on" : "Saved"}: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
+      await loadBots();
+    } catch (err) { toast(err.message, true); }
+    b.disabled = false;
+  });
+  // The algo form: index or stock, strategy, timeframe, lots
+  let ga = null; // the instrument picked: {sym, lot, exp}
+  const algoList = () => (S.bots && S.bots.canStart ? S.bots.catalog.filter((c) => !ga || fits(c, ga.sym)) : []);
+  function renderAlgoForm() {
+    const list = algoList(), was = $("gStrat").value, ids = list.map((c) => c.id).join();
+    if ($("gStrat").dataset.ids !== ids) {
+      $("gStrat").dataset.ids = ids;
+      $("gStrat").innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.own === "mine" ? " (yours)" : ""}</option>`).join("");
+      if (list.some((c) => c.id === was)) $("gStrat").value = was;
+    }
+    $("gGo").disabled = !list.length;
+    const c = list.find((x) => x.id === $("gStrat").value), say = fillFrames("g", c);
+    $("gLotTxt").textContent = c && c.options ? "(option lots)" : ga && ga.lot > 1 ? `(1 lot = ${ga.lot})` : "";
+    const open = !!$("gWhy").querySelector("details[open]");
+    $("gWhy").innerHTML = c ? `<p>${esc(say)}The first trade comes at its next signal while the market is open.</p><details${open ? " open" : ""} style="margin-top:8px"><summary class="lnk" style="display:inline-block">Rules of ${esc(c.name)}</summary><p style="margin-top:8px">${esc(c.rules)}</p></details>` : S.bots ? "No strategy fits this one." : "The strategies haven't loaded yet.";
+  }
+  $("gStrat").onchange = $("gInt").onchange = $("gEnt").onchange = renderAlgoForm;
+  const algoErr = (t) => { $("gErr").textContent = t; $("gErr").hidden = !t; };
+  finder("gQ", "gEx", "gRes", (it) => {
+    const sym = it.ex + ":" + it.s; saveMeta(sym, it); ga = { sym, lot: it.lot, exp: it.exp || null };
+    $("gQ").value = it.s; algoErr(""); renderAlgoForm();
+  }, { keep: (it) => !isOpt(it) && kindOf(it) !== "Bond" && it.ex !== "NSEIX", none: (t) => (t.startsWith("GIFT") ? "GIFT Nifty is price and chart only. An algo can trade NIFTY 50 or its future." : ""), onType: () => { ga = null; } });
+  $("gEx").addEventListener("change", () => { ga = null; });
+  $("gForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); algoErr("");
+    if (!ga) return algoErr("Search for an index, stock, commodity or crypto and pick it from the list.");
+    const c = algoList().find((x) => x.id === $("gStrat").value); if (!c) return;
+    $("gGo").disabled = true;
+    try { await startAlgo(c, ga, framesOf("g"), Number($("gLots").value)); } catch (err) { algoErr(err.message); }
+    $("gGo").disabled = false;
+  });
+  // Algo totals, live trades and history, for this account
+  const tagOf = (o) => `${esc(stratName(o.strategy))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`;
+  function renderAlgo() {
+    if (S.view !== "algo") return;
+    const mine = S.orders.filter((o) => o.bot_id), open = mine.filter((o) => o.status === "OPEN"), today = istDay();
+    let live = 0, unknown = false; open.forEach((o) => { const v = livePnl(o); if (v == null) unknown = true; else live += v; });
+    const t = S.strategies.filter((x) => x.auto).reduce((a, x) => ({ n: a.n + x.trades, w: a.w + x.wins, p: a.p + x.pnl }), { n: 0, w: 0, p: 0 });
+    const day = mine.reduce((a, o) => a + (o.status === "CLOSED" && istDay(new Date(o.exit_at)) === today ? o.pnl : 0), 0);
+    const put = (id, v, txt) => { $(id).textContent = txt || signed(v); $(id).className = cls(v); };
+    put("gTot", t.p + live); put("gOpen", live, unknown && !live ? "–" : ""); put("gDay", day); put("gBook", t.p);
+    $("gWin").textContent = t.n ? `${Math.round((t.w / t.n) * 1000) / 10}% (${t.w}/${t.n})` : "–";
+    renderHoldings();
+  }
+  // Holdings and history: one row per index or stock and strategy. A row opens all trades of that pair.
+  const baseOf = (o) => o.base || o.symbol, pairKey = (o) => o.strategy + "|" + baseOf(o), short = (sym) => sym.split(":")[1];
+  const pct = (v) => (v == null || !isFinite(v) ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%");
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  // Rows are updated in place, so a click is never lost while prices change
+  function setRows(box, rows, empty) {
+    if (!rows.length) { if (box.dataset.empty !== empty) { box.innerHTML = `<p class="empty" style="padding:26px 18px;text-align:center;color:var(--mu)">${empty}</p>`; box.dataset.empty = empty; } return; }
+    if (box.dataset.empty) { box.innerHTML = ""; delete box.dataset.empty; }
+    const old = new Map([...box.children].map((e) => [e.dataset.k, e]));
+    rows.forEach((r, i) => {
+      let el = old.get(r.k); old.delete(r.k);
+      if (!el) { el = document.createElement("div"); el.className = "hr"; el.dataset.k = r.k; if (r.id) el.dataset.id = r.id; if (r.pair) el.dataset.pair = r.pair; el.innerHTML = (r.pair ? `<button class="hb" type="button"></button>` : `<div class="hb"></div>`) + (r.acts || ""); }
+      const hb = el.firstElementChild; if (hb.dataset.h !== r.html) { hb.innerHTML = r.html; hb.dataset.h = r.html; }
+      if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    });
+    old.forEach((e) => e.remove());
+  }
+  const row3 = (l1, l2, l3, r1, r2, r3) => `<div class="ln"><small>${l1}</small>${r1}</div><div class="ln"><b>${l2}</b>${r2}</div><div class="ln"><small>${l3}</small><small>${r3}</small></div>`;
+  const ltpOf = (sym) => { const c = chg(sym); return `LTP <i>${px(S.prices[sym], sym)}</i>${c ? ` <span class="${cls(c.abs)}">(${pct(c.pct)})</span>` : ""}`; };
+  const money = (v) => `<b class="${cls(v)}">${signed(v)}</b>`, tiny = (v, t) => `<small class="${cls(v)}">${t || "&nbsp;"}</small>`;
+  const left = (o) => o.qty - (o.closed_qty || 0);
+  // P&L of open trades, or null when a price is missing; cost is what the trades were opened for
+  function worth(list) { const v = list.map(livePnl), cost = list.reduce((a, o) => a + o.entry_price * o.qty * rs(o), 0); return v.includes(null) ? { v: null, p: null } : { v: v.reduce((a, x) => a + x, 0), p: (v.reduce((a, x) => a + x, 0) / cost) * 100 }; }
+  const openAlgo = () => S.orders.filter((o) => o.bot_id && o.status === "OPEN");
+  function pairStats(st, base) { // closed trades, all time; the server counts them all, the list on this page is limited
+    if (S.detail) return S.detail.filter((d) => d.strategy === st && d.symbol === base).reduce((a, d) => ({ n: a.n + d.trades, w: a.w + d.wins, p: a.p + (d.pnl || 0) }), { n: 0, w: 0, p: 0 });
+    return hist.filter((o) => o.strategy === st && baseOf(o) === base).reduce((a, o) => ({ n: a.n + 1, w: a.w + (o.pnl > 0), p: a.p + o.pnl }), { n: 0, w: 0, p: 0 });
+  }
+  let gTab = "open", pair = null, pairRows = [], histAll = false;
+  function renderHoldings() {
+    const open = openAlgo(), groups = new Map();
+    open.forEach((o) => { const k = pairKey(o); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    $("gnOpen").textContent = groups.size;
+    let acc = S.summary ? S.summary.booked : 0; S.orders.forEach((o) => { if (o.status === "OPEN") acc += livePnl(o) || 0; });
+    $("gAcc").textContent = signed(acc); $("gAcc").className = cls(acc); $("gAccPct").textContent = S.summary && S.summary.capital ? pct((acc / S.summary.capital) * 100) : ""; $("gAccPct").className = cls(acc);
+    if (pair) return renderPair();
+    if (gTab === "open") return setRows($("gRows"), [...groups].map(([k, l]) => {
+      const o = l[0], one = l.every((x) => x.symbol === o.symbol && x.side === o.side), q = l.reduce((a, x) => a + left(x), 0), inv = l.reduce((a, x) => a + x.entry_price * left(x), 0), w = worth(l);
+      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(inv / q, o.symbol)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
+        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? ` · ${esc(short(o.symbol))}` : ""}<br>Invested <i>${isDelta(o.symbol) ? inr(inv * rs(o)) : px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
+    }), "No algo trade is open now.");
+    const done = new Map(); hist.forEach((o) => { const k = pairKey(o); if (!done.has(k)) done.set(k, o); }); // newest trade first
+    setRows($("gRows"), [...done].map(([k, o]) => { const s = pairStats(o.strategy, baseOf(o));
+      return { k: "h" + k, pair: k, html: row3(`<i>${plural(s.n, "trade")}</i> &nbsp;•&nbsp; Won <i>${s.w}</i>`, esc(short(baseOf(o))), esc(stratName(o.strategy)), tiny(0, `Win rate ${s.n ? Math.round((s.w / s.n) * 100) : 0}%`), money(Math.round(s.p * 100) / 100), `Last ${dIST(o.exit_at)}`) };
+    }), "No algo trade has closed yet.");
+  }
+  function renderPair() {
+    const open = openAlgo().filter((o) => pairKey(o) === pair.k), w = worth(open), s = pairStats(pair.st, pair.base), booked = Math.round(s.p * 100) / 100, live = open.length ? w.v : 0;
+    const put = (id, v) => { $(id).textContent = signed(v); $(id).className = cls(v); };
+    $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
+    put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
+    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(tfText(o.tf)) + " · " : "");
+    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol)),
+      acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
+    const rows = histAll ? pairRows : pairRows.slice(0, 20);
+    $("gpTxt").textContent = s.n ? plural(s.n, "trade") + (pairRows.length && pairRows.length < s.n && pairRows.length >= 1000 ? `, latest ${pairRows.length} shown` : "") : "";
+    $("gMoreR").hidden = histAll || pairRows.length <= 20; $("gMore").textContent = `Show all ${pairRows.length}`;
+    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), "") })), "No trade has closed yet.");
+  }
+  async function loadPair() {
+    const p = pair, pick = (l) => l.filter((o) => o.bot_id && o.status === "CLOSED" && pairKey(o) === p.k).sort((a, b) => b.exit_at.localeCompare(a.exit_at));
+    pairRows = pick(hist);
+    if (hist.length >= 1000 || !hist.length) try { const r = await api(`/orders?status=closed&algo=1&strategy=${encodeURIComponent(p.st)}`); if (pair === p) pairRows = pick(r.orders); } catch (e) { toast(e.message, true); }
+    if (pair === p) renderHoldings();
+  }
+  let mainY = 0;
+  function openPair(st, base) {
+    pair = { st, base, k: st + "|" + base }; histAll = false; mainY = scrollY;
+    ["gpOpen", "gpHist"].forEach((id) => { $(id).innerHTML = ""; delete $(id).dataset.empty; });
+    history.pushState({ pair: 1 }, ""); $("gMain").hidden = true; $("gPair").hidden = false; scrollTo(0, 0); $("gpSym").focus({ preventScroll: true });
+    loadPair();
+  }
+  function closePair(back) {
+    if (!pair) return;
+    pair = null; $("gPair").hidden = true; $("gMain").hidden = false; renderAlgo();
+    if (back) scrollTo(0, mainY);
+  }
+  $("gBack").onclick = () => (history.state && history.state.pair ? history.back() : closePair(true));
+  $("gTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-g]"); if (!b) return; gTab = b.dataset.g; $("gTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); renderHoldings(); });
+  $("gRows").addEventListener("click", (e) => { const el = e.target.closest(".hr"); if (!el) return; const k = el.dataset.pair, i = k.indexOf("|"); openPair(k.slice(0, i), k.slice(i + 1)); });
+  let hist = [];
+  async function loadAlgo() {
+    try {
+      const [o] = await Promise.all([api("/orders?status=closed&algo=1"), loadStrategies()]);
+      hist = o.orders.filter((x) => x.bot_id && x.status === "CLOSED").sort((a, b) => b.exit_at.localeCompare(a.exit_at));
+      if (pair) loadPair(); renderAlgo();
+    } catch (e) { toast(e.message, true); }
+  }
+  $("gMore").onclick = () => { histAll = true; renderPair(); };
+  // Results: one line per strategy, then one per index or stock and timeframe it traded
+  let R = null; const rulesOpen = new Set();
+  async function loadResults() {
+    const q = new URLSearchParams(), days = $("sWhen").value;
+    if (days) q.set("from", istDay(new Date(Date.now() - (days - 1) * 864e5)));
+    if ($("sWho").value) q.set("scope", "all");
+    try { const r = await api("/strategies?" + q); R = r; if (!$("sWho").value) S.strategies = r.strategies; renderResults(); } catch (e) { if (R) toast(e.message, true); else $("sTable").innerHTML = failed("the strategies", e.message); }
+  }
+  function renderResults() {
+    const { strategies, detail } = R;
+    $("sWhen").hidden = !detail; // an older server has totals only
+    const sum = (l) => l.reduce((a, x) => ({ trades: a.trades + x.trades, wins: a.wins + x.wins, pnl: a.pnl + (x.pnl || 0), open: a.open + x.open }), { trades: 0, wins: 0, pnl: 0, open: 0 });
+    const cells = (x) => `<td class="n">${x.trades ? Math.round((x.wins / x.trades) * 100) + `%<small class="mute ph">${x.wins} of ${x.trades}</small>` : "–"}</td><td class="n">${x.wins}</td><td class="n">${x.trades - x.wins}</td><td class="n">${x.open || 0}</td><td class="n ${cls(x.pnl)}">${signed(Math.round(x.pnl * 100) / 100)}</td>`;
+    const rows = strategies.map((s) => { const parts = detail ? detail.filter((d) => d.strategy === s.id).sort((a, b) => b.pnl - a.pnl) : []; return { s, parts, t: detail ? sum(parts) : s }; })
+      .sort((a, b) => (b.t.trades > 0) - (a.t.trades > 0) || (b.t.open > 0) - (a.t.open > 0) || b.t.pnl - a.t.pnl);
+    $("sTable").innerHTML = `<thead><tr><th>Strategy</th><th class="n">Win rate</th><th class="n">Won</th><th class="n">Lost</th><th class="n">Open now</th><th class="n">P&amp;L</th></tr></thead><tbody>` +
+      rows.map(({ s, parts, t }) => `<tr class="sg"><td>${esc(s.name)}<button class="lnk" type="button" data-rules="${esc(s.id)}" aria-expanded="${rulesOpen.has(s.id)}">${rulesOpen.has(s.id) ? "Hide rules" : "Rules"}</button></td>${cells(t)}</tr>` +
+        (rulesOpen.has(s.id) ? `<tr><td colspan="6" style="white-space:normal;color:var(--mu)">${esc(s.rules)}</td></tr>` : "") +
+        parts.map((d) => `<tr><td class="sub">${esc(d.symbol.split(":")[1])}${d.tf ? ` <small class="mute">${esc(tfText(d.tf))}</small>` : ""}</td>${cells(d)}</tr>`).join("")).join("") + "</tbody>";
+  }
+  $("sTable").addEventListener("click", (e) => { if (e.target.closest("[data-again]")) return loadResults(); const b = e.target.closest("[data-rules]"); if (!b) return; const id = b.dataset.rules; if (!rulesOpen.delete(id)) rulesOpen.add(id); renderResults(); });
+  $("sWhen").onchange = $("sWho").onchange = loadResults;
+
+  // ---------------- Strategies people write in plain words ----------------
+  let draft = null; // what the server understood: { spec, lines, ... }, with the text it came from
+  const rulesList = (lines) => `<dl class="rl">${lines.map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.text)}</dd>`).join("")}</dl>`;
+  const noteList = (title, list) => (list.length ? `<div class="note"><b>${title}</b><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
+  const cuErr = (t) => { $("cuErr").textContent = t; $("cuErr").hidden = !t; };
+  async function loadCustom() {
+    let r; try { r = await api("/my-strategies"); } catch { r = {}; }
+    const ready = Array.isArray(r.strategies); // an older server does not know this address
+    $("cuRead").disabled = !ready || !r.ai;
+    cuErr(!ready ? "This works after the new server code is in Cloudflare." : r.ai ? "" : S.me.role === "admin" ? "One step left: in Cloudflare, add a Workers AI binding named AI to your Worker." : "The admin still has to connect the AI that reads strategies.");
+    const list = r.strategies || []; $("cuListCard").hidden = !list.length;
+    $("cuList").innerHTML = list.map((c) => `<div class="cs" data-id="${esc(c.id)}">
+      <div class="row"><b>${esc(c.name)}</b><span class="tag ${c.shared ? "g" : ""}">${c.shared ? "For everyone" : c.mine ? "Only you" : "Private"}</span>${c.mine ? "" : `<small class="mute">by ${esc(c.owner)}</small>`}</div>
+      <details><summary class="lnk" style="display:inline-block">Rules</summary>${c.text ? `<p style="margin:10px 0 4px"><q>${esc(c.text)}</q></p>` : ""}${rulesList(c.lines)}</details>
+      <div class="row">${c.mine || c.shared ? `<button class="btn sm solid" data-c="use" type="button">Use in Algo</button>` : ""}${S.me.role === "admin" ? `<button class="btn sm" data-c="share" data-on="${c.shared ? 1 : 0}" type="button">${c.shared ? "Make private again" : "Add for everyone"}</button>` : ""}${c.mine || S.me.role === "admin" ? `<button class="btn sm" data-c="del" type="button">Delete</button>` : ""}</div></div>`).join("");
+  }
+  $("cuForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); cuErr(""); draft = null; $("cuOut").hidden = true;
+    const text = $("cuText").value.trim(), b = $("cuRead"); b.disabled = true; b.textContent = "Reading… this can take up to a minute";
+    try {
+      const r = await api("/my-strategies/read", { method: "POST", body: { text } });
+      if (!r.understood) {
+        $("cuOut").innerHTML = noteList("I couldn't turn this into rules:", r.problems) + `<p class="mute" style="font-size:14px">Change the text above and read it again.</p>`;
+      } else {
+        r.unused = r.unused.filter((x) => !r.missing.some((m) => m.includes(x))); // already named above it
+        draft = { ...r, text };
+        const fix = r.missing.length || r.unused.length;
+        $("cuOut").innerHTML = `<h3>This is how I understood it</h3>${rulesList(r.lines)}`
+          + noteList("Not included, because the desk can't do it:", r.missing)
+          + (r.unused.length ? noteList("Please check. These numbers from your text are in none of the rules:", r.unused) : "")
+          + noteList("I assumed:", r.assumptions)
+          + (r.volume ? noteList("Good to know:", ["It uses volume, which an index doesn't have. Run it on a stock or a future."]) : "")
+          + `<div class="row"><label>Name<input id="cuName" maxlength="60" value="${esc(r.name)}"></label><button class="btn solid" id="cuSave" type="button">${fix ? "Save it without these" : "These rules are right, save it"}</button></div>
+          <p class="err" id="cuSaveErr" aria-live="polite" hidden></p><p class="mute" style="font-size:13px">Something wrong? Change the text above and read it again. Saving doesn't start any trade.</p>`;
+        $("cuSave").onclick = saveCustom;
+      }
+      $("cuOut").hidden = false; $("cuOut").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (err) { cuErr(err.message); }
+    b.disabled = false; b.textContent = "Read my strategy";
+  });
+  $("cuText").addEventListener("input", () => { if (draft) { draft = null; $("cuOut").hidden = true; } }); // the rules shown always belong to the text shown
+  async function saveCustom() {
+    if (!draft) return;
+    const b = $("cuSave"), err = $("cuSaveErr"); b.disabled = true; err.hidden = true;
+    try {
+      await api("/my-strategies", { method: "POST", body: { name: $("cuName").value, text: draft.text, spec: draft.spec } });
+      draft = null; $("cuText").value = ""; $("cuOut").hidden = true;
+      toast("Saved. Start it with Use in Algo."); loadCustom(); loadBots(); loadResults();
+    } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; }
+  }
+  $("cuList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-c]"); if (!b) return;
+    const id = b.closest(".cs").dataset.id, name = b.closest(".cs").querySelector("b").textContent;
+    if (b.dataset.c === "use") { await loadBots(); show("algo"); $("gStrat").value = id; renderAlgoForm(); $("gQ").scrollIntoView({ block: "center" }); return; }
+    if (b.dataset.c === "del" && !confirm(`Delete "${name}"? Its past trades stay in your history.`)) return;
+    if (b.dataset.c === "share" && b.dataset.on === "0" && !confirm(`Add "${name}" to everyone's list? All users will see its rules and can start it.`)) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.c === "del") await api("/my-strategies/delete", { method: "POST", body: { id } });
+      else await api("/admin/my-strategies/share", { method: "POST", body: { id, shared: b.dataset.on === "0" } });
+      toast(b.dataset.c === "del" ? "Deleted." : b.dataset.on === "0" ? "Added for everyone." : "Private again. Other people get no new trades from it."); loadCustom(); loadBots(); loadResults();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
+  });
+
+  // ---------------- Admin (L3) ----------------
+  async function loadAdmin() {
+    renderFeed();
+    loadBots().then(renderBotAdmin);
+    $("stPick").innerHTML = `<option value="">New strategy</option>` + S.strategies.filter((s) => s.id !== "manual" && !s.auto).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    try {
+      const r = await api("/admin/users"), wait = r.users.filter((u) => u.pending); r.users = r.users.filter((u) => !u.pending);
+      paintWaiting(wait.length); $("uWait").hidden = !wait.length;
+      $("uWaitList").innerHTML = wait.map((u) => `<div data-id="${u.id}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ln)"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(u.name)}</b><br><small class="mute">${esc(u.email)} · asked ${new Date(u.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small></span>
+        <span style="display:flex;gap:8px"><button class="btn sm solid" data-w="ok" type="button">Approve</button><button class="btn sm" data-w="no" data-name="${esc(u.name)}" data-email="${esc(u.email)}" type="button">Reject</button></span></div>`).join("");
+      $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
+        r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active && !u.locked ? "g" : "r"}">${!u.active ? "Off" : u.locked ? "Locked" : "Active"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
+          <td>${u.id === S.me.id ? "<small class='mute'>You</small>" + (u.locked ? ` <button class="btn sm" data-u="pw" type="button">Reset password</button>` : "") : `<button class="btn sm" data-u="toggle" data-on="${u.active ? 1 : 0}" type="button">${u.active ? "Turn off" : "Turn on"}</button> <button class="btn sm" data-u="pw" type="button">Reset password</button>`} <button class="btn sm" data-u="cap" type="button">Set capital</button> <button class="btn sm" data-u="loss" data-now="${u.loss_limit || ""}" type="button">Loss limit</button>${r.canDelete && u.id !== S.me.id ? ` <button class="btn sm" data-u="del" data-name="${esc(u.name)}" data-email="${esc(u.email)}" style="color:var(--down)" type="button">Delete</button>` : ""}</td></tr>`).join("") + "</tbody>";
+    } catch (e) { $("uErr").textContent = e.message; }
+  }
+  $("uForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("uErr").textContent = "";
+    try {
+      await api("/admin/users", { method: "POST", body: { name: $("uName").value, email: $("uEmail").value, password: $("uPass").value, role: $("uRole").value } });
+      toast("User added. Share the email and temporary password with them privately.");
+      $("uForm").reset(); loadAdmin();
+    } catch (err) { $("uErr").textContent = err.message; }
+  });
+  $("uWaitList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-w]"); if (!b) return;
+    const id = +b.closest("[data-id]").dataset.id, ok = b.dataset.w === "ok", { name, email } = b.dataset;
+    if (!ok && !confirm(`Reject ${name} (${email})?\n\nThe request is deleted. They can ask again later.`)) return;
+    b.disabled = true;
+    try {
+      await (ok ? api("/admin/users/update", { method: "POST", body: { id, active: true } }) : api("/admin/users/delete", { method: "POST", body: { id, email } }));
+      toast(ok ? "Approved. They can log in now." : "Rejected.");
+    } catch (err) { toast(err.message, true); }
+    loadAdmin();
+  });
+  $("uTable").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-u]"); if (!b) return;
+    const id = +b.closest("tr").dataset.id, body = { id };
+    if (b.dataset.u === "del") {
+      const { name, email } = b.dataset;
+      if (!confirm(`Delete ${name} (${email}) for good?\n\nTheir login, watchlists, paper trades, trade history, running algos and private strategies are deleted. This can't be undone.\n\nTo only block their login and keep the history, press Cancel and use Turn off.`)) return;
+      b.disabled = true;
+      try { await api("/admin/users/delete", { method: "POST", body: { id, email } }); toast(`${name} is deleted.`); } catch (err) { toast(err.message, true); }
+      loadAdmin(); loadStrategies(); loadCustom(); loadBots(); return;
+    }
+    if (b.dataset.u === "toggle") body.active = b.dataset.on !== "1";
+    if (b.dataset.u === "pw") { const p = prompt("New temporary password (8 or more characters)"); if (!p) return; body.password = p; }
+    if (b.dataset.u === "cap") { const c = prompt("Paper capital in ₹", "1000000"); if (!c) return; body.capital = Number(c.replace(/[, ₹]/g, "")); }
+    if (b.dataset.u === "loss") { const v = askLimit("Stop all new trades for the day once this person has lost this much, in ₹. Leave empty for no limit.", b.dataset.now); if (v === undefined) return; body.loss_limit = v; }
+    try { await api("/admin/users/update", { method: "POST", body }); toast("Saved."); loadAdmin(); if (id === S.me.id) loadOrders(); } catch (err) { toast(err.message, true); }
+  });
+  function renderBotAdmin() {
+    $("aBotCard").hidden = !S.bots; if (!S.bots) return;
+    $("aTg").textContent = S.bots.telegram ? "Telegram alerts on" : "Telegram not set up"; $("aTg").className = "tag dot " + (S.bots.telegram ? "g" : "y");
+    $("aTgTest").disabled = !S.bots.telegram;
+    if (!$("abStrat").options.length) { $("abStrat").innerHTML = S.bots.catalog.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); $("abStrat").onchange(); }
+    $("abTable").innerHTML = `<thead><tr><th>Strategy</th><th>Instrument</th><th>Candle</th><th>Status</th><th class="n">Daily loss limit per person</th><th></th></tr></thead><tbody>` +
+      (S.bots.bots.length ? S.bots.bots.map((b) => `<tr data-id="${b.id}"><td><b>${esc(botName(b))}</b></td><td>${esc(b.symbol)}</td><td>${tfShort(b.interval)}</td><td><span class="tag ${b.enabled ? "g" : ""}">${b.enabled ? "Running" : "Stopped"}</span></td><td class="n">${b.loss_limit ? inr(b.loss_limit, 0) : "None"}</td>
+        <td><button class="btn sm" data-b="toggle" type="button">${b.enabled ? "Stop" : "Start"}</button> <button class="btn sm" data-b="limit" type="button">Loss limit</button>${b.enabled ? "" : ` <button class="btn sm" data-b="del" type="button">Remove</button>`}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Nothing running. Start a strategy above.</td></tr>`) + "</tbody>";
+  }
+  $("abStrat").onchange = () => { const c = S.bots && S.bots.catalog.find((x) => x.id === $("abStrat").value); $("abInt").innerHTML = (c ? c.intervals : []).map((i) => `<option value="${esc(i)}">${IV[i] || esc(i)}</option>`).join(""); };
+  $("abForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("abErr").textContent = "";
+    try {
+      await api("/admin/bots", { method: "POST", body: { strategy: $("abStrat").value, symbol: $("abSym").value, interval: $("abInt").value, lot: Number($("abLot").value) || 1, expiry: $("abExp").value || null } });
+      toast("Started. It looks for trades from the next candle."); $("abSym").value = ""; $("abLot").value = 1; $("abExp").value = ""; loadAdmin();
+    } catch (err) { $("abErr").textContent = err.message; }
+  });
+  $("abTable").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-b]"); if (!b) return;
+    const id = +b.closest("tr").dataset.id, bot = S.bots.bots.find((x) => x.id === id), body = { id };
+    if (b.dataset.b === "toggle") body.enabled = !bot.enabled;
+    if (b.dataset.b === "limit") { const v = askLimit("Stop new trades from this strategy for the day once a person has lost this much on it, in ₹. Leave empty for no limit.", bot.loss_limit); if (v === undefined) return; body.loss_limit = v; }
+    try {
+      await api(b.dataset.b === "del" ? "/admin/bots/delete" : "/admin/bots/update", { method: "POST", body });
+      toast(b.dataset.b === "toggle" && bot.enabled && bot.side !== "FLAT" ? "Stopped. Its open trade is still managed until it closes." : "Saved."); loadAdmin();
+    } catch (err) { toast(err.message, true); }
+  });
+  const askLimit = (text, now) => { const v = prompt(text, now || ""); return v === null ? undefined : v.replace(/[, ₹]/g, "") || null; };
+  $("aTgTest").onclick = async () => { try { await api("/admin/telegram/test", { method: "POST", body: {} }); toast("Test alert sent. Check Telegram."); } catch (err) { toast(err.message, true); } };
+  $("stPick").onchange = () => {
+    const s = S.strategies.find((x) => x.id === $("stPick").value);
+    $("stName").value = s ? s.name : ""; $("stRules").value = s ? s.rules : ""; $("stStatus").value = s ? s.status : "active";
+  };
+  $("stForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("stErr").textContent = "";
+    try {
+      await api("/admin/strategies", { method: "POST", body: { id: $("stPick").value || undefined, name: $("stName").value, rules: $("stRules").value, status: $("stStatus").value } });
+      toast("Strategy saved."); $("stForm").reset(); await loadStrategies(); loadAdmin();
+    } catch (err) { $("stErr").textContent = err.message; }
+  });
+  $("pwForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("pwErr").textContent = "";
+    try {
+      const r = await api("/me/password", { method: "POST", body: { old: $("pwOld").value, password: $("pwNew").value } });
+      S.token = r.token; DEMO.session.setItem("ta_tok", r.token); $("pwForm").reset(); toast("Password changed.");
+    } catch (err) { $("pwErr").textContent = err.message; }
+  });
+
+  addEventListener("hashchange", () => S.me && show(location.hash.replace("#", "")));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { pollPrices(); loadOrders(); } });
+
+  // On phones each table row is shown as a card, so every cell needs its column name
+  ["sBots", "uTable", "abTable"].forEach((id) => {
+    const t = $(id); t.classList.add("cards");
+    new MutationObserver(() => {
+      const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent);
+      t.querySelectorAll("tbody tr").forEach((r) => [...r.cells].forEach((c, i) => {
+        if (c.colSpan > 1) return;
+        c.dataset.l = heads[i] || "";
+        if (i === 0 || ["Rules", "Size", ""].includes(heads[i])) c.classList.add("wide");
+      }));
+    }).observe(t, { childList: true });
+  });
+
+  // Boot
+  if (S.token && !away()) { active(); start().catch(() => logout()); }
+  else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
+})();
+</script>
+<script src="desk-fx.js"></script>
+</body>
+</html>

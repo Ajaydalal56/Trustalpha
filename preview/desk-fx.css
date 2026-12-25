@@ -1,0 +1,39 @@
+/* Shared by the three desk looks: the moving parts that desk-fx.js adds */
+/* The desk writes prices as plain text. The moving copy sits next to it; the plain one stays for screen readers. */
+html.fx #wl .px,html.fx #cPx,html.fx #kTot,html.fx #gTot{position:absolute!important;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#wl .w1,.chart-h,.pf-l,.kpis>div:first-child{position:relative}
+.fxn{display:inline-flex;align-items:baseline;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;line-height:1.25}
+.fxn.up{color:var(--up)}.fxn.down{color:var(--down)}
+#wl .fxn{font-size:15px;font-weight:600}.chart-h .fxn{font-size:22px;font-weight:600}
+/* rolling digits */
+.rd{display:inline-block;height:1.25em;overflow:hidden;position:relative}
+.rd>i{display:block;font-style:normal;transition:transform .55s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.rd>i>b{display:block;height:1.25em;line-height:1.25;font-weight:inherit;text-align:center}
+/* split flaps */
+.fl{position:relative;display:inline-block;width:var(--fw,.78em);height:var(--fh,1.42em);margin-right:var(--fg,1.5px);perspective:200px;font-style:normal;text-align:center;border-radius:2px;background:var(--flap,#2a2a28);vertical-align:top}
+.fl>i{position:absolute;left:0;right:0;height:50%;overflow:hidden;font-style:normal;background:var(--flap,#2a2a28);backface-visibility:hidden}
+.fl>i>b{position:absolute;left:0;right:0;height:var(--fh,1.42em);line-height:var(--fh,1.42em);font-weight:inherit}
+.fl .t{top:0;border-radius:2px 2px 0 0;transform-origin:50% 100%}.fl .t>b{top:0}.fl .b{bottom:0;border-radius:0 0 2px 2px;transform-origin:50% 0}.fl .b>b{bottom:0}
+.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55);z-index:3}
+.fl.p{width:.3em;background:none}.fl.p>i{background:none}.fl.p::after{display:none}
+/* the dot on the newest price */
+.live-dot{transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{transform:scale(1);opacity:.55}to{transform:scale(4.2);opacity:0}}
+.live-ring{transform-box:fill-box;transform-origin:center;animation:ping .95s ease-out both}
+/* session clock */
+.ses{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ses b{font-weight:600}
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%}
+html.fx #login{position:relative;z-index:1}
+#curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:none}
+.toast{animation:tin .45s cubic-bezier(.2,1.3,.4,1)}@keyframes tin{from{transform:translate(-50%,140%)}to{transform:translateX(-50%)}}
+.tgb{animation:opn .38s cubic-bezier(.2,.8,.2,1)}@keyframes opn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.btn,.ab{transition:transform .12s,background .2s,border-color .2s,color .2s}.btn:active,.ab:active{transform:scale(.95)}
+@media(max-width:700px){#login{top:38px!important}.ses .o{display:none}}
+@media(prefers-reduced-motion:reduce){.rd>i{transition:none}.live-ring,.toast,.tgb,dialog{animation:none!important}}
+/* small fixes that hold for all three */
+.kpis .fxn,.pf-l .fxn{color:inherit}.kpis .fxn.up,.pf-l .fxn.up{color:var(--up)}.kpis .fxn.down,.pf-l .fxn.down{color:var(--down)}
+.kpis .fxn span{display:inline-block;font-size:inherit;color:inherit}.kpis .fxn .fl>i>b,.kpis .fxn .rd b{font:inherit;line-height:inherit;overflow:visible}
+.kpis .fxn .fl>i>b{line-height:var(--fh,1.42em)}.kpis .fxn .rd b{line-height:1.25}
+.tline b,#sTable td.up,#sTable td.down{white-space:nowrap!important}
+.gsum b{white-space:nowrap}@media(max-width:380px){.gsum b{font-size:14px}.gsum div{padding:10px 8px!important}}

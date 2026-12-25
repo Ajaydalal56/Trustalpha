@@ -1,0 +1,6 @@
+/* The thin strip that says a page is a preview */
+.demo{display:flex;align-items:center;gap:4px 14px;padding:0 14px;height:38px;background:#fff;color:#333;font:500 13px/1 system-ui,sans-serif;border-bottom:1px solid #ddd;position:relative;z-index:5}
+.demo span{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo a{display:grid;place-items:center;min-width:34px;height:28px;border-radius:6px;color:#333;text-decoration:none}
+.demo a.on{background:#111;color:#fff}
+@media(max-width:700px){.demo .w{display:none}}
