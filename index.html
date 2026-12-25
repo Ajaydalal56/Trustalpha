@@ -2,468 +2,318 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trust Alpha</title>
 <meta name="claude:search" content="Corporate website for TrustAlpha, a diversified business group with seven businesses: Capital (financial markets), Consultancy (including AI), Global (export-import), Realty, Contracts (state and district government contracts), Research and Stays (hotels and Airbnb flats), plus a stock market section and contact form. White by day and black by night with gold accents, the gold alpha-arrow logo, serif headings and photos for each business. Conglomerate or holding company homepage.">
 <meta name="description" content="Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels and Airbnb flats.">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="var(--c000000)">
-<!-- Stops dark-mode tools (Dark Reader, Brave night mode) from recolouring the page -->
 <meta name="darkreader-lock">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Trust Alpha · Seven businesses from Rohtak, Haryana</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motion.css?v=1">
 <style>
-:root{color-scheme:dark;--bg:var(--c010f29);--bg2:var(--c06173a);--card:var(--c0a1c40);--ink:#f3efe6;--mute:var(--c9aa3b2);--line:var(--c1b2d55);--gold:#d4a843;--gold2:#f0d27a}
+:root{--ink:#111;--mute:#5e5e5e;--line:#e7e5e0;--gold:#9b7019;--gl:#d4a843;--paper:#faf8f4}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-a{color:inherit}
-svg{max-width:100%;display:block}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
-h1{font-size:clamp(42px,6.2vw,76px)}
-h2{font-size:clamp(34px,4.4vw,54px)}
-h3{font-size:clamp(28px,2.6vw,36px)}
-p{margin:0}
-.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.kick{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
-.rule{width:64px;height:1.5px;background:var(--gold);margin:28px 0}
-.lead{color:var(--mute);font-size:clamp(17px,1.5vw,19px);max-width:60ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;font:600 14px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
-.btn.solid{background:var(--gold);color:#111}
-.btn:hover{background:var(--gold2);border-color:var(--gold2);color:#111}
-a:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}p{margin:0}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.serif{font-family:"DM Serif Display",Georgia,serif}
+header{position:fixed;inset:0 0 auto;z-index:30;transition:background .4s,box-shadow .3s}
+header.scrolled{background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:16px}
+header img{height:30px;width:auto}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
 
-header{position:sticky;top:0;z-index:10;background:rgba(var(--bgrgb),.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,3vw,40px);padding:14px max(5vw,16px);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
-/* The company name is real text, not part of a picture, so it stays readable when a browser recolours the page */
-.tal{display:inline-flex;align-items:center;gap:.62em;font:500 20px/1 Inter,sans-serif;letter-spacing:.235em;white-space:nowrap;color:var(--ink)}.tal img{height:2.36em!important;width:auto;display:block}.tal span{margin-right:-.235em}
-.logo .tal{font-size:clamp(16px,1.86vw,22px)}.logo .tal.sm{font-size:17px}
-.links{display:flex;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap}
-.links a{text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--cc5ccd8);min-height:44px;display:inline-flex;align-items:center;border-bottom:1.5px solid transparent}
-.links a:hover{color:var(--ink);border-color:var(--gold)}
-nav .btn{min-height:44px;padding:0 20px}
-@media(max-width:760px){nav .btn{display:none}}
+/* 1. zoom through the letters */
+.intro{height:260vh;position:relative}
+.intro .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.intro .photo{position:absolute;inset:0;background:#3a3631}
+.intro .photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);will-change:transform}
+.intro .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
+.intro svg.mask{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity;transform-origin:50% 50%}
+.intro .tag{position:absolute;left:0;right:0;bottom:15svh;text-align:center;color:var(--mute);font-size:15px;letter-spacing:.14em;text-transform:uppercase;will-change:opacity}
+.intro .over{position:absolute;left:0;right:0;bottom:11svh;color:#fff;opacity:0;will-change:opacity,transform}
+.intro .over h1{font-size:clamp(40px,7vw,104px);max-width:13ch}
+.intro .over h1 em{color:var(--gl)}
+.intro .over p{margin-top:16px;max-width:42ch;color:rgba(255,255,255,.85);font-size:clamp(16px,1.4vw,19px)}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:grid;justify-items:center;gap:8px}
+.hint i{width:1px;height:36px;background:var(--ink);transform-origin:top;animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-.hero{position:relative;min-height:min(88vh,820px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
-.hero > svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,rgba(var(--bgrgb),.88) 38%,rgba(var(--bgrgb),.25) 100%)}
-.hero .wrap{width:100%}
-.hero h1{max-width:15ch}
-.hero .lead{margin-bottom:40px}
-.cta{display:flex;gap:16px;flex-wrap:wrap}
+/* 2. names drifting with your scroll */
+.drift{padding:clamp(44px,6vw,80px) 0;overflow:hidden;border-bottom:1px solid var(--line);background:#fff}
+.drift .row{display:flex;gap:.5em;white-space:nowrap;font-family:"DM Serif Display",serif;font-size:clamp(48px,9vw,132px);line-height:1.05;will-change:transform}
+.drift .row span{color:transparent;-webkit-text-stroke:1px #b9b4aa}
+.drift .row span.f{color:var(--ink);-webkit-text-stroke:0}
+.drift .row span.g{color:var(--gl);-webkit-text-stroke:0;font-style:italic}
 
-.divs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);margin-top:clamp(36px,5vw,64px)}
-@media(max-width:760px){.divs{grid-template-columns:minmax(0,1fr)}}
-.div{position:relative;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,3vw,40px);overflow:hidden;isolation:isolate;background:var(--card);text-decoration:none}
-.div svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.div::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--bgrgb),.05) 20%,rgba(var(--bgrgb),.92) 78%)}
-.div .kick{margin-bottom:10px}
-.div.wide,.div:last-child:nth-child(odd){grid-column:1/-1;min-height:380px}
-.div p{color:var(--cc2c9d4);margin-top:12px;max-width:44ch}
-.div .more{margin-top:18px;color:var(--gold);font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+/* 3. sideways business gallery */
+.gal{position:relative;background:var(--paper)}
+.gal .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.gal .head{width:100%;display:flex;justify-content:space-between;align-items:end;gap:20px;padding-top:68px}
+.gal .head h2{font-size:clamp(32px,4.4vw,60px)}
+.gal .ct{font:600 15px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.gal .ct b{color:var(--ink);font-size:28px;font-family:"DM Serif Display",serif;font-weight:400}
+.track{display:flex;gap:clamp(16px,2.4vw,36px);padding:clamp(22px,3vh,40px) max(4vw,16px);will-change:transform}
+.pan{flex:0 0 min(78vw,560px);position:relative}
+.pan .im{background:#e4ded2;height:min(52svh,440px);overflow:hidden;border-radius:6px;clip-path:inset(14% 10% 14% 10% round 6px);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.pan.on .im{clip-path:inset(0 0 0 0 round 6px)}
+.pan .im img{width:130%;max-width:none;height:100%;object-fit:cover;will-change:transform}
+.pan .no{position:absolute;top:-.55em;right:10px;font:400 clamp(60px,7vw,96px)/1 "DM Serif Display",serif;color:#fff;mix-blend-mode:difference;z-index:2;pointer-events:none}
+.pan h3{font-size:clamp(26px,2.6vw,36px);margin-top:18px}
+.pan .k{color:var(--gold);font-weight:600;font-size:14px;margin-top:4px}
+.pan p.d{color:var(--mute);margin-top:8px;max-width:46ch;font-size:15.5px}
+.pan>*:not(.im){opacity:.0;transform:translateY(16px);transition:opacity .7s .25s,transform .7s .25s}
+.pan.on>*:not(.im){opacity:1;transform:none}
+.bar{height:2px;background:var(--line);margin:0 max(4vw,16px)}.bar i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
 
-.stats{background:var(--bg2)}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:12px}
-@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat strong{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;color:var(--gold);font-size:clamp(40px,4.6vw,64px);line-height:1;white-space:nowrap}
-.stat span{display:block;margin-top:10px;color:var(--mute);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-.fine{font-size:13px;color:var(--c7c8696);margin-top:28px}
+/* 4. stacking cards */
+.how{padding:clamp(70px,9vw,130px) 0 40px}
+.how .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:end;margin-bottom:40px}
+.how h2{font-size:clamp(36px,5vw,72px)}
+.how .lead p{color:var(--mute);max-width:42ch}
+@media(max-width:760px){.how .lead{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:22px}
+.sc{position:sticky;border-radius:10px;padding:clamp(26px,4vw,54px);min-height:min(62svh,460px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,60px);align-content:space-between;transform-origin:50% 0;will-change:transform,filter}
+.sc:nth-child(1){top:90px;background:#111;color:#fff}
+.sc:nth-child(2){top:110px;background:#efe6d2}
+.sc:nth-child(3){top:130px;background:#d4a843}
+.sc:nth-child(4){top:150px;background:#fff;border:1px solid var(--line)}
+.sc .n{font:400 clamp(70px,10vw,150px)/.85 "DM Serif Display",serif}
+.sc h3{font-size:clamp(28px,3.6vw,50px);align-self:end}
+.sc p{grid-column:1/-1;max-width:52ch;font-size:clamp(16px,1.4vw,19px);opacity:.82}
 
-.about .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:start}
-@media(max-width:860px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
-.about .txt{border-left:1.5px solid var(--gold);padding-left:clamp(18px,2.5vw,32px);display:grid;gap:18px;color:var(--cb9c1cd);font-size:17px}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);margin-top:clamp(40px,5vw,64px)}
-@media(max-width:760px){.pillars{grid-template-columns:minmax(0,1fr)}}
-.pillars div{background:var(--bg);padding:28px 24px}
-.pillars h3{font-size:28px;color:var(--gold2);margin-bottom:8px}
-.pillars p{color:var(--mute)}
+/* 5. numbers */
+.nums{background:var(--ink);color:#fff;padding:clamp(56px,7vw,100px) 0;margin-top:60px}
+.nums .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.nums b{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(56px,8vw,110px);line-height:1;display:block;color:var(--gl)}
+.nums span{color:#bdbdbd}
+@media(max-width:700px){.nums .wrap{grid-template-columns:minmax(0,1fr)}}
 
-.trading{background:var(--bg2)}
-.trading .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
-@media(max-width:860px){.trading .top{grid-template-columns:minmax(0,1fr)}}
-.term{background:var(--c070d18);border:1px solid var(--line);padding:clamp(16px,2vw,24px)}
-.term .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px;letter-spacing:.08em;text-transform:uppercase}
-.term .hd b{color:var(--gold)}
-#tchart{width:100%;height:auto}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);margin-top:clamp(40px,5vw,64px)}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
-.steps div{background:var(--bg2);padding:26px 22px}
-.steps i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;color:var(--gold);font-size:40px;line-height:1}
-.steps h4{margin:10px 0 6px;font-size:17px;font-weight:600}
-.steps p{color:var(--mute);font-size:15px}
-.disc{margin-top:32px;font-size:14px;color:var(--c8a93a3);border-left:2px solid var(--gold);padding-left:14px;max-width:90ch}
+/* 6. a sentence that fills in as you read */
+.read{padding:clamp(70px,9vw,140px) 0}
+.read p{font-family:"DM Serif Display",serif;font-size:clamp(28px,3.8vw,54px);line-height:1.2;max-width:24ch}
+.read p .x{color:#d6d2ca;transition:color .35s}
+.read p .x.on{color:var(--ink)}
+.read p .x.g.on{color:var(--gold)}
 
-.partner{text-align:center}
-.partner .rule{margin:28px auto}
-.partner .lead{margin:0 auto 40px}
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
-@media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px;margin:32px 0 0}
-dt{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
-dd{margin:0;overflow-wrap:anywhere}
-form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);padding:clamp(20px,3vw,36px)}
-label{display:grid;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-input,select,textarea{font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--c2c3b57);padding:13px 14px;min-height:48px;width:100%;letter-spacing:0;text-transform:none}
-textarea{min-height:130px;resize:vertical}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
-#sent{display:none;color:var(--gold2);font-size:15px}
-
-footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16px) 28px}
-.fgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
-@media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}}
-.fgrid p{color:var(--mute);max-width:36ch;margin-top:18px}
-.fgrid h5{margin:0 0 14px;color:var(--gold);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
-.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.fgrid li a{color:var(--cb9c1cd);text-decoration:none;display:inline-block;padding:6px 0}
-.fgrid li a:hover{color:var(--ink)}
-.fbot{max-width:1240px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--c6f7a8c);font-size:14px}
-
-/* polish */
-:root{--metal:linear-gradient(135deg,#a8782a 0%,#f6dc8c 38%,#c9922e 62%,#f2d47c 100%)}
-.rule{background:var(--metal);height:2px}
-.btn.solid{background:var(--metal);border-color:transparent;color:#111;box-shadow:0 8px 28px -10px rgba(212,168,67,.6)}
-.btn{transition:transform .2s,box-shadow .2s,background .2s,color .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn.solid:hover{background:var(--metal);box-shadow:0 14px 34px -10px rgba(240,210,122,.75)}
-.stat strong{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center}
-.emb{position:relative;justify-self:center;width:min(100%,420px);aspect-ratio:1}
-.emb::before{content:"";position:absolute;inset:-18%;background:radial-gradient(circle,rgba(212,168,67,.32) 0%,rgba(212,168,67,0) 62%)}
-.emb img{position:relative;width:100%;height:auto;filter:drop-shadow(0 24px 50px rgba(0,0,0,.55))}
-.emb svg{position:absolute;inset:-9%;width:118%;height:118%}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.emb{width:min(70%,300px);order:-1;margin-bottom:8px}}
-.hero .tw{animation:tw 3.5s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.15}to{opacity:.9}}
-.ticker{background:linear-gradient(90deg,var(--c0b1f4a),var(--c123067),var(--c0b1f4a));border-block:1px solid rgba(212,168,67,.35);overflow:hidden;padding:16px 0}
-.ticker .row{display:flex;width:max-content;animation:tick 38s linear infinite}
-.ticker span{font:500 clamp(20px,2.2vw,26px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);white-space:nowrap;padding:0 28px;display:flex;align-items:center;gap:56px}
-.ticker span::after{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:inline-block}
-@keyframes tick{to{transform:translateX(-50%)}}
-.div{transition:box-shadow .35s}
-.div svg{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.div:hover svg,.div:focus-visible svg{transform:scale(1.07)}
-.div:hover{box-shadow:inset 0 0 0 1.5px var(--gold)}
-.div .more::after{content:" →";display:inline-block;transition:transform .25s}
-.div:hover .more::after{transform:translateX(6px)}
-.pillars div{transition:background .3s}
-.pillars div:hover{background:var(--c0a1c40)}
-.partner{background:radial-gradient(ellipse at 50% 110%,rgba(212,168,67,.22),rgba(212,168,67,0) 60%),var(--bg)}
-.steps div{border-top:2px solid transparent;transition:border-color .3s}
-.steps div:hover{border-top-color:var(--gold)}
-@media(max-width:520px){.links{gap:10px 14px}.links a{font-size:12px;letter-spacing:.08em;min-height:36px}}
-@media(prefers-reduced-motion:reduce){.emb svg,.hero .tw,.ticker .row{animation:none}.ticker .row{flex-wrap:wrap;width:auto;justify-content:center;row-gap:12px}.div svg,.btn{transition:none}}
-
-/* real photos */
-.hero > img.bgimg,.chero > img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.chero{position:relative;isolation:isolate;overflow:hidden}
-.chero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 0%,rgba(var(--bgrgb),.9) 45%,rgba(var(--bgrgb),.35) 100%)}
-.div > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.div:hover > img{transform:scale(1.05)}
-.photo{margin:0}.photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.photo figcaption{font-size:13px;color:var(--mute);margin-top:8px}
-.hero .wrap{grid-template-columns:minmax(0,1fr)!important}
+/* 7. closing */
+.close{position:relative;height:170vh}
+.close .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center;text-align:center}
+.close .bg{position:absolute;inset:0;clip-path:inset(40% 40% round 999px);will-change:clip-path}
+.close .bg img{width:100%;height:100%;object-fit:cover}
+.close .bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.close .in{position:relative;z-index:2;padding:0 16px}
+.close .big{font-family:"DM Serif Display",serif;font-size:clamp(56px,12vw,180px);line-height:.95;text-decoration:none;color:var(--ink);transition:color .4s;display:inline-block}
+.close .in p{margin-top:20px;color:var(--mute);transition:color .4s}
+.close.dark .big{color:#fff}.close.dark .in p{color:rgba(255,255,255,.85)}
+.close .big .ar{display:inline-block;transition:transform .4s}.close .big:hover .ar{transform:translateX(12px)}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
+footer{padding-top:40px}
+.nl{display:flex;gap:26px;margin-left:auto;font-weight:500;font-size:15px}.nl a{text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 1px no-repeat;transition:background-size .3s}.nl a:hover{background-size:100% 1px}
+@media(max-width:820px){.nl{display:none}}
+.contact{padding:clamp(70px,9vw,130px) 0;background:var(--paper)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px)}
+.contact h2{font-size:clamp(40px,5.4vw,76px)}
+.contact .wrap>div>p{color:var(--mute);margin-top:18px;max-width:40ch}
+.contact dl{margin:28px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}.contact dt{color:var(--mute)}.contact dd{margin:0;font-weight:500}
+#cform{display:grid;gap:16px;align-content:start}
+#cform .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#cform label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--mute)}
+#cform input,#cform select,#cform textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;transition:border-color .2s,box-shadow .2s}
+#cform textarea{min-height:140px;resize:vertical}
+#cform input:focus,#cform select:focus,#cform textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(212,168,67,.25)}
+#cform button{justify-self:start;border:0;cursor:pointer}
+#sent{display:none;color:var(--ink);font-weight:500}
+@media(max-width:820px){.contact .wrap,#cform .row2{grid-template-columns:minmax(0,1fr)}}
+footer .fg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:30px;padding:10px max(4vw,16px) 26px}
+footer .fg p{margin-top:12px;max-width:34ch}
+footer h5{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}footer ul a{text-decoration:none}footer ul a:hover{color:var(--ink)}
+footer .fb{display:block;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:760px){footer .fg{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="assets/theme.css?v=2">
-<script src="assets/theme.js?v=2"></script>
 </head>
 <body>
-
-<header>
-  <nav aria-label="Main">
-    <a class="logo" href="#top" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span>
-    </a>
-    <div class="links">
-      <a href="#top">Home</a>
-      <a href="#about">About</a>
-      <a href="#divisions">Divisions</a>
-      <a href="stock-market">Stock market</a>
-      <a href="#contact">Contact</a>
-    </div>
-    <a class="btn" href="#contact">Get in touch</a>
-  </nav>
-</header>
+<header><div class="wrap">
+  <a href="#top"><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a>
+  <nav class="nl" aria-label="Main"><a href="#businesses">Businesses</a><a href="stock-market">Stock market</a><a href="#contact">Contact</a></nav>
+  <a class="cta" href="#contact">Get in touch</a>
+</div></header>
 
 <main id="top">
+<section class="intro" id="intro">
+  <div class="stick">
+    <div class="photo"><img id="ip" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high"></div>
+    <svg class="mask" id="mk" aria-hidden="true">
+      <defs><mask id="cut">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <text id="t1" x="50%" text-anchor="middle" fill="#000" font-family="DM Serif Display, Georgia, serif">TRUST</text>
+        <text id="t2" x="50%" text-anchor="middle" fill="#000" font-family="DM Serif Display, Georgia, serif">ALPHA</text>
+      </mask></defs>
+      <rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>
+    </svg>
+    <p class="tag" id="tag">Seven businesses · Rohtak, Haryana</p>
+    <div class="over" id="over"><div class="wrap">
+      <h1>Seven businesses. <em>One promise.</em></h1>
+      <p>Say what we'll do, then do it. In the stock market, in property, on a government contract or at a hotel front desk.</p>
+    </div></div>
+    <span class="hint" id="hint">Scroll<i></i></span>
+  </div>
+</section>
 
-<section class="hero band">
-  <img class="bgimg" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high">
-  <div class="wrap">
-    <div>
-    <p class="kick">Rohtak, Haryana · Since 2026</p>
-    <h1>Businesses we’re proud to put our name on</h1>
-    <div class="rule"></div>
-    <p class="lead">We trade in the stock market, advise businesses and build AI tools for them, export and import goods, deal in property, take on state and district government contracts, do our own market research, and run hotels and Airbnb flats. Different kinds of work, one simple rule: say what we’ll do, then do it.</p>
-    <div class="cta">
-      <a class="btn solid" href="#divisions">See what we do</a>
-      <a class="btn" href="#contact">Get in touch</a>
-    </div>
+<section class="drift" aria-hidden="true">
+  <div class="row" data-dir="-1"><span class="f">Capital</span><span>·</span><span>Consultancy</span><span>·</span><span class="g">Global</span><span>·</span><span>Realty</span><span>·</span><span class="f">Contracts</span><span>·</span><span>Research</span><span>·</span><span class="g">Stays</span><span>·</span><span class="f">Capital</span><span>·</span><span>Consultancy</span></div>
+  <div class="row" data-dir="1"><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span></div>
+</section>
+
+<section class="gal" id="businesses">
+  <div class="stick">
+    <div class="wrap head"><h2 data-split>What we do</h2><span class="ct"><b id="cn">01</b> / 07</span></div>
+    <div class="track" id="track"></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section class="how"><div class="wrap">
+  <div class="lead"><h2 data-split>How we work</h2><p class="rv">Four habits we keep in every business, whether it's a trade, a tender or a booking.</p></div>
+  <div class="stack" id="stack">
+    <article class="sc"><span class="n">01</span><h3>We tell you the plan first</h3><p>Before any money or paperwork moves, you know what we'll do, what it costs and how long it takes.</p></article>
+    <article class="sc"><span class="n">02</span><h3>We put a limit on risk</h3><p>Every trade has a stop loss. Every project has a budget we track every week.</p></article>
+    <article class="sc"><span class="n">03</span><h3>We report back</h3><p>You hear from us with numbers, on time, including when things go wrong.</p></article>
+    <article class="sc"><span class="n">04</span><h3>We stay for the long run</h3><p>We'd rather keep a client for ten years than win one deal.</p></article>
+  </div>
+</div></section>
+
+<section class="nums"><div class="wrap">
+  <div class="rv"><b data-count="7">7</b><span>businesses, one team</span></div>
+  <div class="rv"><b>2026</b><span>the year we started, in Rohtak</span></div>
+  <div class="rv"><b data-count="1">1</b><span>rule: keep our word</span></div>
+</div></section>
+
+<section class="read"><div class="wrap">
+  <p id="rd">Trust comes first in our name on purpose. Alpha means doing better than the average. We want that in every business we run, never at the cost of the first word.</p>
+</div></section>
+
+<section class="close" id="talk">
+  <div class="stick">
+    <div class="bg" id="cbg"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+    <div class="in">
+      <a class="big" href="#contact">Let's talk <span class="ar">→</span></a>
+      <p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p>
     </div>
   </div>
 </section>
 
-<section class="band" id="divisions">
-  <div class="wrap">
-    <p class="kick">What we do</p>
-    <h2>Our seven businesses</h2>
-    <div class="rule" style="margin-bottom:0"></div>
-    <div class="divs" id="divs"></div>
+<section class="contact" id="contact"><div class="wrap">
+  <div>
+    <h2 data-split>Get in touch</h2>
+    <p class="rv">Tell us which business you're interested in and what you have in mind. We reply to every message.</p>
+    <dl class="rv"><dt>Email</dt><dd><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></dd><dt>Office</dt><dd>Rohtak, Haryana, India</dd></dl>
   </div>
-</section>
-
-
-<section class="band about" id="about">
-  <div class="wrap">
-    <div>
-      <p class="kick">About us</p>
-      <h2>Why we’re called TrustAlpha</h2>
-      <img src="assets/badge-512.png" alt="Trust Alpha emblem" width="512" height="512" style="width:clamp(140px,16vw,200px);height:auto;margin-top:36px">
+  <form id="cform" class="rv" novalidate>
+    <div class="row2">
+      <label for="cname">Name<input id="cname" name="name" autocomplete="name" required></label>
+      <label for="cemail">Email<input id="cemail" name="email" type="email" autocomplete="email" required></label>
     </div>
-    <div class="txt">
-      <p>We started Trustalpha in 2026 in Rohtak, Haryana. Trust comes first in the name on purpose. Whether it’s a trade, a property deal or a government contract, the people on the other side need to know we’ll do what we said.</p>
-      <p>Alpha is a stock market word. It means doing better than the market average. We want that in every business we run, but never at the cost of the first word.</p>
-    </div>
-  </div>
-  <div class="wrap pillars">
-    <div><h3>We keep our word</h3><p>If we can’t deliver something, we tell you early.</p></div>
-    <div><h3>We plan before we act</h3><p>In trading and in business, we decide our exit before we go in.</p></div>
-    <div><h3>We’re in it for the long run</h3><p>We’d rather grow slowly than cut corners.</p></div>
-  </div>
-</section>
-
-<section class="band trading" id="trading">
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <p class="kick">TrustAlpha Capital</p>
-        <h2>How our stock market desk works</h2>
-        <div class="rule"></div>
-        <p class="lead">TrustAlpha Capital is the trading side of the group. We do our homework, decide where we’re wrong before we buy, and keep each position small enough that one bad trade can’t hurt us much.</p>
-      </div>
-      <figure class="photo"><img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=70" alt="Candlestick chart on a trading screen" loading="lazy"></figure>
-    </div>
-    <div class="steps">
-      <div><i>i</i><h4>Research</h4><p>Look at the company, the sector and the chart before putting money in.</p></div>
-      <div><i>ii</i><h4>Model</h4><p>Write the idea down as rules and check it against past data.</p></div>
-      <div><i>iii</i><h4>Manage risk</h4><p>Size each trade so a single loss stays small.</p></div>
-      <div><i>iv</i><h4>Execute and review</h4><p>Follow the plan, note the result and learn from it.</p></div>
-    </div>
-    <p class="disc">Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Past performance is not indicative of future returns.</p>
-    <a class="btn solid" href="stock-market" style="margin-top:32px">Visit the stock market page</a>
-  </div>
-</section>
-
-<section class="band partner">
-  <div class="wrap">
-    <p class="kick">Work with us</p>
-    <h2>Got something in mind?</h2>
-    <div class="rule"></div>
-    <p class="lead">Whether you’re a buyer, a supplier, a possible partner or just curious about one of our businesses, send us a message and we’ll get back to you.</p>
-    <a class="btn solid" href="#contact">Send us a message</a>
-  </div>
-</section>
-
-<section class="band contact stats" id="contact">
-  <div class="wrap">
-    <div>
-      <p class="kick">Contact</p>
-      <h2>Get in touch</h2>
-      <p class="lead" style="margin-top:24px">Tell us which business you’re interested in and what you have in mind.</p>
-      <dl>
-        <dt>Email</dt><dd><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></dd>
-        <dt>Office</dt><dd>Rohtak, Haryana, India</dd>
-      </dl>
-    </div>
-    <form id="cform" novalidate>
-      <div class="row2">
-        <label for="cname">Name<input id="cname" name="name" autocomplete="name" required></label>
-        <label for="cemail">Email<input id="cemail" name="email" type="email" autocomplete="email" required></label>
-      </div>
-      <label for="ctopic">Division<select id="ctopic" name="topic"></select></label>
-      <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button class="btn solid" type="submit" style="justify-self:start">Send message</button>
-      <p id="sent" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</section>
-
+    <label for="ctopic">Business<select id="ctopic" name="topic"></select></label>
+    <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <button class="cta" type="submit">Send message</button>
+    <p id="sent" role="status" aria-live="polite"></p>
+  </form>
+</div></section>
 </main>
-
-<footer>
-  <div class="fgrid">
-    <div>
-      <a class="logo" href="#top" aria-label="Trust Alpha home" style="display:inline-flex"><span class="tal sm"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span>
-      </a>
-      <p>Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels and Airbnb flats.</p>
-    </div>
-    <div><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#divisions">Divisions</a></li><li><a href="stock-market">Stock market</a></li><li><a href="#contact">Contact</a></li></ul></div>
-    <div><h5>Divisions</h5><ul id="fdivs"></ul></div>
-  </div>
-  <div class="fbot"><span>© <span id="yr"></span> Trustalpha, Rohtak, Haryana. All rights reserved.</span><span><a href="mailto:trustalpha.in@gmail.com" style="color:inherit">trustalpha.in@gmail.com</a></span></div>
-</footer>
+<footer><div class="wrap fg">
+  <div><img src="assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120" style="height:26px;width:auto"><p>A group of seven businesses based in Rohtak, Haryana.</p></div>
+  <div><h5>Businesses</h5><ul id="fdivs"></ul></div>
+  <div><h5>Company</h5><ul><li><a href="#businesses">What we do</a></li><li><a href="stock-market">Stock market</a></li><li><a href="#contact">Contact</a></li><li><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></li></ul></div>
+</div><div class="wrap fb"><span>© <span id="yr"></span> Trustalpha, Rohtak, Haryana. All rights reserved.</span></div></footer>
 
 <script>
 {
-  const mk = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const IMG={stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945'};
+const B=[
+ {k:'Stock market',n:'TrustAlpha Capital',d:'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.',s:'stocks',h:'stock-market'},
+ {k:'Consultancy and AI',n:'TrustAlpha Consultancy',d:'We advise businesses on planning and growth, and build AI and software tools that help them run better.',s:'ai'},
+ {k:'Export-import',n:'TrustAlpha Global',d:'We export and import goods and take care of the sourcing, shipping and paperwork in between.',s:'trade'},
+ {k:'Property',n:'TrustAlpha Realty',d:'We buy, develop and deal in homes and commercial property.',s:'estate'},
+ {k:'Government contracts',n:'TrustAlpha Contracts',d:'We take on state and district government contracts and local public works.',s:'gov'},
+ {k:'Market research',n:'TrustAlpha Research',d:'We study markets and sectors and write up what we find. The rest of the group leans on it before big decisions.',s:'research'},
+ {k:'Hotels and stays',n:'TrustAlpha Stays',d:'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.',s:'stays'}];
+const src=(s,w)=>`https://images.unsplash.com/photo-${IMG[s]}?auto=format&fit=crop&w=${w}&q=70`;
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight));};
 
-  function skyline(r, W, H, layers) {
-    let s = '';
-    layers.forEach(L => {
-      let x = -20;
-      while (x < W + 20) {
-        const w = L.wmin + r() * (L.wmax - L.wmin), h = L.hmin + r() * (L.hmax - L.hmin), y = H - h;
-        s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${L.fill}"/>`;
-        if (r() < .3) s += `<rect x="${(x + w * .42).toFixed(1)}" y="${(y - 18 - r() * 30).toFixed(1)}" width="2" height="48" fill="${L.fill}"/>`;
-        if (L.win) {
-          for (let wy = y + 12; wy < H - 10; wy += 13) for (let wx = x + 6; wx < x + w - 6; wx += 10)
-            if (r() < L.win) s += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="4" height="6" fill="${r() < .75 ? '#e9c877' : 'var(--c9fc4ff)'}" opacity="${(.35 + r() * .6).toFixed(2)}"/>`;
-        }
-        x += w + L.gap * r();
-      }
-    });
-    return s;
-  }
+// gallery panels
+$('track').innerHTML=B.map((b,i)=>`<a class="pan${i?'':' on'}" href="${b.h||'#contact'}" style="text-decoration:none"><span class="no">0${i+1}</span><div class="im"><img src="${src(b.s,1200)}" alt="" loading="lazy"></div><h3>${b.n}</h3><p class="k">${b.k}</p><p class="d">${b.d}</p></a>`).join('');
+const gal=$('businesses'), track=$('track'), pans=[...track.children];
+function sizeGal(){ gal.style.height=`${innerHeight+Math.max(0,track.scrollWidth-innerWidth)+innerHeight*.4}px`; }
 
-  {
-    const r = mk(11), W = 1600, H = 900;
-    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c010a1f)"/><stop offset="1" stop-color="var(--c0c2250)"/></linearGradient><radialGradient id="glow" cx=".72" cy="1" r=".6"><stop offset="0" stop-color="#d4a843" stop-opacity=".28"/><stop offset="1" stop-color="#d4a843" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>`;
-    for (let i = 0; i < 90; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(r() * 1.3 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .5 + .1).toFixed(2)}"/>`;
-    s += ``;
-    s += skyline(r, W, H, [
-      {wmin: 50, wmax: 120, hmin: 220, hmax: 420, fill: 'var(--c0b1d45)', gap: 6},
-      {wmin: 60, wmax: 140, hmin: 260, hmax: 560, fill: 'var(--c071638)', gap: 10, win: .22},
-      {wmin: 80, wmax: 170, hmin: 140, hmax: 340, fill: 'var(--c020f2b)', gap: 4, win: .32}
-    ]);
-    (document.getElementById('city')||{}).innerHTML = s;
-  }
+// the reading sentence: each word darkens in turn
+const rd=$('rd'), gold=new Set(['Trust','Alpha']);
+rd.innerHTML=rd.textContent.split(' ').map(w=>`<span class="x${gold.has(w.replace(/[^A-Za-z]/g,''))?' g':''}">${w}</span>`).join(' ');
+const words=[...rd.children];
 
-  const scenes = {
-    estate() {
-      const r = mk(5), W = 600, H = 440;
-      let s = `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1d3a63)"/><stop offset="1" stop-color="var(--c0d1a2e)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g1)"/>`;
-      s += skyline(r, W, H, [{wmin: 30, wmax: 70, hmin: 180, hmax: 300, fill: 'var(--c1a2f50)', gap: 4}, {wmin: 60, wmax: 120, hmin: 240, hmax: 400, fill: 'var(--c0f1d33)', gap: 6, win: .45}]);
-      s += `<g stroke="#d4a843" stroke-width="3" fill="none"><path d="M470 440V70M470 70h-200M470 70h60M470 90l-200-20M470 90l60-20"/><path d="M300 70v90" stroke-width="1.5"/></g><rect x="290" y="160" width="22" height="14" fill="#d4a843"/>`;
-      return s;
-    },
-    stocks() {
-      const r = mk(19), W = 600, H = 440;
-      let s = `<rect width="${W}" height="${H}" fill="var(--c0b1626)"/>`;
-      for (let y = 40; y < H; y += 40) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--c1f3350)" stroke-width="1"/>`;
-      let p = 330, pts = [];
-      for (let i = 0; i < 30; i++) {
-        const o = p, c = p - (r() * 30 - 12) - 4, x = 12 + i * 20, up = c < o;
-        const hi = Math.min(o, c) - r() * 14 - 3, lo = Math.max(o, c) + r() * 14 + 3, col = up ? 'var(--c3fd08a)' : '#e0565b';
-        s += `<line x1="${x}" x2="${x}" y1="${hi.toFixed(1)}" y2="${lo.toFixed(1)}" stroke="${col}" stroke-width="1.5" opacity=".8"/><rect x="${x - 5}" y="${Math.min(o, c).toFixed(1)}" width="10" height="${Math.max(Math.abs(c - o), 2).toFixed(1)}" fill="${col}" opacity=".85"/>`;
-        pts.push(`${x},${c.toFixed(1)}`); p = c;
-      }
-      s += `<polyline points="${pts.join(' ')}" fill="none" stroke="#d4a843" stroke-width="2.5" opacity=".9"/>`;
-      return s;
-    },
-    trade() {
-      const W = 600, H = 440, r = mk(3);
-      let s = `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c14435a)"/><stop offset=".38" stop-color="var(--c0f2a3d)"/><stop offset=".38" stop-color="var(--c0a2233)"/><stop offset="1" stop-color="var(--c06131f)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g3)"/>`;
-      s += `<g transform="translate(0,-120)">`;
-      s += `<g stroke="var(--c0a1726)" stroke-width="7" fill="none"><path d="M60 272V110h120v162M60 130h190"/><path d="M420 272V90h110v182M330 110h200"/></g>`;
-      s += `<path d="M40 300h520l-36 50H86z" fill="var(--c0b1a2b)"/><rect x="470" y="236" width="56" height="64" fill="var(--c13263c)"/><rect x="480" y="246" width="36" height="8" fill="#e9c877" opacity=".7"/>`;
-      const cols = ['#b5523b', '#d4a843', 'var(--c2f6f8f)', '#5b7d4a', '#8a3b52', 'var(--cd1d5db)'];
-      for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
-        if (row === 2 && r() < .35) continue;
-        s += `<rect x="${70 + i * 44}" y="${276 - row * 22}" width="42" height="20" fill="${cols[Math.floor(r() * cols.length)]}" opacity=".9"/>`;
-      }
-      s += `</g>`;
-      for (let i = 0; i < 14; i++) s += `<line x1="${r() * W}" x2="${r() * W}" y1="${250 + i * 5}" y2="${250 + i * 5}" stroke="var(--c2e6a86)" stroke-width="1" opacity=".4"/>`;
-      return s;
-    },
-    ai() {
-      const W = 600, H = 440, r = mk(29);
-      let s = `<rect width="${W}" height="${H}" fill="var(--c0a1020)"/>`;
-      for (let i = 0; i < 70; i++) {
-        const x = r() * W, len = 40 + r() * 220, y = r() * H;
-        const c = ['var(--c3a57c9)', '#d4a843', 'var(--c3fd08a)', 'var(--c8c4fd6)'][Math.floor(r() * 4)];
-        s += `<line x1="${x.toFixed(0)}" x2="${x.toFixed(0)}" y1="${y.toFixed(0)}" y2="${(y + len).toFixed(0)}" stroke="${c}" stroke-width="${(r() * 2 + .5).toFixed(1)}" opacity="${(r() * .5 + .15).toFixed(2)}"/>`;
-      }
-      let path = 'M0 300';
-      for (let x = 0; x <= W; x += 15) path += ` L${x} ${(260 - x * .2 + Math.sin(x / 26) * 22 + (r() - .5) * 16).toFixed(1)}`;
-      s += `<path d="${path}" fill="none" stroke="#e9c877" stroke-width="2.5"/>`;
-      
-      const nodes = [[90,120],[90,220],[90,320],[230,90],[230,190],[230,290],[230,370],[370,140],[370,250],[370,340],[510,200],[510,300]];
-      const L = [[0,1,2],[3,4,5,6],[7,8,9],[10,11]], idx = []; let n = 0; L.forEach(l => idx.push(l.map(() => n++)));
-      for (let a = 0; a < 3; a++) for (const i of idx[a]) for (const j of idx[a + 1]) s += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="#d4a843" stroke-opacity=".28" stroke-width="1.2"/>`;
-      nodes.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${i > 9 ? 11 : 8}" fill="var(--c0a1c40)" stroke="${i > 9 ? '#f0d27a' : 'var(--c5f7bd8)'}" stroke-width="2.5"/>`);
-      return s;
-    },
-    gov() {
-      const W = 600, H = 440, r = mk(61);
-      let s = `<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2a3f6b)"/><stop offset="1" stop-color="var(--c0d1b38)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g6)"/>`;
-      s += `<circle cx="300" cy="120" r="62" fill="var(--c132a55)"/><path d="M238 122a62 62 0 0 1 124 0z" fill="var(--c1b3366)"/><rect x="296" y="40" width="8" height="24" fill="#d4a843"/><path d="M304 42h26l-6 6 6 6h-26z" fill="#d4a843"/>`;
-      s += `<path d="M110 190L300 140 490 190z" fill="var(--c1b3366)"/><rect x="110" y="190" width="380" height="16" fill="var(--c22407a)"/>`;
-      for (let i = 0; i < 8; i++) s += `<rect x="${126 + i * 46}" y="210" width="20" height="150" fill="#e9e4d8" opacity=".85"/><rect x="${122 + i * 46}" y="206" width="28" height="8" fill="#e9e4d8"/>`;
-      s += `<rect x="96" y="360" width="408" height="14" fill="var(--c22407a)"/><rect x="80" y="374" width="440" height="14" fill="var(--c1b3366)"/><rect x="64" y="388" width="472" height="52" fill="var(--c132a55)"/>`;
-      s += `<g transform="translate(430 270) rotate(8)"><rect width="110" height="140" fill="#e9e4d8"/><rect x="14" y="16" width="60" height="8" fill="var(--c1b2d55)"/>${[0,1,2,3,4].map(i => `<rect x="14" y="${36 + i * 14}" width="${70 + r() * 16}" height="4" fill="var(--c9aa3b2)"/>`).join('')}<circle cx="80" cy="116" r="14" fill="none" stroke="#d4a843" stroke-width="4"/></g>`;
-      return s;
-    },
-    research() {
-      const r = mk(53);
-      let s = `<rect width="1200" height="440" fill="var(--c0b1a3a)"/><g transform="translate(${this.wide ? 560 : 20} 20) scale(.92)">`;
-      s += `<g transform="rotate(-6 300 220)"><rect x="150" y="40" width="300" height="380" fill="#e9e4d8"/><rect x="150" y="40" width="300" height="380" fill="none" stroke="#c9c2b0"/>`;
-      s += `<rect x="180" y="70" width="160" height="12" fill="var(--c1b2d55)"/>`;
-      for (let i = 0; i < 4; i++) s += `<rect x="180" y="${100 + i * 16}" width="${200 + r() * 40}" height="5" fill="var(--c9aa3b2)"/>`;
-      for (let i = 0; i < 6; i++) { const h = 30 + i * 14 + r() * 20; s += `<rect x="${190 + i * 38}" y="${330 - h}" width="24" height="${h}" fill="${i === 5 ? '#d4a843' : 'var(--c1b2d55)'}"/>`; }
-      s += `<line x1="180" x2="420" y1="330" y2="330" stroke="var(--c1b2d55)" stroke-width="2"/>`;
-      for (let i = 0; i < 3; i++) s += `<rect x="180" y="${350 + i * 14}" width="${180 + r() * 60}" height="5" fill="var(--c9aa3b2)"/>`;
-      s += `</g><g transform="translate(430 250)"><circle r="62" fill="#ffffff" fill-opacity=".08" stroke="#d4a843" stroke-width="9"/><path d="M44 44l60 60" stroke="#d4a843" stroke-width="16" stroke-linecap="round"/></g></g>`;
-      return s;
-    }
-  };
+// intro letters
+const mk=$('mk'), t1=$('t1'), t2=$('t2');
+function sizeMask(){
+  const W=innerWidth, H=innerHeight, fs=Math.min(W*0.27, H*0.27);
+  [t1,t2].forEach(t=>t.setAttribute('font-size',fs));
+  t1.setAttribute('y',H*0.5-fs*0.08); t2.setAttribute('y',H*0.5+fs*0.78);
+}
 
-  const IMG = {stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945',consult:'1460925895917-afdab827c52f'};
-  const divs = [
-    {k: 'Stock market', n: 'TrustAlpha Capital', d: 'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.', s: 'stocks', t: 1},
-    {k: 'Consultancy and AI', n: 'TrustAlpha Consultancy', d: 'We advise businesses on planning and growth, and build AI and software tools that help them run better.', s: 'ai'},
-    {k: 'Export-import', n: 'TrustAlpha Global', d: 'We export and import goods and take care of the sourcing, shipping and paperwork in between.', s: 'trade'},
-    {k: 'Property', n: 'TrustAlpha Realty', d: 'We buy, develop and deal in homes and commercial property.', s: 'estate'},
-    {k: 'Government contracts', n: 'TrustAlpha Contracts', d: 'We take on state and district government contracts and local public works.', s: 'gov'},
-    {k: 'Market research', n: 'TrustAlpha Research', d: 'We study markets and sectors and write up what we find. The rest of the group leans on it before making big decisions.', s: 'research'},
-    {k: 'Hotels and stays', n: 'TrustAlpha Stays', d: 'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.', s: 'stays'}
-  ];  document.getElementById('divs').innerHTML = divs.map(d =>
-    `<a class="div${d.w ? ' wide' : ''}" href="${d.t ? 'stock-market' : '#contact'}"><img src="https://images.unsplash.com/photo-${IMG[d.s]}?auto=format&fit=crop&w=1000&q=70" alt="" loading="lazy"><p class="kick">${d.k}</p><h3>${d.n}</h3><p>${d.d}</p><span class="more">${d.t ? 'Visit stock market page' : 'Enquire'}</span></a>`
-  ).join('');
-  { const t = divs.map(d => `<span>${d.n}</span>`).join(''); (document.getElementById('tick')||{}).innerHTML = t + t; }
-  document.getElementById('fdivs').innerHTML = divs.map(d => `<li><a href="${d.t ? 'stock-market' : '#divisions'}">${d.n}</a></li>`).join('');
-  document.getElementById('ctopic').innerHTML = ['General enquiry', ...divs.map(d => d.n)].map(o => `<option>${o}</option>`).join('');
-
-  const stats = [['*****', 'Assets under management'], ['6', 'Business divisions'], ['*****', 'Years of experience'], ['Global', 'Market reach']];
-  (document.getElementById('stats')||{}).innerHTML = stats.map(([a, b]) => `<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
-
-  {
-    const r = mk(41), W = 600, N = 34, cw = (W - 30) / N;
-    let s = '', p = 250, cl = [];
-    for (let y = 40; y < 340; y += 50) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--c1a2740)"/>`;
-    for (let i = 0; i < N; i++) {
-      const o = p, c = p - (r() * 26 - 11) - 2.4, x = 15 + i * cw + cw / 2, up = c < o;
-      const hi = Math.min(o, c) - r() * 12 - 3, lo = Math.max(o, c) + r() * 12 + 3, col = up ? 'var(--c3fd08a)' : '#e0565b';
-      s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${hi.toFixed(1)}" y2="${lo.toFixed(1)}" stroke="${col}" stroke-width="1.5"/><rect x="${(x - cw * .3).toFixed(1)}" y="${Math.min(o, c).toFixed(1)}" width="${(cw * .6).toFixed(1)}" height="${Math.max(Math.abs(c - o), 2).toFixed(1)}" fill="${col}"/>`;
-      cl.push([x, c]); p = c;
-    }
-    const ma = cl.map((q, i) => { const sl = cl.slice(Math.max(0, i - 5), i + 1); return [q[0], sl.reduce((a, b) => a + b[1], 0) / sl.length]; });
-    s += `<polyline points="${ma.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="#d4a843" stroke-width="2.5"/>`;
-    (document.getElementById('tchart')||{}).innerHTML = s;
-  }
-
-  document.getElementById('yr').textContent = new Date().getFullYear();
-  {
+const intro=$('intro'), ip=$('ip'), over=$('over'), tag=$('tag'), hint=$('hint');
+const rows=[...document.querySelectorAll('.drift .row')];
+const stack=[...document.querySelectorAll('.sc')];
+const close=$('talk'), cbg=$('cbg');
+let tk=false;
+function frame(){
+  tk=false;
+  // 1. zoom through the letters, then the photo takes over
+  const p=prog(intro), z=clamp(p/0.7);
+  mk.style.transform=`scale(${1+Math.pow(z,2.6)*38})`;
+  mk.style.opacity=String(1-clamp((z-.55)/.3));
+  ip.style.transform=`scale(${1.15-z*.15})`;
+  tag.style.opacity=hint.style.opacity=String(1-clamp(p*6));
+  const o=clamp((p-.62)/.25); over.style.opacity=String(o); over.style.transform=`translateY(${(1-o)*40}px)`;
+  // 2. drifting names
+  const y=scrollY;
+  rows.forEach(r=>{const d=+r.dataset.dir; r.style.transform=`translateX(${d<0?-(y*.35)%2000:-1000+(y*.35)%1000}px)`;});
+  // 3. sideways gallery
+  const g=prog(gal), max=Math.max(0,track.scrollWidth-innerWidth), gx=clamp(g/.86)*max;
+  track.style.transform=`translateX(${-gx}px)`;
+  $('bar').style.transform=`scaleX(${clamp(g/.86)})`;
+  let best=0,bd=1e9;
+  pans.forEach((pn,i)=>{const r=pn.getBoundingClientRect(), c=r.left+r.width/2, d=Math.abs(c-innerWidth/2); if(d<bd){bd=d;best=i;}
+    const im=pn.querySelector('img'); im.style.transform=`translateX(${-((c/innerWidth)*23)}%)`;});
+  pans.forEach((pn,i)=>{ if(i<=best) pn.classList.add('on'); });
+  $('cn').textContent='0'+(best+1);
+  // 4. stacking cards: each card shrinks and dims as the next one covers it
+  stack.forEach((c,i)=>{const nx=stack[i+1]; if(!nx){c.style.transform='';return;}
+    const a=c.getBoundingClientRect(), b=nx.getBoundingClientRect(), k=clamp(1-(b.top-a.top)/Math.max(1,a.height));
+    c.style.transform=`scale(${1-k*.06})`; c.style.filter=`brightness(${1-k*.25})`;});
+  // 6. reading sentence
+  const rr=rd.getBoundingClientRect(), rp=clamp((innerHeight*.8-rr.top)/(rr.height+innerHeight*.4));
+  const n=Math.round(rp*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n));
+  // 7. closing: a small pill of photo opens to the full screen
+  const cp=prog(close), e=clamp(cp/.7);
+  cbg.style.clipPath=`inset(${40*(1-e)}% ${40*(1-e)}% round ${999*(1-e)+0}px)`;
+  close.classList.toggle('dark',e>.55);
+}
+$('fdivs').innerHTML=B.map(b=>`<li><a href="${b.h||'#businesses'}">${b.n}</a></li>`).join('');
+$('ctopic').innerHTML=['General enquiry',...B.map(b=>b.n)].map(o=>`<option>${o}</option>`).join('');
+$('yr').textContent=new Date().getFullYear();
+{
     const f = document.getElementById('cform'), out = document.getElementById('sent'), btn = f.querySelector('button');
     const say = t => { out.textContent = t; out.style.display = 'block'; };
     if (/[?&]sent=1/.test(location.search)) say('Thanks. Your message has been sent. We’ll reply soon.');
@@ -490,8 +340,14 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,6vw,72px) max(5vw,16p
       } finally { clearTimeout(timer); }
       btn.disabled = false; btn.textContent = 'Send message';
     });
-  }
+}
+function resize(){ sizeMask(); sizeGal(); frame(); }
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(frame);}},{passive:true});
+addEventListener('resize',resize);
+document.fonts && document.fonts.ready.then(resize);
+resize();
 }
 </script>
+<script src="assets/motion.js?v=1"></script>
 </body>
 </html>
