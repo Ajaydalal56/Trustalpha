@@ -1,0 +1,16 @@
+/* Shared motion for the homepage previews */
+#sp{position:fixed;top:0;left:0;right:0;height:3px;background:#d4a843;transform-origin:0 50%;transform:scaleX(0);z-index:100;pointer-events:none}
+.js .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.js .w>span{display:inline-block;transform:translateY(110%);transition:transform 1s cubic-bezier(.2,.75,.1,1)}
+.js .split-in .w>span{transform:none}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.75,.1,1),clip-path 1.3s cubic-bezier(.7,0,.2,1)}
+.js .rv.l{transform:translateX(-48px)}.js .rv.r{transform:translateX(48px)}.js .rv.z{transform:scale(.92)}
+.js .rv.clip{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}
+.js .rv.in{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+.js .rv.clip img{transform:scale(1.25);transition:transform 1.8s cubic-bezier(.2,.75,.1,1)}.js .rv.clip.in img{transform:scale(1)}
+[data-px]{will-change:transform}
+a.btn,a.cta,button.btn{transition:transform .25s ease,box-shadow .25s ease,background .25s,color .25s}
+a.btn:hover,a.cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+header{transition:box-shadow .3s,background .3s}header.scrolled{box-shadow:0 6px 24px rgba(0,0,0,.07)}
+.js .load-zoom{animation:lz 2.2s cubic-bezier(.2,.75,.1,1) both}@keyframes lz{from{transform:scale(1.18);opacity:.3}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.js .w>span,.js .rv{transition-duration:.45s}.js .rv,.js .rv.l,.js .rv.r,.js .rv.z{transform:none}}

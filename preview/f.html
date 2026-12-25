@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Option F · Scroll story · Trust Alpha</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="motion.css">
+<style>
+:root{--ink:#111;--mute:#5e5e5e;--line:#e7e5e0;--gold:#9b7019;--gl:#d4a843}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}p{margin:0}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:fixed;inset:0 0 auto;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(10px)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:16px}
+header img{height:30px;width:auto}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+/* hero: photo grows from a circle to full screen as you scroll */
+.hero{height:230vh;position:relative}
+.hero .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.hero .ph{position:absolute;inset:0;clip-path:circle(16% at 50% 58%);will-change:clip-path}
+.hero .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);will-change:transform}
+.hero .tx{position:relative;z-index:2;text-align:center;padding:0 16px;margin-top:-34vh;will-change:transform,opacity}
+.hero h1{font-size:clamp(46px,8.4vw,120px)}
+.hero p{color:var(--mute);margin-top:14px;font-size:clamp(16px,1.5vw,19px)}
+.hero .late{position:absolute;z-index:3;left:0;right:0;bottom:12vh;text-align:center;color:#fff;opacity:0;padding:0 16px}
+.hero .late h2{font-size:clamp(34px,5.4vw,72px);text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);z-index:2;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+/* story */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.story .media{position:sticky;top:0;height:100svh;overflow:hidden;background:#eee}
+.story .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.75,.1,1)}
+.story .media img.on{opacity:1;transform:scale(1)}
+.story .media .idx{position:absolute;left:22px;bottom:20px;color:#fff;font:600 14px Inter,sans-serif;background:rgba(0,0,0,.35);padding:6px 12px;border-radius:999px}
+.story .media .pg{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
+.story .media .pg i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .4s}.story .media .pg i.on{background:#fff;height:26px;border-radius:5px}
+.story .txt{padding:0 clamp(24px,5vw,80px)}
+.blk{min-height:100svh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .6s}
+.blk.on{opacity:1}
+.blk .k{color:var(--gold);font-weight:600;margin-bottom:14px}
+.blk h3{font-size:clamp(38px,4.6vw,64px)}
+.blk p{color:var(--mute);font-size:clamp(17px,1.5vw,19px);margin:18px 0 26px;max-width:44ch}
+.blk a{align-self:flex-start;font-weight:600;text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size .4s}
+.blk a:hover{background-size:100% 2px}
+@media(max-width:860px){
+  .story{grid-template-columns:minmax(0,1fr)}
+  .story .media{top:68px;height:42svh;z-index:5}
+  .blk{min-height:70svh;padding:40px 0}
+}
+/* numbers */
+.nums{background:var(--ink);color:#fff;padding:clamp(56px,7vw,100px) 0}
+.nums .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.nums b{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(56px,8vw,110px);line-height:1;display:block;color:var(--gl)}
+.nums span{color:#bdbdbd}
+@media(max-width:700px){.nums .wrap{grid-template-columns:minmax(0,1fr)}}
+.about{padding:clamp(64px,8vw,120px) 0}
+.about p{font-family:"DM Serif Display",serif;font-size:clamp(26px,3.2vw,42px);line-height:1.25;max-width:30ch}
+.about p em{color:var(--gold);font-style:normal}
+.contact{padding:0 0 clamp(64px,8vw,110px)}
+.big{font-family:"DM Serif Display",serif;font-size:clamp(40px,8vw,120px);text-decoration:none;line-height:1;display:inline-block;background:linear-gradient(var(--gl),var(--gl)) 0 92%/0 .08em no-repeat;transition:background-size .6s cubic-bezier(.2,.75,.1,1)}
+.big:hover{background-size:100% .08em}
+.contact p{color:var(--mute);margin-top:18px}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="#top"><img src="../assets/logo-wordmark-dark.png" alt="Trust Alpha" width="715" height="120"></a>
+  <a class="cta" href="#contact">Get in touch</a>
+</div></header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="stick">
+    <div class="ph" id="ph"><img id="phi" src="https://images.unsplash.com/photo-1710582308582-55cc0c461c4e?auto=format&fit=crop&w=2000&q=70" alt="" fetchpriority="high"></div>
+    <div class="tx" id="htx"><h1 data-split>Trust, then alpha</h1><p>Seven businesses from Rohtak, Haryana</p></div>
+    <div class="late" id="late"><h2>Say what we'll do. Then do it.</h2></div>
+    <span class="hint" id="hint">Scroll</span>
+  </div>
+</section>
+
+<section class="story" id="businesses">
+  <div class="media" id="media"><span class="idx" id="idx">01 / 07</span><div class="pg" id="pg"></div></div>
+  <div class="txt" id="txt"></div>
+</section>
+
+<section class="nums"><div class="wrap">
+  <div class="rv"><b data-count="7">7</b><span>businesses, one team</span></div>
+  <div class="rv"><b>2026</b><span>the year we started, in Rohtak</span></div>
+  <div class="rv"><b data-count="1">1</b><span>rule: keep our word</span></div>
+</div></section>
+
+<section class="about"><div class="wrap">
+  <p class="rv">Trust comes first in our name on purpose. <em>Alpha</em> means doing better than the average. We want that in every business we run, never at the cost of the first word.</p>
+</div></section>
+
+<section class="contact" id="contact"><div class="wrap">
+  <a class="big rv" href="../index.html#contact">Let's talk →</a>
+  <p class="rv">trustalpha.in@gmail.com · Rohtak, Haryana, India</p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 Trustalpha, Rohtak, Haryana</span><span>Design preview, option F</span></div></footer>
+
+<script>
+{
+const IMG={stocks:'1611974789855-9c2a0a7236a3',ai:'1677442135703-1787eea5ce01',trade:'1590497008432-598f04441de8',estate:'1630061712710-2539eb457c55',gov:'1708357997379-e55c1636e0d7',research:'1551288049-bebda4e38f71',stays:'1566073771259-6a8506099945'};
+const B=[
+ {k:'Stock market',n:'TrustAlpha Capital',d:'Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.',s:'stocks',h:'../stock-market.html',l:'Visit the stock market page'},
+ {k:'Consultancy and AI',n:'TrustAlpha Consultancy',d:'We advise businesses on planning and growth, and build AI and software tools that help them run better.',s:'ai'},
+ {k:'Export-import',n:'TrustAlpha Global',d:'We export and import goods and take care of the sourcing, shipping and paperwork in between.',s:'trade'},
+ {k:'Property',n:'TrustAlpha Realty',d:'We buy, develop and deal in homes and commercial property.',s:'estate'},
+ {k:'Government contracts',n:'TrustAlpha Contracts',d:'We take on state and district government contracts and local public works.',s:'gov'},
+ {k:'Market research',n:'TrustAlpha Research',d:'We study markets and sectors and write up what we find. The rest of the group leans on it before big decisions.',s:'research'},
+ {k:'Hotels and stays',n:'TrustAlpha Stays',d:'We run hotels and furnished Airbnb flats for short and longer stays, kept clean, safe and easy to book.',s:'stays'}];
+const src=(s,w)=>`https://images.unsplash.com/photo-${IMG[s]}?auto=format&fit=crop&w=${w}&q=70`;
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// story: sticky photo that changes with the text block in view
+$('media').insertAdjacentHTML('afterbegin',B.map((b,i)=>`<img src="${src(b.s,1400)}" alt="" class="${i?'':'on'}" loading="lazy">`).join(''));
+$('pg').innerHTML=B.map((b,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+$('txt').innerHTML=B.map((b,i)=>`<article class="blk${i?'':' on'}" data-i="${i}"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p><a href="${b.h||'#contact'}">${b.l||'Enquire'} →</a></article>`).join('');
+const imgs=$('media').querySelectorAll('img'), dots=$('pg').querySelectorAll('i'), blks=document.querySelectorAll('.blk');
+const act=i=>{imgs.forEach((m,k)=>m.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));blks.forEach((b,k)=>b.classList.toggle('on',k===i));$('idx').textContent=`0${i+1} / 07`;};
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)act(+e.target.dataset.i);}),{rootMargin:'-45% 0px -45% 0px'});
+blks.forEach(b=>so.observe(b));
+
+// hero: circle grows to full screen, headline lifts away, closing line fades in
+const hero=$('hero'), ph=$('ph'), phi=$('phi'), htx=$('htx'), late=$('late'), hint=$('hint');
+let tk=false;
+function hs(){
+  tk=false;
+  const r=hero.getBoundingClientRect(), k=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+  const e=calm?(k>.4?1:0):k;
+  ph.style.clipPath=`circle(${16+e*95}% at 50% ${58-e*8}%)`;
+  phi.style.transform=`scale(${1.25-e*.25})`;
+  htx.style.opacity=String(Math.max(0,1-e*2.2)); htx.style.transform=`translateY(${-e*120}px)`;
+  late.style.opacity=String(Math.max(0,(e-.55)*2.5)); late.style.transform=`translateY(${(1-Math.min(1,e))*40}px)`;
+  hint.style.opacity=String(Math.max(0,1-k*6));
+}
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(hs);}},{passive:true});
+addEventListener('resize',hs); hs();
+}
+</script>
+<script src="motion.js"></script>
+</body>
+</html>

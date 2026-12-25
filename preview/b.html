@@ -12,7 +12,7 @@
 :root{--ink:#121212;--mute:#5f5f5f;--line:#e8e6e1;--soft:#f6f4ef;--gold:#9a6f17}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}img{display:block;max-width:100%}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.04;margin:0}
@@ -79,6 +79,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;font-size:14px;color:var(
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
 </style>
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <header id="hd"><div class="wrap">
@@ -90,9 +91,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <main id="top">
 <section class="hero" aria-label="Our businesses">
   <div id="slides"></div>
-  <div class="hcopy"><div class="wrap">
+  <div class="hcopy"><div class="wrap" data-stagger>
     <p class="k" id="hk">TrustAlpha Capital · Stock market</p>
-    <h1>Built on trust, run for the long term</h1>
+    <h1 data-split>Built on trust, run for the long term</h1>
     <p class="lead">Seven businesses from Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research and hotels.</p>
     <a class="cta fill" href="#businesses">Explore our businesses</a>
   </div></div>
@@ -100,22 +101,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </section>
 
 <section class="intro" id="about"><div class="wrap">
-  <h2 class="reveal">One group, seven kinds of work</h2>
+  <h2 data-split class="reveal">One group, seven kinds of work</h2>
   <div class="reveal">
     <p>We started Trustalpha in 2026 in Rohtak. Trust comes first in the name on purpose: whether it's a trade, a property deal or a government contract, the people on the other side need to know we'll do what we said. Alpha is a stock market word for doing better than the average. We want that everywhere, but never at the cost of the first word.</p>
-    <div class="nums"><div><b>7</b><span>businesses</span></div><div><b>2026</b><span>year we started</span></div><div><b>1</b><span>rule: keep our word</span></div></div>
+    <div class="nums"><div><b data-count="7">7</b><span>businesses</span></div><div><b>2026</b><span>year we started</span></div><div><b>1</b><span>rule: keep our word</span></div></div>
   </div>
 </div></section>
 
 <section id="businesses"><div id="rows"></div></section>
 
 <section class="quote"><div class="wrap">
-  <h2 class="reveal">If we can't deliver something, we tell you early.</h2>
+  <h2 data-split class="reveal">If we can't deliver something, we tell you early.</h2>
   <p class="reveal">How we work, in every business</p>
 </div></section>
 
 <section class="contact" id="contact"><div class="wrap">
-  <div><h2>Let's talk</h2><p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p></div>
+  <div><h2 data-split>Let's talk</h2><p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p></div>
   <a class="cta" href="../index.html#contact">Send us a message</a>
 </div></section>
 </main>
@@ -135,7 +136,7 @@ const B=[
 const src=(s,w)=>`https://images.unsplash.com/photo-${IMG[s]}?auto=format&fit=crop&w=${w}&q=70`;
 document.getElementById('slides').innerHTML=B.map((b,i)=>`<div class="slide${i?'':' on'}"><img src="${src(b.s,2000)}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join('');
 document.getElementById('hbar').innerHTML=B.map((b,i)=>`<button type="button" class="${i?'':'on'}" aria-label="${b.n}"><i></i><span>${b.n.replace('TrustAlpha ','')}</span></button>`).join('');
-document.getElementById('rows').innerHTML=B.map(b=>`<article class="row"><div class="ri"><img src="${src(b.s,1400)}" alt="" loading="lazy"></div><div class="rt reveal"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p><a href="${b.h||'#contact'}">${b.l||'Enquire'}</a></div></article>`).join('');
+document.getElementById('rows').innerHTML=B.map(b=>`<article class="row"><div class="ri rv clip"><img src="${src(b.s,1400)}" alt="" loading="lazy"></div><div class="rt reveal"><p class="k">${b.k}</p><h3>${b.n}</h3><p>${b.d}</p><a href="${b.h||'#contact'}">${b.l||'Enquire'}</a></div></article>`).join('');
 
 const slides=[...document.querySelectorAll('.slide')], bars=[...document.querySelectorAll('#hbar button')];
 let cur=0, t;
@@ -155,5 +156,6 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 }
 </script>
+<script src="motion.js"></script>
 </body>
 </html>

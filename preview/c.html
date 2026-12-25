@@ -12,7 +12,7 @@
 :root{--ink:#16181b;--mute:#62666d;--line:#e6e6e3;--soft:#f4f3ef;--gold:#9c7118}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}img{display:block;max-width:100%}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:600;line-height:1.06;margin:0;letter-spacing:-.015em}
@@ -77,6 +77,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;font-size:14px;color:var(
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
 </style>
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <header><div class="wrap">
@@ -87,13 +88,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <div>
+  <div data-stagger>
     <p class="k">The TrustAlpha group · Rohtak, Haryana</p>
-    <h1>We build businesses people can rely on</h1>
+    <h1 data-split>We build businesses people can rely on</h1>
     <p class="lead">From the stock market to hotel rooms, seven businesses run by one team, with one promise: say what we'll do, then do it.</p>
     <div class="btns"><a class="cta" href="#businesses">Our businesses →</a><a class="cta line" href="#contact">Work with us</a></div>
   </div>
-  <div class="mosaic" id="mosaic"></div>
+  <div class="mosaic" id="mosaic" data-stagger></div>
 </div></section>
 
 <section class="snap" aria-label="Market snapshot"><div class="wrap">
@@ -102,15 +103,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="sec" id="businesses"><div class="wrap">
-  <h2 class="reveal">Our businesses</h2>
+  <h2 data-split class="reveal">Our businesses</h2>
   <div class="idx">
-    <div class="list" id="list"></div>
-    <figure class="pv" id="pv"><figcaption id="pvc"></figcaption></figure>
+    <div class="list" id="list" data-stagger></div>
+    <figure class="pv rv clip" id="pv"><figcaption id="pvc"></figcaption></figure>
   </div>
 </div></section>
 
 <section class="sec vals" id="about"><div class="wrap">
-  <h2 class="reveal">Started in 2026. Built for the long run.</h2>
+  <h2 data-split class="reveal">Started in 2026. Built for the long run.</h2>
   <div class="grid">
     <div class="reveal"><h3>We keep our word</h3><p>If we can't deliver something, we tell you early. Trust comes first in our name on purpose.</p></div>
     <div class="reveal"><h3>We plan before we act</h3><p>In trading and in business, we decide our exit before we go in.</p></div>
@@ -119,7 +120,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="sec contact" id="contact"><div class="wrap">
-  <div><h2>Have something in mind?</h2><p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p></div>
+  <div><h2 data-split>Have something in mind?</h2><p>trustalpha.in@gmail.com · Rohtak, Haryana, India</p></div>
   <a class="cta" href="../index.html#contact">Send us a message →</a>
 </div></section>
 </main>
@@ -166,5 +167,6 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 }
 </script>
+<script src="motion.js"></script>
 </body>
 </html>
