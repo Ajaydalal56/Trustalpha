@@ -499,10 +499,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
         <form class="pad cu" id="cuForm">
           <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
-          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. Type it, or press Speak and say it in Hindi or English: it is written here in English. You check the rules before anything is saved.</p>
+          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. Type it, or press Speak and say it in Hindi or English: it is written here in English and turned into rules. You check the rules before anything is saved.</p>
           <p class="mute" id="cuHeard" style="font-size:13px" hidden></p>
           <p class="err" id="cuErr" aria-live="polite" hidden></p>
-          <div class="cu-b"><button class="btn" id="cuMic" type="button">Speak</button><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
+          <div class="cu-b"><button class="btn" id="cuMic" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
           <span class="vh" id="cuMicSay" role="status"></span>
         </form>
         <div class="pad cu" id="cuOut" aria-live="polite" hidden></div>
@@ -1940,10 +1940,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   // Speak: records up to a minute, the server writes it down in English, and the text is added to the box.
   const MIC_MAX = 60, MIC_RATE = 16000;
+  const MIC_ICON = $("cuMic").querySelector("svg").outerHTML;
   function micFace(state, text) { // idle, on (recording) or busy
     const b = $("cuMic"); b.disabled = state === "busy"; b.classList.toggle("solid", state === "on"); $("cuRead").classList.toggle("solid", state !== "on");
     $("cuRead").disabled = state !== "idle" || !canRead; $("cuText").readOnly = state !== "idle";
-    b.innerHTML = state === "on" ? `<i class="mic"></i><span></span>` : "<span></span>"; b.lastChild.textContent = text;
+    b.innerHTML = state === "on" ? `<i class="mic"></i><span></span>` : `${MIC_ICON}<span></span>`; b.lastChild.textContent = text;
   }
   function micOff(m) { clearInterval(m.timer); if (m.stream) m.stream.getTracks().forEach((t) => t.stop()); m.ctx.close().catch(() => {}); }
   function micDrop() { const m = mic; if (!m) return; mic = null; micOff(m); micFace("idle", "Speak"); $("cuMicSay").textContent = ""; }
@@ -1994,7 +1995,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const same = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
       $("cuHeard").textContent = `I heard: "${r.heard}"`; $("cuHeard").hidden = same(r.heard) === same(r.text);
       if (all.length > box.maxLength) cuErr("The box is full, so the end of what you said is missing.");
-      micDrop(); $("cuMicSay").textContent = "Your words are in the box. Check them, then press Read my strategy.";
+      micDrop(); $("cuMicSay").textContent = "Your words are in the box. Reading them as rules.";
+      if (all.length <= box.maxLength) $("cuForm").requestSubmit(); // straight on to the rules; the text can still be changed and read again
     } catch (e) { if (mic === m) { micDrop(); cuErr(e.message); } }
   }
   async function micWav(m, rate) { // 16 kHz mono WAV, as base64
