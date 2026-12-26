@@ -1,36 +1,36 @@
 /* The look of the trading desk (capital.html): the homepage's black, white and gold, with its large serif.
    It sits on top of the styles in the page itself. */
-:root{--pg:#fff;--cd:#fff;--tx:#111;--mu:#5e5e5e;--ln:#e7e5e0;--soft:#faf8f4;--chip:#f3efe6;--acc:#9b7019;--up:#14824d;--down:#c63a32;--upbg:#e5f3ea;--downbg:#fbe9e7;--goldbg:#faf3e1;--btn:#111;--gold:#d4a843;--bar:64px;--serif:"DM Serif Display",Georgia,serif}
+:root{--pg:#fff;--cd:#fff;--tx:#111;--mu:#5e5e5e;--ln:#e7e5e0;--soft:#faf8f4;--chip:#f3efe6;--acc:#9b7019;--up:#14824d;--down:#c63a32;--upbg:#e5f3ea;--downbg:#fbe9e7;--goldbg:#faf3e1;--btn:#111;--gold:#d4a843;--bar:68px;--serif:"DM Serif Display",Georgia,serif}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:0}h2{font-size:26px}h3{font-size:21px}
 .app{display:block}.side,.nomenu .side{position:sticky;top:0;z-index:30;height:var(--bar);display:flex;flex-direction:row;align-items:center;gap:36px;padding:0 max(28px,calc(50vw - 760px));background:#fff;border:0;border-bottom:1px solid var(--ln)}
-.brand{padding:0}.brand small,.mh,.nomenu .tbrand{display:none}.brand .tal{font-size:12px}
+.brand{padding:0}.brand small,.mh,.nomenu .tbrand{display:none}.brand .tal{font-size:17px}
 .nav{display:flex;gap:4px;height:100%;position:relative}.nav button,.nav button[aria-current=page]{background:none;color:var(--mu);border-radius:0;min-height:0;height:100%;padding:0 16px;font-size:15px;transition:color .3s}.nav button:hover{background:none}@media(hover:hover){.nav button:hover{color:var(--tx)}}.nav button[aria-current=page]{color:var(--tx)}
 .ink{position:absolute;left:0;top:0;pointer-events:none;transition:transform .5s cubic-bezier(.7,0,.2,1),width .5s cubic-bezier(.7,0,.2,1)}.ink::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;background:var(--gold)}
 .me{margin:0 0 0 auto;border:0;padding:0;display:flex;align-items:center;gap:16px}.me button{text-decoration:none}.me button:hover{color:var(--tx)}
 .mainc{max-width:1576px;margin:0 auto;padding:0 28px 60px}
-/* the black band at the top of every page */
-.top,.mainc>.note,.tline{position:relative;background:#111;color:#fff;box-shadow:0 0 0 100vmax #111;clip-path:inset(-1px -100vmax);margin:0;border-radius:0}
-.top{padding:34px 0 10px;gap:14px 18px}.top h1{font-size:clamp(56px,7vw,104px);line-height:1;transform-origin:0 100%}
+/* the slim black band at the top of every page */
+.top{position:relative;background:#111;color:#fff;box-shadow:0 0 0 100vmax #111;clip-path:inset(-1px -100vmax);margin:0;border-radius:0}
+.top{padding:9px 0 11px;gap:8px 16px;min-height:54px}.top h1{font-size:32px;line-height:1.05;transform-origin:0 100%}
 .top .tag{background:rgba(255,255,255,.12);color:#fff}.top .tag.g{color:#8fe0b2}.top .tag.y{color:var(--gold)}.top .tag.r{color:#ff9d92}.ses{color:#c9c5bb}.top .btn.solid{background:var(--gold);color:#111;border-color:var(--gold)}
-.strk{flex:1 0 100%;height:2px;background:#3a3732;margin-top:12px}.strk i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}
-.mainc>.note{color:#b9b4a8;padding:0 0 18px;font-size:13px}
-.mainc>section{padding-top:22px}#v-term{padding-top:0}
-.tline{padding:0 0 26px;margin-bottom:22px;font-size:16px;color:#b9b4a8}.tline b{color:#fff;font-weight:600}.tline .up{color:#8fe0b2}.tline .down{color:#ff9d92}
+.strk{position:absolute;left:0;right:0;bottom:0;height:2px;background:#3a3732}.strk i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}
+.mainc>.note{background:none;color:var(--mu);margin:0;padding:10px 0 0;border-radius:0;font-size:13px;line-height:1.4}
+.mainc>section{padding-top:12px}#v-term{padding-top:0}
+.tline{margin:0;padding:3px 0 12px;font-size:15px}.tline b{color:var(--tx);font-weight:600}.tline .up{color:var(--up)}.tline .down{color:var(--down)}
 .card{border:0;border-radius:10px;background:var(--soft)}.term>.card,.cpane .card{background:#fff;border:1px solid var(--ln)}
 .ch{padding:18px 20px 14px}.note{background:var(--goldbg)}
 .btn:hover{border-color:#111}.btn.solid:hover{background:#2b2720}
 .seg{background:none;gap:14px;padding:0;border-radius:0}.seg button,.seg button.on{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 2px no-repeat;box-shadow:none;border-radius:0;padding:8px 0;font-size:14px;transition:background-size .35s,color .3s}.seg button.on{background-size:100% 2px}
 .wr{transition:background .25s}.wr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transform:scaleY(0);transition:transform .35s cubic-bezier(.7,0,.2,1)}.wr.sel::before{transform:none}
-#wl .wr{padding:13px 16px}.chart-h b{font:400 30px/1.1 var(--serif)}.chart-h .fxn{font-size:26px}
+#wl .wr{padding:13px 16px}.chart-h #cSym{font:400 30px/1.1 var(--serif)}.chart-h .fxn{font-size:26px}
 .ivs button[aria-pressed=true]{background:#111}
 .fxn .rd>i>b{min-width:.58em}
 .mvc h3{font:400 21px var(--serif);padding-top:16px}
-/* dashboard: the P&L card is black, and the lists slide up over it */
-.pf{--ln:#35322c;--mu:#b9b4a8;--tx:#fff;--cd:#111;--up:#8fe0b2;--down:#ff9d92;background:#111;color:#fff;transform-origin:50% 0}
-.pf-l{padding:30px 32px}.pf-r{padding:28px 24px 14px}.pf-l .fxn{display:flex;font:400 clamp(46px,5vw,76px)/1.15 var(--serif);letter-spacing:0}.pf .mute{color:var(--mu)}
+/* dashboard: the figures are black, the growth chart is light, and the lists slide up over both */
+.pf{transform-origin:50% 0;border:1px solid var(--ln)}.pf-l{--ln:#35322c;--mu:#b9b4a8;--tx:#fff;--up:#8fe0b2;--down:#ff9d92;background:#111;color:#fff}
+.pf-l{padding:18px 22px}.pf-r{padding:18px 18px 10px;background:var(--soft);--cd:var(--soft);border:0}.pf-l .fxn{display:flex;font:400 clamp(38px,3.6vw,52px)/1.15 var(--serif);letter-spacing:0}.pf .mute{color:var(--mu)}
 .pf-h b{font:400 22px var(--serif)}
 #v-dash>.trades{position:relative}#v-dash>.trades,.dash2>.card{background:var(--soft)}
-.kpis{background:#111;border:0;color:#fff;padding:24px 28px;--up:#8fe0b2;--down:#ff9d92;--mu:#b9b4a8;border-radius:10px}.kpis>div:first-child .fxn{font:400 44px/1.15 var(--serif)}
+.kpis{background:#111;border:0;color:#fff;padding:14px 22px;--up:#8fe0b2;--down:#ff9d92;--mu:#b9b4a8;border-radius:10px}.kpis>div:first-child .fxn{font:400 44px/1.15 var(--serif)}
 .gbar{background:#111;color:#fff;border-color:#111;--mu:#b9b4a8;--up:#8fe0b2;--down:#ff9d92}
 @media(min-width:981px){.pf{position:sticky;top:calc(var(--bar) + 12px)}#v-dash>.trades,.dash2{z-index:1;box-shadow:0 -14px 40px rgba(17,17,17,.14)}.dash2{position:relative;background:#fff;box-shadow:none}
  .term{grid-template-columns:minmax(300px,1fr) minmax(0,2.6fr);gap:20px}}
@@ -41,21 +41,21 @@ dialog#ow{border:0;border-radius:10px}.ow-h b{font:400 26px/1.1 var(--serif)}
 @media(max-width:980px){.chart-on .cpane{animation:side .4s cubic-bezier(.2,.8,.2,1)}}
 #curtain{background:#111}
 /* login */
-#login{background:none}#login .card{background:#fff;border:1px solid var(--ln);box-shadow:0 24px 60px rgba(17,17,17,.12)}#login h1{font-size:32px}
+#login{background:none}#login .card{background:#fff;border:1px solid var(--ln);box-shadow:0 24px 60px rgba(17,17,17,.12)}#login h1{font-size:32px}#login .tal{font-size:18px}
 @media(min-width:900px){#login{justify-items:end;padding-right:6vw;min-height:100vh}}
 @media(max-width:900px) and (min-width:701px){.side{gap:14px;padding:0 14px}.nav{flex:none;order:0}.nav button{padding:0 9px}.ink::after{left:9px;right:9px}.brand .tal span{display:none}.mainc{padding:0 16px 50px}}
 @media(max-width:700px){
- .side,.nomenu .side{height:auto;padding:9px 14px;gap:8px;background:#111;color:#fff;border:0}.side .tal,.me b{color:#fff}.me button{color:#c9c5bb}.brand .tal{font-size:10px}
+ .side,.nomenu .side{height:auto;padding:9px 14px;gap:8px;background:#111;color:#fff;border:0}.side .tal,.me b{color:#fff}.me button{color:#c9c5bb}.brand .tal{font-size:min(3.4vw,14px)}.brand .tal span{letter-spacing:.15em;margin-right:-.15em}
  .nav{position:fixed;height:auto;background:#fff;gap:0}.nav button,.nav button[aria-current=page]{height:auto;min-height:50px;padding:0 2px;font-size:14px}.ink::after{left:22%;right:22%;top:-5px;bottom:auto}
  .mainc{padding:0 12px calc(84px + env(safe-area-inset-bottom))}
- .top{padding:6px 0 6px;gap:6px 10px}.top h1{font-size:44px}.top .tag{font-size:11px}.strk{margin-top:4px}
- .mainc>.note{padding:6px 0 10px;font-size:12px;margin:0;line-height:1.4}.tline{font-size:14px;padding-bottom:14px;margin-bottom:12px}
+ .top{min-height:0;padding:2px 0 9px;gap:6px 8px}.top h1{font-size:28px}.top .tag{font-size:11px;padding:5px 7px}
+ .mainc>.note{padding:8px 0 0;font-size:12px}.tline{font-size:14px;padding-bottom:10px}
  .mainc>section{padding-top:12px}#v-term{padding-top:0}h2{font-size:23px}.ch{padding:14px}
  .wview{gap:0;border-bottom:1px solid var(--ln)}.wview button{padding:10px 4px 12px;text-align:center}
- .pf-l{padding:18px}.pf-r{padding:16px 10px 8px}.pf-l .fxn{font-size:46px}.kpis{padding:16px}.kpis>div:first-child .fxn{font-size:38px}
+ .pf-l{padding:14px 16px}.pf-r{padding:14px 10px 8px}.pf-l .fxn{font-size:40px}.kpis{padding:14px 16px}.kpis>div:first-child .fxn{font-size:38px}
  #login .card{box-shadow:0 14px 40px rgba(17,17,17,.14)}#login h1{font-size:28px}
 }
-@media(max-width:700px){.top{flex-wrap:wrap;gap:6px 8px}.top h1{font-size:min(9.6vw,40px)}.top .tag{padding:5px 7px}#login .card{border:0}#login{min-height:0}}
+@media(max-width:700px){#login .card{border:0}#login{min-height:0}}
 .toast:not(.bad){background:var(--gold);color:#111}
 
 /* The moving parts that desk-fx.js adds */
@@ -89,3 +89,6 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
 .kpis .fxn .rd b{line-height:1.25}
 .tline b,#sTable td.up,#sTable td.down{white-space:nowrap!important}
 .gsum b{white-space:nowrap}@media(max-width:380px){.gsum b{font-size:14px}.gsum div{padding:10px 8px!important}}
+@media(min-width:860px){.pf{grid-template-columns:minmax(330px,2fr) minmax(0,3fr)}}
+.pf-l{border-radius:9px 0 0 9px}.pf-r{border-radius:0 9px 9px 0}@media(max-width:859px){.pf-l{border-radius:9px 9px 0 0}.pf-r{border-radius:0 0 9px 9px}}
+.chart-h .fxn b{font-size:inherit}
