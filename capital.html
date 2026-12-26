@@ -169,7 +169,15 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
 .chart-h b{font-size:17px}.chart-h .px{font:600 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .chart-h .sp{margin-left:auto;display:flex;gap:8px}
-#chart{display:block;width:100%}
+#chart{display:block;width:100%;pointer-events:none}#chart .key{font:500 11px Inter,sans-serif;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--cd);stroke-width:3px;stroke-linejoin:round}
+.cwrap{position:relative}#chartBox{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px;cursor:grab}#chartBox:active{cursor:grabbing}#chartBox.busy{touch-action:none}#chartBox.pen{cursor:crosshair}
+.ctl{position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--ln)}
+.ctl>button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:8px;min-height:32px;min-width:34px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ctl>button:disabled{color:var(--mu);opacity:.5;cursor:default}.ctl>button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btntx)}#zIn,#zOut{font-size:18px;line-height:1}#zFit{margin-right:8px}#tT{margin-left:8px}
+.indb{position:absolute;left:12px;top:calc(100% + 4px);z-index:6;width:max-content;max-width:calc(100% - 24px);padding:6px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.indb label{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;font-size:14px;cursor:pointer}.indb label:hover{background:var(--soft)}.indb input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.indb i{width:14px;height:3px;border-radius:2px;flex:none}
+.ctip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:10px;background:var(--btn);color:var(--btntx);font-size:13px;white-space:nowrap;pointer-events:none}
+.ctip button{pointer-events:auto;border:0;border-radius:7px;min-height:32px;padding:0 10px;background:rgba(255,255,255,.18);color:inherit;font:500 13px Inter,sans-serif;cursor:pointer}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -197,6 +205,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 }
 .ivs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln)}
 .ivs button{border:0;background:none;color:var(--mu);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+@media(min-width:981px) and (max-width:1060px){.ivs{gap:0}.ivs button{padding:0 7px}}
 .ivs button:hover{background:var(--soft)}.ivs button[aria-pressed=true]{background:var(--btn);color:var(--btntx)}
 .cu{display:grid;gap:12px}.cu h3{font-size:16px}
 .rl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 14px;margin:0;font-size:14px}.rl dt,.rl dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ln)}.rl dt{color:var(--mu)}
@@ -271,6 +280,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 16px;margin-bottom:10px}.kpis>div:not(:first-child) b{font-size:15px}
   .wl{max-height:none}.wr .acts .ab{flex:1}
   .chart-empty{height:260px}
+  .ctl{padding:6px 8px;gap:4px}.ctl>button{min-height:40px;min-width:40px;padding:0 8px;flex:1 1 auto}.ctl>#zFit{margin-right:0}.ctl>#tT{margin-left:0}.indb{left:8px}.indb label{min-height:37px}.ctip button{min-height:38px}
+  @media(max-width:380px){.ctl{padding:6px 5px;gap:3px}.ctl>button{padding:0 3px;min-width:34px;font-size:12px}}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
   .gbar{bottom:calc(57px + env(safe-area-inset-bottom));margin:0 -12px;border-width:1px 0;border-radius:0}.hb{padding:14px}.ha{padding:0 14px 14px}.ha .ab{flex:1}.gsum div{padding:10px 14px}
   .rl{grid-template-columns:104px minmax(0,1fr)}.cu-b .btn{flex:1 1 100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
@@ -381,7 +392,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             </div>
             <p class="note" id="cView" style="margin:12px 16px" hidden>Price and chart only. GIFT Nifty trades on a separate exchange (NSE IX), so you can't buy or sell it here. To trade the Nifty, use NIFTY 50 or its future.</p>
             <div class="ivs" id="ivs" role="group" aria-label="Chart interval"></div>
-            <div id="chartBox"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
+            <div class="ctl">
+              <button type="button" id="zOut" aria-label="Zoom out" disabled>−</button><button type="button" id="zIn" aria-label="Zoom in" disabled>+</button><button type="button" id="zFit" disabled>Reset</button>
+              <button type="button" id="indBtn" aria-expanded="false" aria-controls="indBox">Indicators</button>
+              <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button>
+              <div class="indb" id="indBox" role="group" aria-label="Indicators on the chart" hidden></div>
+            </div>
+            <div class="cwrap">
+              <div id="chartBox" tabindex="0" role="group" aria-label="Chart. Plus and minus zoom, the left and right arrows move, 0 resets"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
+              <div class="ctip" id="cTip" hidden></div>
+            </div>
             <div class="chart-f" id="chartF" hidden>
               <span id="cSrc"></span>
               <span class="lg"><i style="color:var(--acc)"></i>Entry</span>
@@ -621,6 +641,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </div>
 
 
+<script src="assets/desk-indicators.js?v=1"></script>
 <script>
 (() => {
   "use strict";
@@ -1278,11 +1299,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     closeChart();
   });
   async function openChart(sym) {
-    S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = "";
+    S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = ""; view.off = 0; geo = null; setTool("");
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
     const [ex, ts] = sym.split(":");
     $("cSym").textContent = ts; $("cEx").textContent = { NSEIX: "NSE IX", DELTA: "Delta Exchange" }[ex] || ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
-    $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; $("chartF").hidden = false;
+    $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; openInds(false); $("chartF").hidden = false;
     await loadCandles();
   }
   async function loadCandles() {
@@ -1293,7 +1314,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       try {
         const r = await api(`/candles?token=${encodeURIComponent(m.tok)}&interval=${want[0]}&exchange=${ex}`);
         old = !r.interval && want[0] !== "minute"; // an older server does not know every interval
-        if (!old && r.candles && r.candles.length) got = r.candles.map((c) => ({ t: c[0], o: c[1], h: c[2], l: c[3], c: c[4] }));
+        if (!old && r.candles && r.candles.length) got = r.candles.map((c) => ({ t: +new Date(c[0]), o: c[1], h: c[2], l: c[3], c: c[4] }));
       } catch {}
     }
     if (!same()) return; // another chart was opened meanwhile
@@ -1315,16 +1336,64 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (p != null && S.chartSrc && !chartNote) {
       const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = S.candles[S.candles.length - 1], shut = marketShut(ex);
       if (last && last.t === t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-      else if (!last || (t > last.t && !shut)) S.candles.push({ t, o: p, h: p, l: p, c: p });
+      else if (!last || (t > last.t && !shut)) { S.candles.push({ t, o: p, h: p, l: p, c: p }); if (view.off) view.off++; } // someone looking at older candles stays there
       if (S.candles.length > 400) S.candles.shift();
     }
     drawChart();
   }
-  function drawChart() {
-    const box = $("chartBox"), W = Math.max(280, box.clientWidth || 700), H = small.matches && chartOn() ? Math.max(240, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 360));
-    const pl = 10, pr = 96, pt = 14, pb = 26, cs = S.candles.slice(-Math.floor((W - pl - pr) / 4)); // as many as stay readable
+  // ---------- Zoom, indicators and drawn lines ----------
+  const view = { n: 0, off: 0 }; // candles on the screen (0: as many as stay readable), and how many newer ones are out of sight on the right
+  const readList = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
+  // name in the list, colour, and `pane` for the ones drawn below the price
+  const INDS = { ma: ["Moving average 9 and 21", "#2a6fdb"], ema9: ["EMA 9", "#0e7c9b"], ema21: ["EMA 21", "#d97400"], ema50: ["EMA 50", "#8b3fc7"], ema200: ["EMA 200", "#c2185b"], bb: ["Bollinger Bands (20, 2)", "#6b7688"], st: ["SuperTrend (10, 3)", "#14824d"], rsi: ["RSI 14", "#8b3fc7", true], macd: ["MACD (12, 26, 9)", "#2a6fdb", true] };
+  let inds = (readList("ta_ind") || []).filter((k) => Object.hasOwn(INDS, k)), tool = "", newMark = null, sel = null, drawFrame = 0;
+  const PL = 10, PR = 96, PT = 14, PB = 26;
+
+  // Lines are kept in this browser, for each login and instrument. t: a trend line from a to b (time and price). h: a level at one price
+  const drawKey = () => String((S.me && S.me.id) || 0);
+  const drawn = () => { const all = readList("ta_draw") || {}, mine = all[drawKey()] || {}; return Array.isArray(mine[S.chartSym]) ? mine[S.chartSym] : []; };
+  let marks = [], marksOf = "";
+  const loadMarks = () => { const k = drawKey() + S.chartSym; if (k !== marksOf) { marksOf = k; marks = drawn(); sel = newMark = null; } };
+  function saveMarks() {
+    const all = readList("ta_draw") || {}, mine = (all[drawKey()] = all[drawKey()] || {});
+    if (marks.length) mine[S.chartSym] = marks; else delete mine[S.chartSym];
+    try { localStorage.setItem("ta_draw", JSON.stringify(all)); } catch { toast("This browser has no room left to keep the line.", true); }
+  }
+
+  // Which candles are on the screen, and how wide each one is
+  function chartSpan() {
+    const W = Math.max(280, $("chartBox").clientWidth || 700), plot = W - PL - PR, T = S.candles.length, fit = Math.max(30, Math.min(T, Math.floor(plot / 4)));
+    const most = Math.max(30, Math.min(T, Math.floor(plot / 1.2))), n = view.n ? Math.min(most, Math.max(12, view.n)) : fit;
+    view.off = Math.min(Math.max(0, T - n), Math.max(0, view.off));
+    return { W, T, n, fit, most, cw: plot / n, left: T <= n ? 0 : T - view.off - n };
+  }
+  const redrawSoon = () => { if (!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if (S.chartSym) drawChart(true); }); };
+  function zoom(by, x) { // x: the place that stays still. Without it, the right-hand edge does
+    const s = chartSpan(), k = x == null ? s.n : Math.min(s.n, Math.max(0, (x - PL) / s.cw));
+    view.n = Math.min(s.most, Math.max(12, s.n / by)); view.off = s.T - view.n - (s.left + k - (k / s.n) * view.n);
+    chartSpan(); redrawSoon();
+  }
+  const pan = (candles) => { view.off += candles; chartSpan(); redrawSoon(); };
+  const resetZoom = () => { view.n = view.off = 0; redrawSoon(); };
+
+  // Between a time and its candle. Lines keep times, so they stay in place when the interval changes
+  const meanGap = () => { const c = S.candles; return c.length > 1 ? (c[c.length - 1].t - c[0].t) / (c.length - 1) : 6e4; };
+  function candleAt(t) {
+    const c = S.candles; if (t < c[0].t) return (t - c[0].t) / meanGap(); // older than the candles we have
+    let a = 0, b = c.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (c[m].t <= t) a = m; else b = m - 1; }
+    return a;
+  }
+  const timeAt = (i) => (i < 0 ? S.candles[0].t + i * meanGap() : S.candles[Math.min(S.candles.length - 1, Math.round(i))].t);
+
+  function drawChart(still) {
+    const box = $("chartBox"); loadMarks();
+    const under = inds.filter((k) => INDS[k][2]), page = small.matches && chartOn(); // indicators with a strip of their own
+    const H = page ? Math.max(240 + 70 * under.length, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 404)) + 90 * under.length;
+    const all = S.candles, { W, T, n, cw, left, fit, most } = chartSpan(), i0 = Math.max(0, Math.floor(left)), i1 = Math.min(T, Math.ceil(left + n)), cs = all.slice(i0, i1);
+    if (still) box.dataset.still = "1"; else delete box.dataset.still; // tells desk-fx.js that a hand is moving the chart
     $("cSrc").textContent = S.chartSrc;
-    if (!cs.length) { if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : canPrice(S.chartSym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
+    $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !view.off); $("tT").disabled = $("tH").disabled = !T;
+    if (!cs.length) { geo = null; paintTip(); if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : canPrice(S.chartSym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
     const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
@@ -1333,36 +1402,193 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (o.sl) lv.push({ y: o.sl, c: "var(--down)", t: "SL" });
       if (o.target) lv.push({ y: o.target, c: "var(--up)", t: "Tgt" });
     });
+    // The indicators are worked out on every candle we have, then only the part on the screen is drawn
+    const c = all.map((x) => x.c), I = DeskInd, over = [];
+    const line = (name, v, col, o = {}) => over.push({ name, v, col, ...o });
+    if (inds.includes("bb")) { const b = I.bollinger(c), col = INDS.bb[1]; line("BB", b.up, col, { band: b.lo }); line("", b.lo, col); line("", b.mid, col, { dash: "3 3" }); }
+    if (inds.includes("ma")) { line("MA 9", I.sma(c, 9), INDS.ma[1], { dash: "6 3" }); line("MA 21", I.sma(c, 21), "#d97400", { dash: "6 3" }); }
+    [9, 21, 50, 200].forEach((len) => inds.includes("ema" + len) && line("EMA " + len, I.ema(c, len), INDS["ema" + len][1]));
+    if (inds.includes("st")) { const s = I.supertrend(all.map((x) => x.h), all.map((x) => x.l), c), v = s.up.map((x, i) => (isNaN(x) ? s.dn[i] : x)), up = !isNaN(s.up[i1 - 1]); line("SuperTrend", s.up, "var(--up)", { w: 2, last: v, key: up ? "var(--up)" : "var(--down)" }); line("", s.dn, "var(--down)", { w: 2 }); }
+
     let lo = Math.min(...cs.map((x) => x.l)), hi = Math.max(...cs.map((x) => x.h));
-    lv.forEach((l) => { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); });
+    const room = (hi - lo) * 0.25, cLo = lo, cHi = hi; // a line far from the price may not squeeze the candles
+    over.forEach((l) => { for (let i = i0; i < i1; i++) { if (l.v[i] < lo) lo = Math.max(cLo - room, l.v[i]); if (l.v[i] > hi) hi = Math.min(cHi + room, l.v[i]); } });
+    if (!view.n && !view.off) lv.forEach((l) => { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); });
     if (hi === lo) { hi += 1; lo -= 1; }
     const padv = (hi - lo) * 0.06; hi += padv; lo -= padv;
-    const n = Math.max(cs.length, 30), cw = (W - pl - pr) / n;
-    const X = (i) => pl + i * cw + cw / 2, Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb);
-    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}">`;
+    const ph = under.length ? (page ? Math.min(100, Math.max(64, Math.round(H * 0.2))) : 90) : 0, base = H - PB - ph * under.length, xr = W - PR; // base: the bottom of the price part
+    const X = (i) => PL + (i - left) * cw + cw / 2, Y = (v) => PT + (hi - v) / (hi - lo) * (base - PT), inside = (y) => y >= PT - 1 && y <= base + 1;
+    geo = { W, H, X, Y, cw, left, base, xr, price: (y) => hi - (Math.min(base, Math.max(PT, y)) - PT) / (base - PT) * (hi - lo) };
+
+    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}"><defs><clipPath id="cClip"><rect x="${PL}" y="0" width="${xr - PL}" height="${base}"/></clipPath><clipPath id="cClipX"><rect x="${PL}" y="0" width="${xr - PL}" height="${H - PB}"/></clipPath></defs>`;
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
-      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="var(--mu)">${px(v, S.chartSym)}</text>`;
+      svg += `<line x1="${PL}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${xr + 6}" y="${y + (!k && under.length ? -4 : 4)}" font-size="11" fill="var(--mu)">${px(v, S.chartSym)}</text>`;
     }
-    const bw = Math.max(1, Math.min(9, cw * 0.65));
-    cs.forEach((x, i) => {
-      const up = x.c >= x.o, col = up ? "var(--up)" : "var(--down)", y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
-      svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}" stroke="${col}"/><rect x="${X(i) - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" fill="${col}"/>`;
+    const f1 = (x) => x.toFixed(1), path = (v, y) => { let d = "", on = false; for (let i = Math.max(0, i0 - 1); i < Math.min(T, i1 + 1); i++) { if (isNaN(v[i])) { on = false; continue; } d += `${on ? "L" : "M"}${f1(X(i))} ${f1(y(v[i]))}`; on = true; } return d; };
+    const stroke = (d, col, o = {}) => (d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${o.w || 1.5}" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>` : "");
+    const bw = Math.max(1, Math.min(18, cw * 0.65));
+    svg += `<g clip-path="url(#cClip)">`;
+    over.filter((l) => l.band).forEach((l) => { const pts = []; for (let i = Math.max(0, i0 - 1); i < Math.min(T, i1 + 1); i++) if (!isNaN(l.v[i])) pts.push(i); if (pts.length > 1) svg += `<path d="M${pts.map((i) => `${f1(X(i))} ${f1(Y(l.v[i]))}`).join("L")}L${pts.reverse().map((i) => `${f1(X(i))} ${f1(Y(l.band[i]))}`).join("L")}Z" fill="${l.col}" fill-opacity=".08"/>`; });
+    cs.forEach((x, j) => {
+      const i = i0 + j, up = x.c >= x.o, col = up ? "var(--up)" : "var(--down)", y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
+      svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}" stroke="${col}"/><rect${i === T - 1 ? ' class="newest"' : ""} x="${X(i) - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" fill="${col}"/>`;
     });
-    lv.forEach((l) => {
-      const y = Y(l.y);
-      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-dasharray="5 4"/><rect x="${W - pr + 2}" y="${y - 9}" width="${pr - 4}" height="18" rx="4" fill="${l.c}"/><text x="${W - pr + 6}" y="${y + 4}" font-size="11" fill="#fff">${esc(l.t)} ${px(l.y, S.chartSym)}</text>`;
+    over.forEach((l) => (svg += stroke(path(l.v, Y), l.col, l)));
+    svg += "</g>";
+
+    // The strips below the price
+    under.forEach((k, s) => {
+      const top = base + ph * s + 8, bot = base + ph * (s + 1) - 6, m = k === "macd" ? I.macd(c) : null, r = m ? null : I.rsi(c); let max = 0;
+      if (m) for (let i = i0; i < i1; i++) for (const v of [m.line[i], m.signal[i]]) if (Math.abs(v) > max) max = Math.abs(v);
+      const y = m ? (v) => (top + bot) / 2 - (v / (max || 1)) * (bot - top) / 2 : (v) => bot - (v / 100) * (bot - top);
+      svg += `<line x1="0" x2="${W}" y1="${top - 8}" y2="${top - 8}" stroke="var(--ln)"/>`;
+      (m ? [0] : [70, 30]).forEach((v) => (svg += `<line x1="${PL}" x2="${xr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mu)" stroke-opacity=".4" stroke-dasharray="3 3"/><text x="${xr + 6}" y="${y(v) + 4}" font-size="11" fill="var(--mu)">${v}</text>`));
+      svg += `<g clip-path="url(#cClipX)">`;
+      if (m) for (let i = i0; i < i1; i++) if (!isNaN(m.hist[i])) svg += `<rect x="${X(i) - bw / 2}" y="${Math.min(y(0), y(m.hist[i]))}" width="${bw}" height="${Math.max(0.5, Math.abs(y(0) - y(m.hist[i])))}" fill="${m.hist[i] >= 0 ? "var(--up)" : "var(--down)"}" fill-opacity=".45"/>`;
+      svg += (m ? stroke(path(m.line, y), INDS.macd[1]) + stroke(path(m.signal, y), "#d97400") : stroke(path(r, y), INDS.rsi[1])) + "</g>";
+      const v = m ? m.line[i1 - 1] : r[i1 - 1], num = (x) => (isNaN(x) ? "needs more candles" : x.toFixed(Math.abs(x) < 1 && m ? 4 : 2));
+      svg += `<text class="key" x="${PL + 2}" y="${top + 8}" fill="${INDS[k][1]}">${m ? "MACD" : "RSI 14"} ${num(v)}${m && !isNaN(m.signal[i1 - 1]) ? `<tspan fill="#d97400" dx="8">Signal ${num(m.signal[i1 - 1])}</tspan>` : ""}</text>`;
     });
-    const last = cs[cs.length - 1];
-    svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(last.c)}" y2="${Y(last.c)}" stroke="var(--tx)" stroke-opacity=".25"/>`;
-    const oneDay = istDay(new Date(cs[0].t)) === istDay(new Date(last.t));
+
+    // Orders: a price outside the part shown keeps its label at the edge, with an arrow
+    let above = 0, below = 0;
+    [...lv].sort((a, b) => b.y - a.y).forEach((l) => {
+      const at = Y(l.y), y = at < PT ? PT + 19 * above++ : base - 9 - 19 * below, out = inside(at) ? "" : at < PT ? "↑ " : "↓ ";
+      svg += `${out ? "" : `<line x1="${PL}" x2="${xr}" y1="${at}" y2="${at}" stroke="${l.c}" stroke-dasharray="5 4"/>`}<rect x="${xr + 2}" y="${(out ? y : at) - 9}" width="${PR - 4}" height="18" rx="4" fill="${l.c}"/><text x="${xr + 6}" y="${(out ? y : at) + 4}" font-size="11" fill="#fff">${out}${esc(l.t)} ${px(l.y, S.chartSym)}</text>`; if (out && at > PT) below++;
+    });
+    const last = all[T - 1], ly = Y(last.c);
+    if (inside(ly)) svg += `<line class="nowline" data-c="${last.c >= last.o ? "var(--up)" : "var(--down)"}" x1="${PL}" x2="${xr}" y1="${ly}" y2="${ly}" stroke="var(--tx)" stroke-opacity=".25"/>`;
+
+    // Drawn lines
+    const mine = newMark ? [...marks, newMark] : marks, dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--cd)" stroke="var(--tx)" stroke-width="2"/>`; let tags = "";
+    svg += `<g clip-path="url(#cClip)">`;
+    mine.forEach((m) => {
+      const on = m === sel || m === newMark, [x1, y1, x2, y2] = markXY(m);
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--tx)" stroke-width="${on ? 2.25 : 1.5}" stroke-linecap="round"/>`;
+      if (on) svg += m.k === "h" ? dot((PL + xr) / 2, y1) : dot(x1, y1) + dot(x2, y2);
+      if (m.k === "h" && inside(y1)) tags += `<rect x="${xr + 2}" y="${y1 - 9}" width="${PR - 4}" height="18" rx="4" fill="var(--tx)"/><text x="${xr + 6}" y="${y1 + 4}" font-size="11" fill="var(--cd)">${px(m.p, S.chartSym)}</text>`;
+    });
+    svg += "</g>" + tags;
+
+    // Names and values of the indicators, in as many rows as they need
+    let kx = PL + 2, ky = 12;
+    over.filter((l) => l.name).forEach((l) => {
+      const v = (l.last || l.v)[i1 - 1], t = `${l.name} ${isNaN(v) ? "needs more candles" : l.band ? `${px(l.band[i1 - 1], S.chartSym)} to ${px(v, S.chartSym)}` : px(v, S.chartSym)}`, w = t.length * 6.3 + 12;
+      if (kx > PL + 2 && kx + w > xr) { kx = PL + 2; ky += 15; }
+      svg += `<text class="key" x="${kx}" y="${ky}" fill="${l.key || l.col}">${t}</text>`; kx += w;
+    });
+
+    const oneDay = istDay(new Date(cs[0].t)) === istDay(new Date(cs[cs.length - 1].t));
     const when = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...(iv[0] === "month" ? { month: "short", year: "numeric" } : iv[2] && oneDay ? { hour: "2-digit", minute: "2-digit", hour12: false }
       : iv[2] ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false } : { day: "numeric", month: "short", year: "2-digit" }) });
-    const ends = cs.length > 40 ? [0, Math.floor(cs.length / 2), cs.length - 1] : cs.length > 1 && cs.length > n / 3 ? [0, cs.length - 1] : [0];
-    ends.forEach((i) => (svg += `<text x="${i ? X(i) : pl}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="${i ? "middle" : "start"}">${when(cs[i].t)}</text>`));
-    box.innerHTML = svg + "</svg>";
+    const ends = cs.length > 40 || (cs.length >= n && W > 420) ? [0, Math.floor(cs.length / 2), cs.length - 1] : cs.length > 1 && cs.length > n / 3 ? [0, cs.length - 1] : [0];
+    ends.forEach((j) => (svg += `<text x="${j ? Math.min(xr + 20, X(i0 + j)) : PL}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="${j ? "middle" : "start"}">${when(cs[j].t)}</text>`));
+    box.innerHTML = svg + "</svg>"; paintTip();
   }
   addEventListener("resize", () => S.chartSym && drawChart());
+
+  // ---------- Hands on the chart: drag to move, pinch to zoom, draw and move lines ----------
+  let geo = null, hand = null; const fingers = new Map(), cbox = $("chartBox");
+  function markXY(m) { return m.k === "h" ? [PL, geo.Y(m.p), geo.xr, geo.Y(m.p)] : [geo.X(candleAt(m.a.t)), geo.Y(m.a.p), geo.X(candleAt(m.b.t)), geo.Y(m.b.p)]; }
+  const spot = (e) => { const r = cbox.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function place(q) { // the candle and price under the pointer. Close to a candle's open, high, low or close, it takes that price
+    const i = Math.min(S.candles.length - 1, Math.max(0, Math.round(geo.left + (q.x - PL) / geo.cw - 0.5))), k = S.candles[i]; let p = +geo.price(q.y).toPrecision(8), best = 8;
+    for (const v of [k.o, k.h, k.l, k.c]) { const d = Math.abs(geo.Y(v) - q.y); if (d < best) { best = d; p = v; } }
+    return { t: k.t, p };
+  }
+  function touched(q, m, near) { // "a" or "b": an end, "all": the line itself
+    const [x1, y1, x2, y2] = markXY(m);
+    if (m.k === "h") return Math.abs(q.y - y1) < near && q.x <= geo.xr ? "all" : "";
+    if (Math.hypot(q.x - x1, q.y - y1) < near + 4) return "a"; if (Math.hypot(q.x - x2, q.y - y2) < near + 4) return "b";
+    const dx = x2 - x1, dy = y2 - y1, k = Math.min(1, Math.max(0, ((q.x - x1) * dx + (q.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(q.x - x1 - k * dx, q.y - y1 - k * dy) < near ? "all" : "";
+  }
+  function setTool(t) { tool = t; newMark = null; if (t) sel = null; $("tT").setAttribute("aria-pressed", t === "t"); $("tH").setAttribute("aria-pressed", t === "h"); if (S.chartSym) drawChart(true); }
+  function removeMark(every) { marks = every ? [] : marks.filter((m) => m !== sel); sel = null; saveMarks(); drawChart(true); }
+  function paintTip() {
+    const tip = $("cTip"), what = tool ? "tool" + tool : sel ? "sel" + (marks.length > 1) : ""; cbox.classList.toggle("busy", !!(tool || sel)); cbox.classList.toggle("pen", !!tool);
+    if (tip.dataset.w === what) return; tip.dataset.w = what; tip.hidden = !what;
+    tip.innerHTML = tool ? `<span>${tool === "t" ? "Drag on the chart to draw a line" : "Tap a price to put a level there"}</span><button type="button" data-a="stop">Cancel</button>`
+      : sel ? `<span>Drag to move</span><button type="button" data-a="del">Delete</button>${marks.length > 1 ? `<button type="button" data-a="all">Delete all ${marks.length}</button>` : ""}` : "";
+  }
+  $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
+  function finishDraft() {
+    const d = newMark; newMark = null; tool = "";
+    if (d.k === "h" || d.a.t !== d.b.t || d.a.p !== d.b.p) { if (marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { marks.push(d); sel = d; saveMarks(); } }
+    setTool("");
+  }
+  const pinchOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 }; };
+
+  cbox.addEventListener("pointerdown", (e) => {
+    if (!geo || e.button || fingers.size > 1) return;
+    const q = spot(e), near = e.pointerType === "mouse" ? 6 : 14; fingers.set(e.pointerId, q); cbox.setPointerCapture(e.pointerId);
+    if (fingers.size === 2) { if (newMark) newMark = null; if (hand && hand.do === "edit") saveMarks(); hand = { do: "pinch", ...pinchOf() }; return; }
+    if (tool === "h") { newMark = { k: "h", p: place(q).p }; hand = { do: "draw", q }; }
+    else if (tool) { const p = place(q); if (newMark) { newMark.b = p; hand = { do: "draw", q, second: true }; } else { newMark = { k: "t", a: p, b: p }; hand = { do: "draw", q }; } }
+    else {
+      const part = sel && touched(q, sel, near);
+      hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(sel)) } : { do: "pan", q, off: view.off, cw: geo.cw, near };
+    }
+    if (hand.do === "draw") redrawSoon();
+  });
+  cbox.addEventListener("pointermove", (e) => {
+    if (!geo) return; const q = spot(e);
+    if (!fingers.has(e.pointerId)) { if (newMark && tool === "t") { newMark.b = place(q); redrawSoon(); } return; } // between the two clicks of a line
+    fingers.set(e.pointerId, q); if (!hand) return;
+    if (hand.do === "pinch") { if (fingers.size < 2) return; const p = pinchOf(); pan((p.x - hand.x) / geo.cw); zoom(p.d / hand.d, p.x); hand.d = p.d; hand.x = p.x; return; }
+    if (Math.hypot(q.x - hand.q.x, q.y - hand.q.y) > 6) hand.moved = true;
+    if (hand.do === "draw") { if (newMark.k === "h") newMark.p = place(q).p; else newMark.b = place(q); redrawSoon(); }
+    else if (!hand.moved) return;
+    else if (hand.do === "pan") { view.off = hand.off + (q.x - hand.q.x) / hand.cw; chartSpan(); redrawSoon(); }
+    else {
+      const w = hand.was, dp = geo.price(q.y) - geo.price(hand.q.y);
+      if (sel.k === "h") sel.p = place(q).p;
+      else if (hand.part !== "all") sel[hand.part] = place(q);
+      else {
+        const ia = candleAt(w.a.t), ib = candleAt(w.b.t), by = Math.min(S.candles.length - 1 - Math.max(ia, ib), Math.round((q.x - hand.q.x) / geo.cw)), move = (p, i) => ({ t: by ? timeAt(i + by) : p.t, p: p.p + dp });
+        sel.a = move(w.a, ia); sel.b = move(w.b, ib);
+      }
+      redrawSoon();
+    }
+  });
+  function letGo(e) {
+    if (!fingers.delete(e.pointerId)) return; const h = hand, q = spot(e), gone = e.type !== "pointerup"; if (!h || h.do === "pinch") { if (!fingers.size) hand = null; return; }
+    hand = null;
+    if (h.do === "draw") { if (gone) newMark = null; else if (newMark.k === "h" || h.moved || h.second) return finishDraft(); } // a click without a drag waits for the second click
+    else if (h.do === "edit") saveMarks();
+    else if (!gone && !h.moved && geo) sel = [...marks].reverse().find((m) => touched(q, m, h.near)) || null;
+    redrawSoon();
+  }
+  cbox.addEventListener("pointerup", letGo); cbox.addEventListener("pointercancel", letGo);
+  // The page itself must not scroll or zoom while two fingers are on the chart, or while a line is drawn or moved
+  ["touchstart", "touchmove"].forEach((t) => cbox.addEventListener(t, (e) => { if (e.cancelable && (e.touches.length > 1 || tool || (hand && hand.do === "edit"))) e.preventDefault(); }, { passive: false }));
+  // Trackpad and mouse: a pinch, or Ctrl or ⌘ with the wheel, zooms. Sideways moves. Up and down still scrolls the page
+  cbox.addEventListener("wheel", (e) => {
+    if (!geo) return; const px1 = e.deltaMode === 1 ? 16 : 1;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-Math.max(-25, Math.min(25, e.deltaY * px1)) * 0.01), spot(e).x); }
+    else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); pan((-e.deltaX * px1) / geo.cw); }
+  }, { passive: false });
+  let pinched = 1; // Safari reports a trackpad pinch in its own way. On an iPhone the fingers above already did the work
+  cbox.addEventListener("gesturestart", (e) => { e.preventDefault(); pinched = 1; });
+  cbox.addEventListener("gesturechange", (e) => { e.preventDefault(); if (!geo || fingers.size || !e.scale) return; zoom(e.scale / pinched, spot(e).x); pinched = e.scale; });
+  cbox.addEventListener("keydown", (e) => {
+    if (!geo || e.ctrlKey || e.metaKey || e.altKey) return;
+    const act = { "+": () => zoom(1.4), "=": () => zoom(1.4), "-": () => zoom(1 / 1.4), 0: resetZoom, ArrowLeft: () => pan(chartSpan().n / 10), ArrowRight: () => pan(-chartSpan().n / 10), Delete: () => sel && removeMark(), Backspace: () => sel && removeMark() }[e.key];
+    if (act) { e.preventDefault(); act(); }
+  });
+  $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4); $("zFit").onclick = resetZoom;
+  $("tT").onclick = () => setTool(tool === "t" ? "" : "t"); $("tH").onclick = () => setTool(tool === "h" ? "" : "h");
+
+  // The list of indicators
+  function paintInds() { $("indBtn").textContent = inds.length ? `Indicators (${inds.length})` : "Indicators"; }
+  $("indBox").innerHTML = Object.entries(INDS).map(([k, d]) => `<label><input type="checkbox" value="${k}"${inds.includes(k) ? " checked" : ""}><i style="background:${d[1]}"></i>${d[0]}</label>`).join("");
+  const openInds = (on) => { $("indBox").hidden = !on; $("indBtn").setAttribute("aria-expanded", on); };
+  $("indBtn").onclick = () => openInds($("indBox").hidden);
+  $("indBox").addEventListener("change", () => { inds = [...$("indBox").querySelectorAll("input:checked")].map((x) => x.value); localStorage.setItem("ta_ind", JSON.stringify(inds)); paintInds(); if (S.chartSym) drawChart(true); });
+  document.addEventListener("pointerdown", (e) => { if (!$("indBox").hidden && !e.target.closest("#indBox,#indBtn")) openInds(false); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("ow").open) return; if (!$("indBox").hidden) { openInds(false); $("indBtn").focus(); } else if (tool) setTool(""); else if (sel) { sel = null; drawChart(true); } });
+  paintInds();
 
   // ---------------- Order window (O1-O7) ----------------
   let ow = { sym: null, side: "BUY", lot: 1 };
@@ -2156,6 +2382,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
 })();
 </script>
-<script src="assets/desk-fx.js?v=2"></script>
+<script src="assets/desk-fx.js?v=3"></script>
 </body>
 </html>

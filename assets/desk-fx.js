@@ -32,12 +32,13 @@
   let fresh = true, lastY = null;
   watch($("chartBox"), () => {
     const box = $("chartBox"), svg = box.querySelector("svg"); if (!svg) { fresh = true; lastY = null; return; }
-    const line = svg.querySelector('line[stroke-opacity=".25"]'), bars = svg.querySelectorAll('rect[fill^="var(--"]:not([rx])'), bar = bars[bars.length - 1]; if (!line || !bar) return;
-    const y = +line.getAttribute("y1"), x = +bar.getAttribute("x") + +bar.getAttribute("width") / 2, x2 = +line.getAttribute("x2"), col = bar.getAttribute("fill"), add = (h) => svg.insertAdjacentHTML("beforeend", h);
+    const line = svg.querySelector(".nowline"), bar = svg.querySelector(".newest"); if (!line) { lastY = null; return; } // the newest price is out of sight
+    const still = box.dataset.still, y = +line.getAttribute("y1"), x2 = +line.getAttribute("x2"), col = line.dataset.c, x = bar && +bar.getAttribute("x") + +bar.getAttribute("width") / 2;
     line.setAttribute("stroke-opacity", ".5"); line.setAttribute("stroke-dasharray", "2 4");
-    add(`<g class="now"><circle class="live-ring" cx="${x}" cy="${y}" r="4" fill="${col}"/><circle cx="${x}" cy="${y}" r="3.5" fill="${col}" stroke="var(--cd)" stroke-width="1.5"/><rect x="${x2 + 2}" y="${y - 10}" width="92" height="20" rx="3" fill="${col}"/><text x="${x2 + 8}" y="${y + 4}" font-size="12" font-weight="600" fill="var(--cd)">${$("cPx").textContent}</text></g>`);
+    const dot = bar && x < x2 ? (still ? "" : `<circle class="live-ring" cx="${x}" cy="${y}" r="4" fill="${col}"/>`) + `<circle cx="${x}" cy="${y}" r="3.5" fill="${col}" stroke="var(--cd)" stroke-width="1.5"/>` : "";
+    svg.insertAdjacentHTML("beforeend", `<g class="now">${dot}<rect x="${x2 + 2}" y="${y - 10}" width="92" height="20" rx="3" fill="${col}"/><text x="${x2 + 8}" y="${y + 4}" font-size="12" font-weight="600" fill="var(--cd)">${$("cPx").textContent}</text></g>`);
     if (fresh) { fresh = false; go(box, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], 900); }
-    else if (lastY != null && Math.abs(lastY - y) < 60) go(svg.querySelector(".now"), [{ transform: `translateY(${lastY - y}px)` }, { transform: "none" }], 350, { easing: "ease-out" });
+    else if (!still && lastY != null && Math.abs(lastY - y) < 60) go(svg.querySelector(".now"), [{ transform: `translateY(${lastY - y}px)` }, { transform: "none" }], 350, { easing: "ease-out" });
     lastY = y;
   }, { childList: true });
   $("ivs").addEventListener("click", () => (fresh = true));
