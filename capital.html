@@ -309,7 +309,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
 }
 </style>
-<link rel="stylesheet" href="assets/desk.css?v=3">
+<link rel="stylesheet" href="assets/desk.css?v=4">
 <script src="assets/theme.js?v=2"></script>
 </head>
 <body>
@@ -343,10 +343,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <a class="brand" href="index.html"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span><small>Capital · Paper desk</small></a>
     <button class="mh" id="menuHide" type="button">← Hide menu</button>
     <nav class="nav" id="nav" aria-label="Desk">
-      <button type="button" data-v="term">Watchlist</button>
-      <button type="button" data-v="algo">Algo</button>
-      <button type="button" data-v="dash">Dashboard</button>
-      <button type="button" data-v="strat">Strategies</button>
+      <button type="button" data-v="term"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h5"/><path d="m12 17 3-4 2.5 2L21 10"/></svg><span>Watchlist</span></button>
+      <button type="button" data-v="algo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M2.5 12.5v3M21.5 12.5v3M9.5 15.5h5"/><path d="M9.5 12v.01M14.5 12v.01" stroke-width="2.4"/></svg><span>Algo</span></button>
+      <button type="button" data-v="dash"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V5M17 16V9" stroke-width="2.6"/></svg><span>Dashboard</span></button>
+      <button type="button" data-v="strat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M6 8.200v1.300a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8.200M12 12.500v4.300"/></svg><span>Strategies</span></button>
     </nav>
     <div class="me"><b id="meName"></b><small id="meRole"></small><button type="button" id="navAdmin" hidden>Admin</button><button type="button" id="logout">Log out</button></div>
   </aside>
@@ -354,7 +354,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <main class="mainc">
     <div class="top">
       <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a></div>
-      <h1 id="vTitle">Watchlist</h1>
+      <h1 id="vTitle">Watchlist</h1><span class="ppr">Paper trading</span>
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
     </div>
@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <div class="seg wview" id="wView"><button type="button" data-w="list" class="on">My list</button><button type="button" data-w="up">Top gainers</button><button type="button" data-w="dn">Top losers</button></div>
       <div class="term">
         <div class="card">
-          <div class="wl-tabs"><div class="seg" id="wlTabs"></div></div>
+          <div class="wl-tabs"><div class="seg" id="wlTabs"></div><button class="lnk" id="wlEdit" type="button" aria-pressed="false">Edit</button></div>
           <div class="wl-search">
             <div class="row">
               <select id="exSel" aria-label="Market">
@@ -1037,6 +1037,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     sparkSeen.disconnect(); $("wl").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
     renderPrices();
   }
+  // Phones: Edit swaps Buy and Sell for the handle and the remove button, so rows stay one hand high
+  $("wlEdit").addEventListener("click", () => { const on = $("wl").classList.toggle("edit"); $("wlEdit").textContent = on ? "Done" : "Edit"; $("wlEdit").setAttribute("aria-pressed", on); });
   $("wlTabs").addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.add) { S.lists.push({ name: "Watchlist " + (S.lists.length + 1), symbols: [] }); S.li = S.lists.length - 1; await saveLists(); }
@@ -1744,7 +1746,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v, txt) => { $(id).textContent = txt ?? signed(v); $(id).className = cls(v); };
     put("kOpen", open, unknown && !open ? "–" : undefined); put("kBook", s.booked); put("kTot", s.booked + open); put("kDay", s.bookedToday);
     const n = S.orders.filter((o) => o.status === "OPEN").length;
-    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b> · Paper capital <b>${inr(s.capital, 0)}</b>`;
+    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b><span class="cap"> · Paper capital <b>${inr(s.capital, 0)}</b></span>`;
     $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "%";
     $("kN").textContent = s.closed; $("kWL").textContent = s.closed ? `${s.wins} / ${s.closed - s.wins}` : "–";
     $("kRoi").innerHTML = s.capital > 0 ? `<span class="${cls(s.booked + open)}">${pct(((s.booked + open) / s.capital) * 100)}</span> of your ${inr(s.capital, 0)} paper capital` : "";
