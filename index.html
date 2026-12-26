@@ -67,7 +67,8 @@ header img{height:30px;width:auto}
 .pan .im{background:#e4ded2;height:min(52svh,440px);overflow:hidden;border-radius:6px;clip-path:inset(14% 10% 14% 10% round 6px);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
 .pan.on .im{clip-path:inset(0 0 0 0 round 6px)}
 .pan .im img{width:130%;max-width:none;height:100%;object-fit:cover;will-change:transform}
-.pan .no{position:absolute;top:-.55em;right:10px;font:400 clamp(60px,7vw,96px)/1 "DM Serif Display",serif;color:#fff;mix-blend-mode:difference;z-index:2;pointer-events:none}
+.pan .im{position:relative}.pan .im::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,.55),rgba(0,0,0,0) 45%);pointer-events:none}
+.pan .no{position:absolute;top:14px;left:18px;font:400 clamp(48px,5vw,72px)/1 "DM Serif Display",serif;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);z-index:2;pointer-events:none}
 .pan h3{font-size:clamp(26px,2.6vw,36px);margin-top:18px}
 .pan .k{color:var(--gold);font-weight:600;font-size:14px;margin-top:4px}
 .pan p.d{color:var(--mute);margin-top:8px;max-width:46ch;font-size:15.5px}
@@ -255,7 +256,7 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight));};
 
 // gallery panels
-$('track').innerHTML=B.map((b,i)=>`<a class="pan${i?'':' on'}" href="${b.h||'#contact'}" style="text-decoration:none"><span class="no">0${i+1}</span><div class="im"><img src="${src(b.s,1200)}" alt="" loading="lazy"></div><h3>${b.n}</h3><p class="k">${b.k}</p><p class="d">${b.d}</p></a>`).join('');
+$('track').innerHTML=B.map((b,i)=>`<a class="pan${i?'':' on'}" href="${b.h||'#contact'}" style="text-decoration:none"><div class="im"><span class="no">0${i+1}</span><img src="${src(b.s,1200)}" alt="" loading="lazy"></div><h3>${b.n}</h3><p class="k">${b.k}</p><p class="d">${b.d}</p></a>`).join('');
 const gal=$('businesses'), track=$('track'), pans=[...track.children];
 function sizeGal(){ gal.style.height=`${innerHeight+Math.max(0,track.scrollWidth-innerWidth)+innerHeight*.4}px`; }
 
