@@ -201,6 +201,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .cu{display:grid;gap:12px}.cu h3{font-size:16px}
 .rl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 14px;margin:0;font-size:14px}.rl dt,.rl dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ln)}.rl dt{color:var(--mu)}
 .cu .note{margin:0}.cu .note ul{margin:4px 0 0;padding-left:18px}.cu .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.cu .row label{flex:1 1 220px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.cu-b{display:flex;flex-wrap:wrap;gap:8px}.mic{width:10px;height:10px;border-radius:50%;background:var(--down);flex:none;transform:scale(calc(.7 + var(--lv,0)*.9))}
 .cs{padding:14px 18px;border-bottom:1px solid var(--ln);display:grid;gap:10px}.cs:last-child{border-bottom:0}.cs .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cs .row b{margin-right:auto;overflow-wrap:anywhere;min-width:0}
 .cs q{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
 /* holdings and trades, three short lines a row like a broker's app */
@@ -272,7 +273,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .chart-empty{height:260px}
   .ivs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px}.ivs button{min-height:40px;padding:0 2px}
   .gbar{bottom:calc(57px + env(safe-area-inset-bottom));margin:0 -12px;border-width:1px 0;border-radius:0}.hb{padding:14px}.ha{padding:0 14px 14px}.ha .ab{flex:1}.gsum div{padding:10px 14px}
-  .rl{grid-template-columns:104px minmax(0,1fr)}#cuRead{width:100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
+  .rl{grid-template-columns:104px minmax(0,1fr)}.cu-b .btn{flex:1 1 100%}.cu .row .btn{flex:1 1 100%;white-space:normal}
   .form .gs{grid-column:1/-1;order:-1}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}
   .pad{padding:14px}.ch .form{flex:1 1 100%!important}.ch #bExport{flex:1}
@@ -498,9 +499,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
         <form class="pad cu" id="cuForm">
           <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
-          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. You check the rules before anything is saved.</p>
+          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. Type it, or press Speak and say it in Hindi or English: it is written here in English and turned into rules. You check the rules before anything is saved.</p>
+          <p class="mute" id="cuHeard" style="font-size:13px" hidden></p>
           <p class="err" id="cuErr" aria-live="polite" hidden></p>
-          <div><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
+          <div class="cu-b"><button class="btn" id="cuMic" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
+          <span class="vh" id="cuMicSay" role="status"></span>
         </form>
         <div class="pad cu" id="cuOut" aria-live="polite" hidden></div>
       </div>
@@ -658,8 +661,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function api(path, opt = {}) {
     const r = await fetch(API + path, {
       method: opt.method || "GET",
-      headers: { "Content-Type": "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) },
-      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      headers: { "Content-Type": opt.raw ? "text/plain" : "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) },
+      body: opt.raw || (opt.body ? JSON.stringify(opt.body) : undefined),
     });
     if (opt.text && r.ok) return r.text();
     const j = await r.json().catch(() => ({ error: "Server did not answer properly" }));
@@ -1894,6 +1897,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("sWhen").onchange = $("sWho").onchange = loadResults;
 
   // ---------------- Strategies people write in plain words ----------------
+  let canRead = false, canSpeak = false, mic = null; // mic: the recording that is running or being written down
   let draft = null; // what the server understood: { spec, lines, ... }, with the text it came from
   const rulesList = (lines) => `<dl class="rl">${lines.map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.text)}</dd>`).join("")}</dl>`;
   const noteList = (title, list) => (list.length ? `<div class="note"><b>${title}</b><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
@@ -1901,7 +1905,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function loadCustom() {
     let r; try { r = await api("/my-strategies"); } catch { r = {}; }
     const ready = Array.isArray(r.strategies); // an older server does not know this address
-    $("cuRead").disabled = !ready || !r.ai;
+    canRead = ready && !!r.ai; canSpeak = canRead && !!r.voice;
+    if (!mic) $("cuRead").disabled = !canRead;
     cuErr(!ready ? "This works after the new server code is in Cloudflare." : r.ai ? "" : S.me.role === "admin" ? "One step left: in Cloudflare, add a Workers AI binding named AI to your Worker." : "The admin still has to connect the AI that reads strategies.");
     const list = r.strategies || []; $("cuListCard").hidden = !list.length;
     $("cuList").innerHTML = list.map((c) => `<div class="cs" data-id="${esc(c.id)}">
@@ -1911,7 +1916,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   $("cuForm").addEventListener("submit", async (e) => {
     e.preventDefault(); cuErr(""); draft = null; $("cuOut").hidden = true;
-    const text = $("cuText").value.trim(), b = $("cuRead"); b.disabled = true; b.textContent = "Reading… this can take up to a minute";
+    const text = $("cuText").value.trim(), b = $("cuRead"); b.disabled = $("cuMic").disabled = true; b.textContent = "Reading… this can take up to a minute";
     try {
       const r = await api("/my-strategies/read", { method: "POST", body: { text } });
       if (!r.understood) {
@@ -1931,15 +1936,89 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       }
       $("cuOut").hidden = false; $("cuOut").scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) { cuErr(err.message); }
-    b.disabled = false; b.textContent = "Read my strategy";
+    b.disabled = $("cuMic").disabled = false; b.textContent = "Read my strategy";
   });
+  // Speak: records up to a minute, the server writes it down in English, and the text is added to the box.
+  const MIC_MAX = 60, MIC_RATE = 16000;
+  const MIC_ICON = $("cuMic").querySelector("svg").outerHTML;
+  function micFace(state, text) { // idle, on (recording) or busy
+    const b = $("cuMic"); b.disabled = state === "busy"; b.classList.toggle("solid", state === "on"); $("cuRead").classList.toggle("solid", state !== "on");
+    $("cuRead").disabled = state !== "idle" || !canRead; $("cuText").readOnly = state !== "idle";
+    b.innerHTML = state === "on" ? `<i class="mic"></i><span></span>` : `${MIC_ICON}<span></span>`; b.lastChild.textContent = text;
+  }
+  function micOff(m) { clearInterval(m.timer); if (m.stream) m.stream.getTracks().forEach((t) => t.stop()); m.ctx.close().catch(() => {}); }
+  function micDrop() { const m = mic; if (!m) return; mic = null; micOff(m); micFace("idle", "Speak"); $("cuMicSay").textContent = ""; }
+  async function micStart() {
+    cuErr(""); $("cuHeard").hidden = true;
+    if (!canSpeak) return cuErr(canRead ? "Speak works after the newest server file is in Cloudflare." : "Speak works once the AI that reads strategies is connected.");
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || !window.AudioWorkletNode || !navigator.mediaDevices) return cuErr("This browser can't record sound. Please update it, or type your strategy.");
+    const m = mic = { ctx: new Ctx(), parts: [], n: 0, peak: 0 }; // made right in the tap: iPhones only allow sound then
+    m.ctx.resume().catch(() => {}); micFace("busy", "Waiting for the microphone…");
+    try {
+      m.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      if (mic !== m) return micOff(m); // the person left the page meanwhile
+      await m.ctx.audioWorklet.addModule("assets/mic.js?v=1");
+      if (mic !== m) return micOff(m);
+    } catch (e) {
+      if (mic === m) { micDrop(); cuErr(e.name === "NotAllowedError" ? "The microphone is blocked. Allow it for trustalpha.in in your browser's settings, then press Speak again." : e.name === "NotFoundError" ? "No microphone was found." : "The microphone could not start. Please try again, or type your strategy."); } else micOff(m);
+      return;
+    }
+    const node = new AudioWorkletNode(m.ctx, "mic");
+    node.port.onmessage = ({ data }) => {
+      if (mic !== m || m.done) return;
+      m.parts.push(data); m.n += data.length;
+      let top = 0; for (const x of data) top = Math.max(top, Math.abs(x));
+      m.peak = Math.max(m.peak, top); m.level = Math.max(top, (m.level || 0) * 0.9);
+    };
+    m.ctx.createMediaStreamSource(m.stream).connect(node).connect(m.ctx.destination); // the node gives out silence; some browsers only run it when connected
+    m.stream.getTracks()[0].onended = () => micStop(m); // a phone call, or the microphone was unplugged
+    micFace("on", "Stop"); $("cuMicSay").textContent = "Recording. Press Stop when you are done.";
+    const t0 = Date.now(), tick = () => {
+      if (mic !== m) return;
+      if (!$("cuForm").offsetParent) return micDrop(); // left the Strategies page or logged out
+      const s = Math.floor((Date.now() - t0) / 1000); if (s >= MIC_MAX) return micStop(m);
+      $("cuMic").lastChild.textContent = `Stop (0:${String(s).padStart(2, "0")})`; $("cuMic").style.setProperty("--lv", Math.min(1, (m.level || 0) * 2).toFixed(2));
+    };
+    m.timer = setInterval(tick, 150); tick();
+  }
+  async function micStop(m) {
+    if (mic !== m || m.done) return;
+    m.done = true; const rate = m.ctx.sampleRate; micOff(m);
+    if (m.n < rate * 0.6 || m.peak < 0.01) { micDrop(); return cuErr(m.n && m.peak < 0.01 ? "I couldn't hear anything. Check that the microphone is on, then try again." : "That was very short. Press Speak, say your strategy, then press Stop."); }
+    micFace("busy", "Writing it down…"); $("cuMicSay").textContent = "Writing it down.";
+    try {
+      const r = await api("/my-strategies/speak", { method: "POST", raw: await micWav(m, rate) });
+      if (mic !== m) return;
+      const box = $("cuText"), had = box.value.trim(), all = had ? `${had}\n${r.text}` : r.text;
+      box.value = all.slice(0, box.maxLength); box.dispatchEvent(new Event("input", { bubbles: true }));
+      const same = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+      $("cuHeard").textContent = `I heard: "${r.heard}"`; $("cuHeard").hidden = same(r.heard) === same(r.text);
+      if (all.length > box.maxLength) cuErr("The box is full, so the end of what you said is missing.");
+      micDrop(); $("cuMicSay").textContent = "Your words are in the box. Reading them as rules.";
+      if (all.length <= box.maxLength) $("cuForm").requestSubmit(); // straight on to the rules; the text can still be changed and read again
+    } catch (e) { if (mic === m) { micDrop(); cuErr(e.message); } }
+  }
+  async function micWav(m, rate) { // 16 kHz mono WAV, as base64
+    const all = new Float32Array(m.n); let at = 0; for (const p of m.parts) { all.set(p, at); at += p.length; }
+    const off = new OfflineAudioContext(1, Math.min(MIC_MAX * MIC_RATE, Math.floor((m.n / rate) * MIC_RATE)), MIC_RATE), buf = off.createBuffer(1, all.length, rate), src = off.createBufferSource();
+    buf.copyToChannel(all, 0); src.buffer = buf; src.connect(off.destination); src.start();
+    const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const word = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    word(0, "RIFF"); out.setUint32(4, 36 + pcm.length * 2, true); word(8, "WAVEfmt "); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+    out.setUint32(24, MIC_RATE, true); out.setUint32(28, MIC_RATE * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); word(36, "data"); out.setUint32(40, pcm.length * 2, true);
+    pcm.forEach((x, i) => out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+    return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.onerror = no; f.readAsDataURL(new Blob([out.buffer])); });
+  }
+  $("cuMic").onclick = () => (mic ? micStop(mic) : micStart());
+
   $("cuText").addEventListener("input", () => { if (draft) { draft = null; $("cuOut").hidden = true; } }); // the rules shown always belong to the text shown
   async function saveCustom() {
     if (!draft) return;
     const b = $("cuSave"), err = $("cuSaveErr"); b.disabled = true; err.hidden = true;
     try {
       await api("/my-strategies", { method: "POST", body: { name: $("cuName").value, text: draft.text, spec: draft.spec } });
-      draft = null; $("cuText").value = ""; $("cuOut").hidden = true;
+      draft = null; $("cuText").value = ""; $("cuOut").hidden = $("cuHeard").hidden = true;
       toast("Saved. Start it with Use in Algo."); loadCustom(); loadBots(); loadResults();
     } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; }
   }
