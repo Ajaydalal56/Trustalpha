@@ -222,6 +222,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 /* closed trades on a phone: two lines a trade, under the day they closed */
 .ct{padding:11px 16px;border-top:1px solid var(--ln);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}.ct:first-child,.cd+.ct{border-top:0}
 .ct>div{display:flex;align-items:center;gap:8px}.ct .tag{padding:4px 7px;font-size:11px}.ct .pr{flex:1;overflow-wrap:anywhere}.ct .pl{font-weight:600;white-space:nowrap}
+@media(min-width:701px){#bTable .tgb :is(th,td){padding-left:7px;padding-right:7px}#bTable .tgb td small{display:block}}
+.ct .mx span{float:right;margin-left:12px;white-space:nowrap}.ct .mx b{font-weight:500;color:var(--tx)}
 .ct small{display:block;margin-top:4px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}
 .cd{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 2px;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}.ct+.cd{border-top:1px solid var(--ln)}
 .tgt{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -1746,6 +1748,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   let live = 0; // P&L of the open trades now
   const rs = (o) => o.mult || 1; // rupees for one point on one unit; not 1 only for crypto
   const livePnl = (o) => { const p = S.prices[o.symbol]; return p == null ? null : (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)) * rs(o); };
+  // Max profit: P&L at the best price a trade reached. The server keeps that price (o.best); an open trade also counts the prices seen here.
+  // null = not known: the server is still working it out, or has no price history for it (an expired option, say)
+  const seenBest = new Map();
+  const bestAt = (o) => {
+    const s = o.status === "OPEN" ? seenBest.get(o.id) : null, l = [o.best, s, o.status === "OPEN" ? S.prices[o.symbol] : null].filter((x) => x != null);
+    return l.length ? (o.side === "BUY" ? Math.max(...l) : Math.min(...l)) : null;
+  };
+  const maxPnl = (o) => {
+    if (o.best === undefined || (o.status === "CLOSED" && o.best === null)) return null; // undefined: a server from before max profit
+    const p = bestAt(o); if (p == null) return null; if (o.status === "OPEN") seenBest.set(o.id, p);
+    const v = (o.partial_pnl || 0) + (o.side === "BUY" ? p - o.entry_price : o.entry_price - p) * (o.qty - (o.closed_qty || 0)) * rs(o);
+    return Math.max(0, o.pnl || 0, Math.round(v * 100) / 100);
+  };
+  const maxTxt = (o) => { const v = maxPnl(o); return v == null ? "–" : signed(v); };
   function renderKpis() {
     const s = S.summary; if (!s) return;
     let open = 0, unknown = false;
@@ -1787,10 +1803,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       tKey = key;
       if (!list.length) t.innerHTML = `<p class="empty">${isOpen ? "No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page." : "No pending limit orders. They fill when the price reaches your limit, even if this page is closed."}</p>`;
       else if (isOpen) t.innerHTML = groupTrades(open).map(([k, l]) => groupHtml(k, tOpen.has(k), `${plural(l.length, "open trade")} <span data-gl="${esc(l.every((o) => o.symbol === baseOf(o)) ? l[0].symbol : "")}"></span>`, `<b data-gp="${esc(k)}"></b>`, () =>
-        tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
+        tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["Max profit", 1], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
           `<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`,
           o.bot_id ? px(o.sl, o.symbol) : `<input class="in" data-f="sl" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.target ?? ""}" aria-label="Target">`,
-          `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
+          `<span data-max="${o.id}"></span>`, `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
       else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl, o.symbol), px(o.target, o.symbol), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
     }
     const put = (el, txt, c) => { if (el.textContent !== txt) el.textContent = txt; if (c != null && el.className !== c) el.className = c; };
@@ -1798,6 +1814,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     t.querySelectorAll("[data-ltp]").forEach((el) => put(el, px(S.prices[el.dataset.ltp], el.dataset.ltp)));
     t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `· LTP ${px(S.prices[el.dataset.gl], el.dataset.gl)}` : ""));
     t.querySelectorAll("[data-pnl]").forEach((el) => put(el, signed(live[el.dataset.pnl]), cls(live[el.dataset.pnl])));
+    const byId = new Map(open.map((o) => [String(o.id), o]));
+    t.querySelectorAll("[data-max]").forEach((el) => put(el, maxTxt(byId.get(el.dataset.max))));
     t.querySelectorAll("[data-gp]").forEach((el) => put(el, signed(sum[el.dataset.gp]), cls(sum[el.dataset.gp])));
   }
   const tradeClick = async (e) => {
@@ -1918,7 +1936,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return [...days.values()].map((t) => {
       const sum = t.reduce((a, o) => a + o.pnl, 0);
       return `<div class="cd"><span>${new Date(t[0].exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" })}</span>${days.size > 1 ? `<span class="${cls(sum)}">${signed(sum)}</span>` : ""}</div>` + t.map((o) =>
-        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small>${[
+        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small class="mx">${maxPnl(o) == null ? "" : `<span>Max profit <b>${maxTxt(o)}</b></span>`}${[
           tIST(o.exit_at), everyone && esc(o.user_name), o.symbol !== baseOf(o) && esc(short(o.symbol)), "Qty " + o.qty, o.tf && tfShort(o.tf), esc(o.exit_reason)].filter(Boolean).join(" · ")}</small></div>`).join("");
     }).join("");
   }
@@ -1927,14 +1945,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("bTable").innerHTML = (groupTrades(bookRows).map(([k, l]) => {
       const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
       return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () => phone.matches ? tradeLines(l, everyone) :
-        tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
-          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), [signed(o.pnl), cls(o.pnl)]] }))));
+        tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["Max profit", 1], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
+          `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), maxTxt(o), [signed(o.pnl), cls(o.pnl)]] }))));
     }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
   }
   $("bExport").onclick = () => {
-    const cols = ["id", "created_at", "user_name", "symbol", "side", "qty", "product", "otype", "limit_price", "sl", "target", "strategy", "tf", "status", "entry_price", "entry_at", "exit_price", "exit_at", "exit_reason", "mult", "pnl"];
+    const cols = ["id", "created_at", "user_name", "symbol", "side", "qty", "product", "otype", "limit_price", "sl", "target", "strategy", "tf", "status", "entry_price", "entry_at", "exit_price", "exit_at", "exit_reason", "mult", "pnl", "best_price", "max_profit"];
     const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const csv = [cols.join(","), ...bookRows.map((o) => cols.map((c) => q(o[c])).join(","))].join("\n");
+    const csv = [cols.join(","), ...bookRows.map((o) => cols.map((c) => q(c === "best_price" ? o.best : c === "max_profit" ? maxPnl(o) : o[c])).join(","))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `trustalpha-trades-${$("bFrom").value}-to-${$("bTo").value}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -2046,6 +2064,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const row3 = (l1, l2, l3, r1, r2, r3) => `<div class="ln"><small>${l1}</small>${r1}</div><div class="ln"><b>${l2}</b>${r2}</div><div class="ln"><small>${l3}</small><small>${r3}</small></div>`;
   const ltpOf = (sym) => { const c = chg(sym); return `LTP <i>${px(S.prices[sym], sym)}</i>${c ? ` <span class="${cls(c.abs)}">(${pct(c.pct)})</span>` : ""}`; };
   const money = (v) => `<b class="${cls(v)}">${signed(v)}</b>`, tiny = (v, t) => `<small class="${cls(v)}">${t || "&nbsp;"}</small>`;
+  const maxLine = (o) => (maxPnl(o) == null ? "" : `Max profit <i>${maxTxt(o)}</i>`);
   const left = (o) => o.qty - (o.closed_qty || 0);
   // P&L of open trades, or null when a price is missing; cost is what the trades were opened for
   function worth(list) { const v = list.map(livePnl), cost = list.reduce((a, o) => a + o.entry_price * o.qty * rs(o), 0); return v.includes(null) ? { v: null, p: null } : { v: v.reduce((a, x) => a + x, 0), p: (v.reduce((a, x) => a + x, 0) / cost) * 100 }; }
@@ -2078,12 +2097,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
     put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
     const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(tfText(o.tf)) + " · " : "");
-    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol)),
+    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol) + "<br>" + maxLine(o)),
       acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
     const rows = histAll ? pairRows : pairRows.slice(0, 20);
     $("gpTxt").textContent = s.n ? plural(s.n, "trade") + (pairRows.length && pairRows.length < s.n && pairRows.length >= 1000 ? `, latest ${pairRows.length} shown` : "") : "";
     $("gMoreR").hidden = histAll || pairRows.length <= 20; $("gMore").textContent = `Show all ${pairRows.length}`;
-    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), "") })), "No trade has closed yet.");
+    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), maxLine(o)) })), "No trade has closed yet.");
   }
   async function loadPair() {
     const p = pair, pick = (l) => l.filter((o) => o.bot_id && o.status === "CLOSED" && pairKey(o) === p.k).sort((a, b) => b.exit_at.localeCompare(a.exit_at));
