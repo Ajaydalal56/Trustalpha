@@ -10,7 +10,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:0}h2{font-size:
 .mainc{max-width:1576px;margin:0 auto;padding:0 28px 60px}
 /* the slim black band at the top of every page */
 .top{position:relative;background:#111;color:#fff;box-shadow:0 0 0 100vmax #111;clip-path:inset(-1px -100vmax);margin:0;border-radius:0}
-.top{padding:9px 0 11px;gap:8px 16px;min-height:54px}.top h1{font-size:32px;line-height:1.05;transform-origin:0 100%}
+.top{padding:5px 0 7px;gap:6px 16px;min-height:42px}.top .btn.sm{min-height:30px}.top h1{font-size:25px;line-height:1.05;transform-origin:0 100%}
 .top .tag{background:rgba(255,255,255,.12);color:#fff}.top .tag.g{color:#8fe0b2}.top .tag.y{color:var(--gold)}.top .tag.r{color:#ff9d92}.ses{color:#c9c5bb}.top .btn.solid{background:var(--gold);color:#111;border-color:var(--gold)}
 .strk{position:absolute;left:0;right:0;bottom:0;height:2px;background:#3a3732}.strk i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}
 .mainc>.note{background:none;color:var(--mu);margin:0;padding:10px 0 0;border-radius:0;font-size:13px;line-height:1.4}
@@ -48,7 +48,7 @@ dialog#ow{border:0;border-radius:10px}.ow-h b{font:400 26px/1.1 var(--serif)}
  .side,.nomenu .side{height:auto;padding:9px 14px;gap:8px;background:#111;color:#fff;border:0}.side .tal,.me b{color:#fff}.me button{color:#c9c5bb}.brand .tal{font-size:min(3.4vw,14px)}.brand .tal span{letter-spacing:.15em;margin-right:-.15em}
  .nav{position:fixed;height:auto;background:#fff;gap:0}.nav button,.nav button[aria-current=page]{height:auto;min-height:50px;padding:0 2px;font-size:14px}.ink::after{left:22%;right:22%;top:-5px;bottom:auto}
  .mainc{padding:0 12px calc(84px + env(safe-area-inset-bottom))}
- .top{min-height:0;padding:2px 0 9px;gap:6px 8px}.top h1{font-size:28px}.top .tag{font-size:11px;padding:5px 7px}
+ .top{min-height:0;padding:0 0 7px;gap:6px 8px}.top h1{font-size:25px}.top .tag{font-size:11px;padding:5px 7px}
  .mainc>.note{padding:8px 0 0;font-size:12px}.tline{font-size:14px;padding-bottom:10px}
  .mainc>section{padding-top:12px}#v-term{padding-top:0}h2{font-size:23px}.ch{padding:14px}
  .wview{gap:0;border-bottom:1px solid var(--ln)}.wview button{padding:10px 4px 12px;text-align:center}
@@ -92,3 +92,5 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
 @media(min-width:860px){.pf{grid-template-columns:minmax(330px,2fr) minmax(0,3fr)}}
 .pf-l{border-radius:9px 0 0 9px}.pf-r{border-radius:0 9px 9px 0}@media(max-width:859px){.pf-l{border-radius:9px 9px 0 0}.pf-r{border-radius:0 0 9px 9px}}
 .chart-h .fxn b{font-size:inherit}
+/* the login on a short window, such as a small laptop window: everything fits without scrolling */
+@media(min-width:900px) and (max-height:720px){#login{padding-top:12px;padding-bottom:12px}#login .card{width:360px;padding:18px 22px;gap:9px}#login h1{font-size:26px}#login form{gap:8px}#login .err:empty{min-height:0;margin-top:-8px}#login .lnk{min-height:32px}#login #lgNew{padding-top:10px!important;gap:6px!important}}
