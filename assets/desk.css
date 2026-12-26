@@ -86,7 +86,7 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
 @media(prefers-reduced-motion:reduce){.rd>i{transition:none}.live-ring,.toast,.tgb,dialog{animation:none!important}}
 .kpis .fxn,.pf-l .fxn{color:inherit}.kpis .fxn.up,.pf-l .fxn.up{color:var(--up)}.kpis .fxn.down,.pf-l .fxn.down{color:var(--down)}
 .kpis .fxn span{display:inline-block;font-size:inherit;color:inherit}.kpis .fxn .rd b{font:inherit;line-height:inherit;overflow:visible}
-.kpis .fxn .rd b{line-height:1.25}
+.kpis .fxn .rd b{line-height:1.25}.kpis .fxn{display:flex}
 .tline b,#sTable td.up,#sTable td.down{white-space:nowrap!important}
 .gsum b{white-space:nowrap}@media(max-width:380px){.gsum b{font-size:14px}.gsum div{padding:10px 8px!important}}
 @media(min-width:860px){.pf{grid-template-columns:minmax(330px,2fr) minmax(0,3fr)}}
