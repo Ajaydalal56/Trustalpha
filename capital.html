@@ -143,6 +143,13 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .w2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(100px,auto);gap:8px;align-items:center;margin-top:2px}.w2 small{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.w2 .cg{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.w2 .cg.up{color:var(--up)}.w2 .cg.down{color:var(--down)}
 #wl .sp5{height:26px}#wl .acts{margin-top:8px}@media(hover:hover){#wl .acts{margin-top:0}}@container(max-width:320px){.cn{display:none}}
 .sp5{width:56px;height:30px;display:block;overflow:visible}.sp5 path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.sp5 .old{opacity:.35}
+/* the handle that moves a row. With a mouse the whole row can be dragged; on a touch screen only the handle, so the list still scrolls */
+#wl .grip{display:none}#wl.sortable .wr{padding-left:38px;-webkit-user-select:none;user-select:none}
+#wl.sortable .grip{display:grid;place-items:center;position:absolute;left:0;top:0;bottom:0;width:36px;padding:0;border:0;background:none;color:var(--mu);cursor:grab;touch-action:none;-webkit-touch-callout:none}
+#wl .grip:hover{color:var(--tx)}#wl .grip:focus-visible{outline-offset:-3px}
+#wl.sorting,#wl.sorting *{cursor:grabbing!important}#wl.sorting .wr{transition:transform .16s ease}@media(hover:hover){#wl.sorting .acts{visibility:hidden}}
+#wl.sorting .wr.held{z-index:2;transition:none;background:var(--cd);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+@media(prefers-reduced-motion:reduce){#wl.sorting .wr{transition:none}}
 /* top gainers and losers: side by side on a computer, one at a time on a phone */
 .mv{margin-top:14px}.mvs{display:grid;grid-template-columns:1fr 1fr}.mvc+.mvc{border-left:1px solid var(--ln)}.mvc h3{font:600 14px Inter,sans-serif;padding:12px 16px 6px}
 .mv .wr{padding:12px 16px;gap:16px}.mv .wr:last-child{border-bottom:0}.mv .sp5{width:110px;height:34px}.mv .nm{font-size:15px}.mv .px{font-size:15px;min-width:84px}.mv .px small{color:var(--tx)}
@@ -978,18 +985,26 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     }
     $("q").value = ""; $("res").hidden = true; renderWl(); openChart(sym); pollPrices();
   }
-  async function saveLists() {
-    try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); S.lists = r.lists; return true; } catch (e) { toast(e.message, true); return false; }
+  // One save at a time, in order. Only the answer to the newest save is used, so a slow one can't undo a later change.
+  let saving = Promise.resolve(), saveN = 0;
+  function saveLists() {
+    const n = ++saveN;
+    return (saving = saving.then(async () => {
+      try { const r = await api("/watchlists", { method: "PUT", body: { lists: S.lists } }); if (n === saveN) S.lists = r.lists; return true; } catch (e) { toast(e.message, true); return false; }
+    }));
   }
 
   // ---------------- Watchlist (W2-W7) ----------------
   function renderWl() {
+    endDrag(false);
     $("wlTabs").innerHTML = S.lists.map((l, i) => `<button type="button" data-i="${i}" class="${i === S.li ? "on" : ""}">${esc(l.name)}</button>`).join("")
       + (S.lists.length < 5 ? `<button type="button" data-add="1" aria-label="Add watchlist">+</button>` : "");
     const syms = S.lists[S.li].symbols;
+    $("wl").classList.toggle("sortable", syms.length > 1);
     $("wl").innerHTML = syms.length ? syms.map((s) => {
       const [ex, ts] = s.split(":"); const m = S.meta[s] || {};
       return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
+        <button type="button" class="grip" title="Drag to move" aria-label="Move ${esc(ts)}. Drag, or press the up and down arrow keys."><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></svg></button>
         <div class="w1"><div class="nm">${esc(ts)}</div><div class="px"></div></div>
         <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small></div>
         <div class="acts">
@@ -1011,7 +1026,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     renderWl(); pollPrices();
   });
   $("wl").addEventListener("click", async (e) => {
-    const row = e.target.closest(".wr"); if (!row) return;
+    const row = e.target.closest(".wr"); if (!row || e.target.closest(".grip")) return;
     const s = row.dataset.s, a = e.target.closest("[data-a]");
     if (!a) return showChart(s); // W7: a row opens its chart; only Buy and Sell open the order window
     const act = a.dataset.a;
@@ -1019,6 +1034,81 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     else if (act === "del") { const l = S.lists[S.li]; l.symbols = l.symbols.filter((x) => x !== s); await saveLists(); renderWl(); }
   });
   $("wl").addEventListener("keydown", (e) => { const row = e.target.closest(".wr"); if (row && e.key === "Enter" && e.target === row) showChart(row.dataset.s); });
+
+  // ---------------- Moving rows in the watchlist ----------------
+  // While a row is held, rows only shift on the screen. The list itself changes once, when the row is let go.
+  let drag = null;
+  const wlRows = () => [...$("wl").querySelectorAll(".wr")];
+  $("wl").addEventListener("pointerdown", (e) => {
+    const row = e.target.closest(".wr"), grip = e.target.closest(".grip");
+    if (drag || !row || !e.isPrimary || e.button || e.ctrlKey || !$("wl").classList.contains("sortable")) return;
+    if (!grip && (e.pointerType !== "mouse" || e.target.closest("button"))) return;
+    drag = { id: e.pointerId, row, x: e.clientX, y: e.clientY, on: false };
+  });
+  function startDrag() {
+    const d = drag, rows = wlRows();
+    d.on = true; d.from = d.to = rows.indexOf(d.row); d.y0 = d.y + $("wl").scrollTop + scrollY;
+    d.rows = rows.map((el) => ({ el, top: el.offsetTop, h: el.offsetHeight }));
+    $("wl").setPointerCapture(d.id); $("wl").classList.add("sorting"); d.row.classList.add("held");
+    d.raf = requestAnimationFrame(edgeScroll);
+  }
+  function moveDrag() {
+    const d = drag, me = d.rows[d.from], last = d.rows[d.rows.length - 1];
+    d.off = Math.max(d.rows[0].top - me.top, Math.min(last.top + last.h - me.top - me.h, d.y + $("wl").scrollTop + scrollY - d.y0));
+    const top = me.top + d.off, end = top + me.h; d.to = d.from;
+    d.rows.forEach((r, i) => { const mid = r.top + r.h / 2; if (i < d.from && top < mid) d.to = Math.min(d.to, i); if (i > d.from && end > mid) d.to = i; });
+    d.rows.forEach((r, i) => { r.el.style.transform = i === d.from ? `translateY(${d.off}px)` : i > d.from && i <= d.to ? `translateY(${-me.h}px)` : i < d.from && i >= d.to ? `translateY(${me.h}px)` : ""; });
+  }
+  // Near the top or bottom edge the list scrolls by itself, or the page does when the list is longer than the screen
+  function edgeScroll() {
+    const d = drag; if (!d || !d.on) return;
+    const wl = $("wl"), box = wl.getBoundingClientRect(), side = document.querySelector(".side").getBoundingClientRect(), nav = document.querySelector(".nav");
+    const lo = side.width > innerWidth * 0.8 ? side.bottom : 0, hi = getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
+    const up = Math.max(box.top, lo) + 50 - d.y, dn = d.y - Math.min(box.bottom, hi) + 50, by = up > 0 ? -Math.min(16, up / 4) : dn > 0 ? Math.min(16, dn / 4) : 0;
+    if (by) {
+      const was = wl.scrollTop; wl.scrollTop += by;
+      if (wl.scrollTop === was && (by < 0 ? box.top < lo : box.bottom > hi)) scrollBy({ top: by, behavior: "instant" });
+      moveDrag();
+    }
+    d.raf = requestAnimationFrame(edgeScroll);
+  }
+  function endDrag(keep) {
+    const d = drag; drag = null; if (!d || !d.on) return;
+    cancelAnimationFrame(d.raf);
+    const y = d.row.getBoundingClientRect().top;
+    $("wl").classList.remove("sorting"); d.row.classList.remove("held"); d.rows.forEach((r) => (r.el.style.transform = ""));
+    if (keep && d.to !== d.from) placeRow(d.row, d.from, d.to);
+    const gap = y - d.row.getBoundingClientRect().top; // it slides the last bit into place
+    if (gap && !matchMedia("(prefers-reduced-motion:reduce)").matches) d.row.animate([{ transform: `translateY(${gap}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+  }
+  async function placeRow(row, from, to) {
+    const li = S.li, l = S.lists[li], before = l.symbols, next = before.slice(), rows = wlRows();
+    next.splice(to, 0, next.splice(from, 1)[0]); l.symbols = next;
+    rows[to][to > from ? "after" : "before"](row);
+    const ok = await saveLists();
+    if (!ok && S.lists[li] && S.lists[li].symbols === next) { S.lists[li].symbols = before; if (S.li === li) renderWl(); } // not saved: show the order the server has
+  }
+  $("wl").addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (e.pointerType === "mouse" && !e.buttons) return void (drag = null); // let go outside the list
+      if (Math.abs(e.clientY - drag.y) < 5) return;
+      startDrag();
+    }
+    drag.y = e.clientY; moveDrag();
+  });
+  addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.on) { const stop = (c) => { c.stopPropagation(); c.preventDefault(); }; addEventListener("click", stop, true); setTimeout(() => removeEventListener("click", stop, true), 50); } // letting go is not a click on the row
+    endDrag(true);
+  });
+  addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) endDrag(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && drag && drag.on) endDrag(false); });
+  $("wl").addEventListener("keydown", (e) => {
+    const grip = e.target.closest(".grip"), by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!grip || !by || drag) return;
+    e.preventDefault(); const row = grip.closest(".wr"), rows = wlRows(), at = rows.indexOf(row);
+    if (rows[at + by]) { placeRow(row, at, at + by); grip.focus(); }
+  });
 
   // ---------------- 5-day trend lines ----------------
   // Built from Zerodha's 1-hour candles: four prices a day for five trading days. Only rows on the screen ask for one,
