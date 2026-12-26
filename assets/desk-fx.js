@@ -57,7 +57,7 @@
   });
 
   // ---------- Market clock: how much of the NSE day is over ----------
-  const ses = make("span", "ses"); ses.innerHTML = `<span class="o" id="sesT"></span><b id="sesC"></b>`; $("feed").before(ses);
+  const ses = make("span", "ses"); ses.innerHTML = `<span class="o" id="sesT"></span><b id="sesC"></b>`; $("vTitle").after(ses);
   const track = make("div", "strk", "<i></i>"); document.querySelector(".top").append(track);
   function clock() {
     const d = new Date(Date.now() + 198e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(), s = d.getUTCSeconds(), wk = d.getUTCDay() % 6 !== 0, on = wk && m >= 555 && m < 930, left = 930 - m - (s ? 1 : 0);

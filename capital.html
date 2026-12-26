@@ -309,7 +309,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
 }
 </style>
-<link rel="stylesheet" href="assets/desk.css?v=5">
+<link rel="stylesheet" href="assets/desk.css?v=6">
 <script src="assets/theme.js?v=2"></script>
 </head>
 <body>
@@ -348,13 +348,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button type="button" data-v="dash"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V5M17 16V9" stroke-width="2.6"/></svg><span>Dashboard</span></button>
       <button type="button" data-v="strat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M6 8.200v1.300a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8.200M12 12.500v4.300"/></svg><span>Strategies</span></button>
     </nav>
-    <div class="me"><b id="meName"></b><small id="meRole"></small><button type="button" id="navAdmin" hidden>Admin</button><button type="button" id="logout">Log out</button></div>
+    <div class="me"><b id="meName"></b><small id="meRole"></small><button type="button" id="navAdmin" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.800.9 2.800 2.700 3 5.400"/></svg><span>Admin</span><i hidden></i></button><button type="button" id="logout" aria-label="Log out"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6.500A1.500 1.500 0 0 0 5 5.500v13A1.500 1.500 0 0 0 6.500 20H14M10 12h11M17.500 8.500 21 12l-3.500 3.500"/></svg><span>Log out</span></button></div>
   </aside>
 
   <main class="mainc">
     <div class="top">
       <div class="tbrand"><button class="btn sm" id="menuShow" type="button">☰ Menu</button><a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a></div>
-      <h1 id="vTitle">Watchlist</h1><span class="ppr">Paper trading</span>
+      <h1 id="vTitle">Watchlist</h1><span class="kt">Zerodha is not connected today</span>
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
     </div>
@@ -362,6 +362,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
     <!-- TERMINAL -->
     <section id="v-term" data-w="list">
+      <div class="hero"><span>Paper balance</span><b id="hTot">–</b><p id="hSub"></p></div>
       <p class="tline" id="tLine"></p>
       <div class="seg wview" id="wView"><button type="button" data-w="list" class="on">My list</button><button type="button" data-w="up">Top gainers</button><button type="button" data-w="dn">Top losers</button></div>
       <div class="term">
@@ -376,6 +377,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             </div>
             <div class="res" id="res" hidden></div>
           </div>
+          <div class="cols" aria-hidden="true"><span>Name</span><span>Last price</span><span>Change</span></div>
           <div class="wl" id="wl"></div>
         </div>
 
@@ -447,6 +449,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
       <div class="card mv" id="mv">
         <div class="ch"><h2>Top movers today</h2><span class="mute" id="mvAt"></span></div>
+        <div class="cols" aria-hidden="true"><span>Name</span><span>Last price</span><span>Change</span></div>
         <div class="mvs"><div class="mvc" data-m="up"><h3>Top gainers</h3><div id="mvUp"></div><div class="mvm" id="mvUpM"></div></div><div class="mvc" data-m="dn"><h3>Top losers</h3><div id="mvDn"></div><div class="mvm" id="mvDnM"></div></div></div>
         <div class="mvf"><span>Lines show the last 5 trading days</span><span id="mvSet">NSE stocks that have futures</span></div>
       </div>
@@ -822,7 +825,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (v === "algo") { renderAlgo(); loadBots(); loadAlgo(); }
     if (v === "admin") loadAdmin();
   }
-  function paintWaiting(n) { $("navAdmin").textContent = n ? `Admin (${n} new)` : "Admin"; $("navAdmin").classList.toggle("new", n > 0); }
+  function paintWaiting(n) { const b = $("navAdmin"), t = n ? `Admin (${n} new)` : "Admin"; b.querySelector("span").textContent = t; b.setAttribute("aria-label", t); b.querySelector("i").textContent = n; b.querySelector("i").hidden = !n; $("navAdmin").classList.toggle("new", n > 0); }
   $("navAdmin").onclick = () => show("admin");
   $("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { closePair(); show(b.dataset.v); } });
 
@@ -831,12 +834,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try { const s = await api("/status"); S.connected = s.connected; S.delta = !!s.delta; } catch { S.connected = S.delta = false; }
     renderFeed();
   }
+  // On a phone the price status sits in the top bar and the search above everything else
+  const slim = matchMedia("(max-width:700px)");
+  function placeBar() { if (slim.matches) { document.querySelector(".me").prepend($("feed")); $("v-term").prepend(document.querySelector("#v-term .wl-search")); } else { $("kiteBtn").before($("feed")); document.querySelector("#v-term .wl-tabs").after(document.querySelector("#v-term .wl-search")); } }
+  placeBar(); slim.addEventListener("change", () => { placeBar(); renderFeed(); paintIvs(); });
   function renderFeed() {
     const f = $("feed");
     const coins = S.delta && wanted().some(isDelta), st = !S.connected && !coins ? "off" : S.feed;
-    f.className = "tag dot " + (st === "live" ? "g" : st === "stale" ? "y" : "r");
-    if (!S.connected && coins && st === "live") { f.className = "tag dot y"; f.textContent = "Crypto live, Zerodha off"; }
-    else f.textContent = st === "live" ? "Prices: live" : st === "stale" ? "Prices: delayed" : "Prices: disconnected";
+    const [c, long, brief] = !S.connected && coins && st === "live" ? ["y", "Crypto live, Zerodha off", "Crypto only"] : st === "live" ? ["g", "Prices: live", "Live"] : st === "stale" ? ["y", "Prices: delayed", "Delayed"] : ["r", "Prices: disconnected", "No prices"];
+    f.className = "tag dot " + c; f.textContent = slim.matches ? brief : long;
     $("kiteBtn").hidden = !(S.me && S.me.role === "admin" && !S.connected);
     if ($("aKite")) { $("aKite").className = "tag dot " + (S.connected ? "g" : "r"); $("aKite").textContent = S.connected ? "Connected today" : "Not connected"; }
     $("aDelta").textContent = S.delta ? "on, day and night. It uses Delta's public prices, so there is no login, account or key to connect." : "works after the new server file is in Cloudflare.";
@@ -887,6 +893,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const s = row.dataset.s, c = chg(s), el = row.querySelector(".px"), cg = row.querySelector(".cg"), k = c ? cls(c.abs) : "";
       el.className = "px " + k; el.textContent = px(S.prices[s], s);
       cg.className = "cg " + k; cg.textContent = c ? diff(c, s) : "";
+      row.querySelector(".ca").textContent = !c || (isDelta(s) && S.prices[s] < 1) ? "" : diff(c, s).split(" (")[0]; const pc = row.querySelector(".pc"); pc.className = "pc " + k; pc.textContent = c ? (c.pct > 0 ? "+" : "") + c.pct.toFixed(2) + "%" : "–";
       drawSpark(row);
     });
     if (S.view === "term") renderMovers();
@@ -1024,10 +1031,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("wl").classList.toggle("sortable", syms.length > 1);
     $("wl").innerHTML = syms.length ? syms.map((s) => {
       const [ex, ts] = s.split(":"); const m = S.meta[s] || {};
-      return `<div class="wr${s === S.chartSym ? " sel" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
+      return `<div class="wr${s === S.chartSym ? " sel" : ""}${ts.length > 12 ? " long" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
         <button type="button" class="grip" title="Drag to move" aria-label="Move ${esc(ts)}. Drag, or press the up and down arrow keys."><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></svg></button>
         <div class="w1"><div class="nm">${esc(ts)}</div><div class="px"></div></div>
-        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small></div>
+        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small><small class="ca"></small><b class="pc"></b></div>
         <div class="acts">
           ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
           <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>`}
@@ -1258,9 +1265,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // ---------------- Chart (C1-C4) ----------------
   // Zerodha's name, button text, minutes in one candle
-  const IVS = [["minute", "1 min", 1], ["5minute", "5 min", 5], ["15minute", "15 min", 15], ["30minute", "30 min", 30], ["60minute", "1 hour", 60], ["4hour", "4 hour", 240], ["6hour", "6 hour", 360], ["day", "1 day"], ["week", "1 week"], ["month", "1 month"]];
+  const IVS = [["minute", "1 min", 1, "1m"], ["5minute", "5 min", 5, "5m"], ["15minute", "15 min", 15, "15m"], ["30minute", "30 min", 30, "30m"], ["60minute", "1 hour", 60, "1h"], ["4hour", "4 hour", 240, "4h"], ["6hour", "6 hour", 360, "6h"], ["day", "1 day", undefined, "1D"], ["week", "1 week", undefined, "1W"], ["month", "1 month", undefined, "1M"]];
   let iv = IVS.find((x) => x[0] === localStorage.getItem("ta_iv")) || IVS[0], chartAt = 0, chartNote = "";
-  const paintIvs = () => { $("ivs").innerHTML = IVS.map((x) => `<button type="button" data-iv="${x[0]}" aria-pressed="${x === iv}">${x[1]}</button>`).join(""); };
+  const paintIvs = () => { $("ivs").innerHTML = IVS.map((x) => `<button type="button" data-iv="${x[0]}" aria-label="${x[1]}" aria-pressed="${x === iv}">${innerWidth <= 700 ? x[3] : x[1]}</button>`).join(""); };
   paintIvs();
   $("ivs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-iv]"); if (!b) return;
@@ -1746,7 +1753,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v, txt) => { $(id).textContent = txt ?? signed(v); $(id).className = cls(v); };
     put("kOpen", open, unknown && !open ? "–" : undefined); put("kBook", s.booked); put("kTot", s.booked + open); put("kDay", s.bookedToday);
     const n = S.orders.filter((o) => o.status === "OPEN").length;
-    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b><span class="cap"> · Paper capital <b>${inr(s.capital, 0)}</b></span>`;
+    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b> · Paper capital <b>${inr(s.capital, 0)}</b>`;
+    $("hTot").textContent = inr(s.capital + s.booked + open); // phones: paper capital with all profit and loss
+    $("hSub").innerHTML = `<span>Live trades (${n}) <b class="${cls(open)}">${signed(open)}</b></span><span>Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b></span>`;
     $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "%";
     $("kN").textContent = s.closed; $("kWL").textContent = s.closed ? `${s.wins} / ${s.closed - s.wins}` : "–";
     $("kRoi").innerHTML = s.capital > 0 ? `<span class="${cls(s.booked + open)}">${pct(((s.booked + open) / s.capital) * 100)}</span> of your ${inr(s.capital, 0)} paper capital` : "";
@@ -2389,6 +2398,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
 })();
 </script>
-<script src="assets/desk-fx.js?v=3"></script>
+<script src="assets/desk-fx.js?v=4"></script>
 </body>
 </html>
