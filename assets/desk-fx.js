@@ -88,16 +88,17 @@
   let raf = 0, paint = null;
   function market(cv, col) { // candles that keep forming. Decoration only: no real or sample prices
     const g = cv.getContext("2d"), bars = []; let v = 0.5, W, H, w, off = 0, last = 0;
-    const next = () => { const o = v; v += (Math.random() - 0.5) * 0.13 + (0.5 - v) * 0.06; return { o, c: v, h: Math.max(o, v) + Math.random() * 0.045, l: Math.min(o, v) - Math.random() * 0.045 }; };
-    const size = () => { const r = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); w = W < 700 ? 15 : 26; while (bars.length < W / w + 3) bars.push(next()); };
+    const next = () => { const o = v; v += (Math.random() - 0.5) * 0.3 + (0.5 - v) * 0.1; return { o, c: v, h: Math.max(o, v) + Math.random() * 0.045, l: Math.min(o, v) - Math.random() * 0.045 }; };
+    const size = () => { const r = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); w = W < 700 ? 15 : 22; while (bars.length < W / w + 3) bars.push(next()); };
     size(); addEventListener("resize", size);
     return (t) => { if (t - last < 30) return; const dt = last ? Math.min(60, t - last) : 0; last = t; off += dt * 0.03; if (off >= w) { off -= w; bars.shift(); bars.push(next()); }
-      g.fillStyle = col.bg; g.fillRect(0, 0, W, H); const Y = (x) => H * (1.02 - x * 1.04); bars.forEach((b, i) => { const x = i * w - off, up = b.c >= b.o; g.fillStyle = up ? col.up : col.down; g.fillRect(x + w * 0.46, Y(b.h), Math.max(1.5, w * 0.08), Y(b.l) - Y(b.h)); g.fillRect(x + w * 0.16, Y(Math.max(b.o, b.c)), w * 0.68, Math.max(2, Math.abs(Y(b.o) - Y(b.c)))); }); };
+      g.fillStyle = col.bg; g.fillRect(0, 0, W, H); const Y = (x) => H * (0.86 - x * 0.72); // kept at the height of the letters
+       bars.forEach((b, i) => { const x = i * w - off, up = b.c >= b.o; g.fillStyle = up ? col.up : col.down; g.fillRect(x + w * 0.46, Y(b.h), Math.max(1.5, w * 0.08), Y(b.l) - Y(b.h)); g.fillRect(x + w * 0.16, Y(Math.max(b.o, b.c)), w * 0.68, Math.max(2, Math.abs(Y(b.o) - Y(b.c)))); }); };
   }
   const loop = (t) => { if (paint) paint(t); raf = calm ? 0 : requestAnimationFrame(loop); };
   let origin = "50% 30%";
   function letters(way) { // TRUST ALPHA is cut out of a white sheet, and the market moves behind it. On a phone the sheet comes after login
-    const W = innerWidth, H = innerHeight, small = W < 900, fs = small ? W * 0.285 : Math.min(W * 0.155, H * 0.36), x = small ? W / 2 : W * 0.045, an = small ? "middle" : "start", sheet = stage.querySelector("svg"); if (!sheet) return;
+    const W = innerWidth, H = innerHeight, small = W < 900, room = document.querySelector("#login .card").getBoundingClientRect().left, fs = small ? W * 0.285 : Math.min(W * 0.155, H * 0.36, room ? (room - W * 0.045 - 36) / 3.1 : W), x = small ? W / 2 : W * 0.045, an = small ? "middle" : "start", sheet = stage.querySelector("svg"); if (!sheet) return;
     const y1 = H / 2 - fs * 0.06, y2 = H / 2 + fs * 0.86;
     if (small && way !== true) { sheet.innerHTML = ""; return; }
     sheet.innerHTML = `<defs><mask id="cut"><rect width="100%" height="100%" fill="#fff"/><g font-family="DM Serif Display,Georgia,serif" font-size="${fs}" text-anchor="${an}" fill="#000"><text x="${x}" y="${y1}">TRUST</text><text x="${x}" y="${y2}">ALPHA</text></g></mask></defs><rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>`;
@@ -106,7 +107,7 @@
   function login() {
     stage.getAnimations().forEach((x) => x.cancel()); cancelAnimationFrame(raf); at = ""; curtain.style.display = "none"; stage.style.display = "block"; stage.style.zIndex = 0;
     stage.innerHTML = "<canvas></canvas><svg></svg>";
-    paint = market(stage.firstChild, { bg: "#111", up: "#d4a843", down: "#f3ead3" });
+    paint = market(stage.firstChild, { bg: "#111", up: "#22b26b", down: "#e5483d" });
     letters(); document.fonts.ready.then(() => letters());
     loop(0); if (calm) paint(1000);
   }
