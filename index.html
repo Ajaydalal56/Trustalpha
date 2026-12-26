@@ -297,6 +297,8 @@ function frame(){
   let best=0,bd=1e9;
   pans.forEach((pn,i)=>{const r=pn.getBoundingClientRect(), c=r.left+r.width/2, d=Math.abs(c-innerWidth/2); if(d<bd){bd=d;best=i;}
     const im=pn.querySelector('img'); im.style.transform=`translateX(${-((c/innerWidth)*23)}%)`;});
+  // near the end of the scroll the last cards can't reach the middle, so progress decides too
+  best=Math.max(best, Math.min(pans.length-1, Math.round(clamp(g/.86)*(pans.length-1))));
   pans.forEach((pn,i)=>{ if(i<=best) pn.classList.add('on'); });
   $('cn').textContent='0'+(best+1);
   // 4. stacking cards: each card shrinks and dims as the next one covers it
