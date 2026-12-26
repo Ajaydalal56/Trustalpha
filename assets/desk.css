@@ -125,7 +125,7 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
  .kpis>div:not(:first-child),.pf-s>div:not(.wide-only){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px}.kpis>div:not(:first-child) b,.pf-s b{font-size:13px}
  table.cards tr{gap:6px 10px;padding:10px 12px}#sBots tr{grid-template-columns:repeat(3,minmax(0,1fr))}#sBots td:first-child .lnk{min-height:0;padding:2px 0}table.cards td{font-size:13px}table.cards td[data-l]:not([data-l=""])::before{font-size:11px}
  .tgh{padding:8px 12px;gap:10px;line-height:1.35}.tgh small,.hb small{font-size:12px}.ct{padding:7px 12px}.ct small{margin-top:2px;font-size:12px}.cd{padding:8px 12px 0}.tgt{padding:10px 12px}
- .hb{padding:9px 12px;gap:2px}.hb b{font-size:15px}.ha{padding:0 12px 9px}.gsum div{padding:7px 12px}.gback,.cback{min-height:42px}
+ .hb{padding:9px 12px;gap:2px}.hb b{font-size:15px}.ha{padding:0 12px 9px}.gsum div{padding:7px 12px}.gback{min-height:42px}.chart-on .toast{bottom:calc(62px + env(safe-area-inset-bottom))}
  #sTable td,#sTable th{padding:6px 10px;font-size:13px}#sTable .sg .lnk{display:inline;margin:0 0 0 8px;padding:8px 0}
  .cs{padding:10px 12px}.acti div{padding:6px 0;font-size:13px}
  /* chart: the room goes to the candles */
