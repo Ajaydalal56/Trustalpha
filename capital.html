@@ -170,7 +170,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-h b{font-size:17px}.chart-h .px{font:600 17px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .chart-h .sp{margin-left:auto;display:flex;gap:8px}
 #chart{display:block;width:100%;pointer-events:none}#chart .key{font:500 11px Inter,sans-serif;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--cd);stroke-width:3px;stroke-linejoin:round}
-.cwrap{position:relative}#chartBox{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px;cursor:grab}#chartBox:active{cursor:grabbing}#chartBox.busy{touch-action:none}#chartBox.pen{cursor:crosshair}
+.cwrap{position:relative}#chartBox{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px;cursor:grab}#chartBox:active{cursor:grabbing}#chartBox.busy,.chart-on #chartBox{touch-action:none}#chartBox.pen{cursor:crosshair}
 .ctl{position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--ln)}
 .ctl>button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:8px;min-height:32px;min-width:34px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .ctl>button:disabled{color:var(--mu);opacity:.5;cursor:default}.ctl>button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btntx)}#zIn,#zOut{font-size:18px;line-height:1}#zFit{margin-right:8px}#tT{margin-left:8px}
@@ -1369,7 +1369,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const redrawSoon = () => { if (!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if (S.chartSym) drawChart(true); }); };
   function zoom(by, x) { // x: the place that stays still. Without it, the right-hand edge does
-    const s = chartSpan(), k = x == null ? s.n : Math.min(s.n, Math.max(0, (x - PL) / s.cw));
+    if (!(by > 0)) return;
+    const s = chartSpan(), k = !Number.isFinite(x) ? s.n : Math.min(s.n, Math.max(0, (x - PL) / s.cw));
     view.n = Math.min(s.most, Math.max(12, s.n / by)); view.off = s.T - view.n - (s.left + k - (k / s.n) * view.n);
     chartSpan(); redrawSoon();
   }
@@ -1521,14 +1522,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const pinchOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 }; };
 
   cbox.addEventListener("pointerdown", (e) => {
-    if (!geo || e.button || fingers.size > 1) return;
+    if (!geo || e.button || (fingers.size > 1 && !e.isPrimary)) return;
+    if (e.isPrimary) { fingers.clear(); hand = null; } // a first finger: forget any whose end the browser never reported
     const q = spot(e), near = e.pointerType === "mouse" ? 6 : 14; fingers.set(e.pointerId, q); cbox.setPointerCapture(e.pointerId);
     if (fingers.size === 2) { if (newMark) newMark = null; if (hand && hand.do === "edit") saveMarks(); hand = { do: "pinch", ...pinchOf() }; return; }
     if (tool === "h") { newMark = { k: "h", p: place(q).p }; hand = { do: "draw", q }; }
     else if (tool) { const p = place(q); if (newMark) { newMark.b = p; hand = { do: "draw", q, second: true }; } else { newMark = { k: "t", a: p, b: p }; hand = { do: "draw", q }; } }
     else {
       const part = sel && touched(q, sel, near);
-      hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(sel)) } : { do: "pan", q, off: view.off, cw: geo.cw, near };
+      hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(sel)) } : { do: "pan", q, off: view.off, cw: geo.cw, near, cy: e.clientY, top: e.pointerType === "touch" && chartOn() ? $("cPane").scrollTop : null };
     }
     if (hand.do === "draw") redrawSoon();
   });
@@ -1540,7 +1542,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (Math.hypot(q.x - hand.q.x, q.y - hand.q.y) > 6) hand.moved = true;
     if (hand.do === "draw") { if (newMark.k === "h") newMark.p = place(q).p; else newMark.b = place(q); redrawSoon(); }
     else if (!hand.moved) return;
-    else if (hand.do === "pan") { view.off = hand.off + (q.x - hand.q.x) / hand.cw; chartSpan(); redrawSoon(); }
+    else if (hand.do === "pan") { view.off = hand.off + (q.x - hand.q.x) / hand.cw; chartSpan(); redrawSoon(); if (hand.top != null) $("cPane").scrollTop = hand.top + hand.cy - e.clientY; }
     else {
       const w = hand.was, dp = geo.price(q.y) - geo.price(hand.q.y);
       if (sel.k === "h") sel.p = place(q).p;
@@ -1566,12 +1568,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // Trackpad and mouse: a pinch, or Ctrl or ⌘ with the wheel, zooms. Sideways moves. Up and down still scrolls the page
   cbox.addEventListener("wheel", (e) => {
     if (!geo) return; const px1 = e.deltaMode === 1 ? 16 : 1;
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-Math.max(-25, Math.min(25, e.deltaY * px1)) * 0.01), spot(e).x); }
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-Math.max(-25, Math.min(25, e.deltaY * px1)) * 0.02), spot(e).x); }
     else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); pan((-e.deltaX * px1) / geo.cw); }
   }, { passive: false });
-  let pinched = 1; // Safari reports a trackpad pinch in its own way. On an iPhone the fingers above already did the work
+  // Safari reports a trackpad pinch in its own way, and not always with a place, so the pointer's last place is used then.
+  // On an iPhone the fingers above already did the work
+  let pinched = 1, mouseX = NaN; cbox.addEventListener("pointermove", (e) => (mouseX = spot(e).x));
   cbox.addEventListener("gesturestart", (e) => { e.preventDefault(); pinched = 1; });
-  cbox.addEventListener("gesturechange", (e) => { e.preventDefault(); if (!geo || fingers.size || !e.scale) return; zoom(e.scale / pinched, spot(e).x); pinched = e.scale; });
+  cbox.addEventListener("gestureend", (e) => e.preventDefault());
+  cbox.addEventListener("gesturechange", (e) => { e.preventDefault(); if (!geo || !e.scale || (fingers.size && matchMedia("(pointer:coarse)").matches)) return; const x = spot(e).x; zoom(e.scale / pinched, Number.isFinite(x) ? x : mouseX); pinched = e.scale; });
   cbox.addEventListener("keydown", (e) => {
     if (!geo || e.ctrlKey || e.metaKey || e.altKey) return;
     const act = { "+": () => zoom(1.4), "=": () => zoom(1.4), "-": () => zoom(1 / 1.4), 0: resetZoom, ArrowLeft: () => pan(chartSpan().n / 10), ArrowRight: () => pan(-chartSpan().n / 10), Delete: () => sel && removeMark(), Backspace: () => sel && removeMark() }[e.key];
