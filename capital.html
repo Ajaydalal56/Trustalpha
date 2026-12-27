@@ -515,7 +515,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         </div>
         <div class="tw"><table id="sTable"></table></div>
       </div>
-      <p class="mute" style="font-size:13px;margin:10px 0 14px">Win rate is the share of closed trades that made money. P&amp;L is before charges. Call-Put's option trades count under the index it watches.</p>
+      <p class="mute" style="font-size:13px;margin:10px 0 14px">Win rate is the share of closed trades that made money. P&amp;L is before charges. Option trades by a strategy count under the index it watches.</p>
       <div class="card" id="cuListCard" style="margin-bottom:14px" hidden>
         <div class="ch"><h2 id="cuListH">Strategies people added</h2></div>
         <div id="cuList"></div>
@@ -1659,14 +1659,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const two = S.bots && S.bots.twoFrames, big = $(f + "Int"), ent = $(f + "Ent"), old = c && c.frames; // old: a server from before Red Bar's timeframes could be chosen
     $(f + "EntR").hidden = !two || !c;
     setOpts(big, c ? (old ? ["std"] : c.intervals) : [], true);
-    if (c && big.dataset.of !== c.id) { big.dataset.of = c.id; if (c.entry) big.value = c.intervals[0]; if (c.entry || big.dataset.red) delete ent.dataset.mine; big.dataset.red = c.entry || c.frames || ""; } // Red Bar and Call-Put open on the bot's own setup
+    if (c && big.dataset.of !== c.id) { big.dataset.of = c.id; const own = c.entry || c.firstEntry; if (own) big.value = c.intervals[0]; if (own || big.dataset.red) delete ent.dataset.mine; big.dataset.red = own || c.frames || ""; } // Red Bar, Call-Put and Renko Supertrend open on their own setup
     const mix = big.value === "std", all = Object.keys(IV).slice(1);
     setOpts(ent, old ? ["1m"] : all.slice(0, all.indexOf(mix ? "5m" : big.value) + 1).reverse(), true);
-    if (!ent.dataset.mine) ent.value = old ? "1m" : (c && c.entry) || big.value; // until someone picks an entry timeframe, it follows the strategy's
+    if (!ent.dataset.mine) ent.value = old ? "1m" : (c && (c.entry || c.firstEntry)) || big.value; // until someone picks an entry timeframe, it follows the strategy's
     if (!two || !c || old) return "";
     const [a, b] = [big, ent].map((x) => IV[x.value].replace(/s$/, "").replace(" ", "-")); // "5-minute"
     if (c.entry && mix) return ent.value === "1m" ? "This is your bot's own setup, with entry on 1-minute candles. " : `Levels as in your bot. The trade opens when a ${b} candle closes past them, so it comes later than in your bot, and the first stop loss uses ${b} candles. `;
     if (c.entry) return `Differs from your bot: all three levels come from ${a} candles, and the trade opens when a ${b} candle closes past them. Stop loss and trailing use ${b} candles. The bot's own rules: `;
+    if (c.tfNote) return c.tfNote.replaceAll("{entry}", b).replaceAll("{signal}", a);
     return a === b ? `Signal, entry, stop loss and exits all use ${a} candles. ` : `The signal comes from ${a} candles. The trade opens when a ${b} candle closes with that signal, and its stop loss and exits use ${b} candles. `;
   }
   // The bot's own mix with 1-minute entries is called "1m" on the server
@@ -1678,7 +1679,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!c) return setSide(ow.side);
     const say = fillFrames("ow", c);
     $("owLotsTxt").textContent = c.options ? "(option lots)" : ow.lot > 1 ? `(1 lot = ${ow.lot})` : "";
-    $("owWhy").textContent = `${say}${c.rules} It decides buy or sell and moves its own stop loss. The first trade comes at its next signal, not straight away.`;
+    $("owWhy").textContent = `${say}${c.rules} ${c.tfNote ? "It buys and exits by itself." : "It decides buy or sell and moves its own stop loss."} The first trade comes at its next signal, not straight away.`;
     $("owH").className = "ow-h AUTO"; $("owGo").className = "btn solid"; $("owGo").textContent = "Start strategy";
   };
   ["owEnt", "gEnt"].forEach((id) => $(id).addEventListener("change", () => { $(id).dataset.mine = "1"; }));
