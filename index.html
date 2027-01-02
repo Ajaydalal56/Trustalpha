@@ -51,9 +51,9 @@ header img{height:30px;width:auto}
 /* 2. names drifting with your scroll */
 .drift{padding:clamp(44px,6vw,80px) 0;overflow:hidden;border-bottom:1px solid var(--line);background:#fff}
 .drift .row{display:flex;gap:.5em;white-space:nowrap;width:max-content;font-family:"DM Serif Display",serif;font-size:clamp(48px,9vw,132px);line-height:1.05;will-change:transform}
-.drift .row span{flex:none;color:transparent;-webkit-text-stroke:1px #b9b4aa}
+.drift .row span{flex:none;color:#cdc8be}
 .drift .row span.f{color:var(--ink);-webkit-text-stroke:0}
-.drift .row span.g{color:var(--gl);-webkit-text-stroke:0;font-style:italic}
+.drift .row span.g{color:var(--gold);-webkit-text-stroke:0}
 
 /* 3. sideways business gallery */
 .gal{position:relative;background:var(--paper)}
@@ -101,7 +101,7 @@ header img{height:30px;width:auto}
 
 /* 6. a sentence that fills in as you read */
 .read{padding:clamp(70px,9vw,140px) 0}
-.read p{font-family:"DM Serif Display",serif;font-size:clamp(28px,3.8vw,54px);line-height:1.2;max-width:24ch}
+.read p{font-family:"DM Serif Display",serif;font-size:clamp(26px,3.2vw,44px);line-height:1.25;max-width:30ch}
 .read p .x{color:#d6d2ca;transition:color .35s}
 .read p .x.on{color:var(--ink)}
 .read p .x.g.on{color:var(--gold)}
@@ -141,6 +141,7 @@ footer h5{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(
 footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}footer ul a{text-decoration:none}footer ul a:hover{color:var(--ink)}
 footer .fb{display:block;border-top:1px solid var(--line);padding-top:18px}
 @media(max-width:760px){footer .fg{grid-template-columns:minmax(0,1fr)}}
+#sp{display:none}
 </style>
 </head>
 <body>
@@ -162,10 +163,10 @@ footer .fb{display:block;border-top:1px solid var(--line);padding-top:18px}
       </mask></defs>
       <rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>
     </svg>
-    <p class="tag" id="tag">Seven businesses · Rohtak, Haryana</p>
+    <p class="tag" id="tag">Rohtak, Haryana · since 2026</p>
     <div class="over" id="over"><div class="wrap">
-      <h1>Seven businesses. <em>One promise.</em></h1>
-      <p>Say what we'll do, then do it. In the stock market, in property, on a government contract or at a hotel front desk.</p>
+      <h1>We run seven businesses from Rohtak.</h1>
+      <p>Stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels.</p>
     </div></div>
     <span class="hint" id="hint">Scroll<i></i></span>
   </div>
@@ -173,35 +174,29 @@ footer .fb{display:block;border-top:1px solid var(--line);padding-top:18px}
 
 <section class="drift" aria-hidden="true">
   <div class="row" data-dir="-1"><span class="f">Capital</span><span>·</span><span>Consultancy</span><span>·</span><span class="g">Global</span><span>·</span><span>Realty</span><span>·</span><span class="f">Contracts</span><span>·</span><span>Research</span><span>·</span><span class="g">Stays</span><span>·</span><span class="f">Capital</span><span>·</span><span>Consultancy</span></div>
-  <div class="row" data-dir="1"><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span><span>·</span><span>Trust</span><span>·</span><span class="g">first</span><span>·</span><span class="f">always</span></div>
 </section>
 
 <section class="gal" id="businesses">
   <div class="stick">
-    <div class="wrap head"><h2 data-split>What we do</h2><span class="ct"><b id="cn">01</b> / 07</span></div>
+    <div class="wrap head"><h2>What we do</h2><span class="ct"><b id="cn">01</b> / 07</span></div>
     <div class="track" id="track"></div>
     <div class="bar"><i id="bar"></i></div>
   </div>
 </section>
 
 <section class="how"><div class="wrap">
-  <div class="lead"><h2 data-split>How we work</h2><p class="rv">Four habits we keep in every business, whether it's a trade, a tender or a booking.</p></div>
+  <div class="lead"><h2>How we work</h2><p class="rv">What you can expect from us, whichever of our businesses you deal with.</p></div>
   <div class="stack" id="stack">
     <article class="sc"><span class="n">01</span><h3>We tell you the plan first</h3><p>Before any money or paperwork moves, you know what we'll do, what it costs and how long it takes.</p></article>
     <article class="sc"><span class="n">02</span><h3>We put a limit on risk</h3><p>Every trade has a stop loss. Every project has a budget we track every week.</p></article>
     <article class="sc"><span class="n">03</span><h3>We report back</h3><p>You hear from us with numbers, on time, including when things go wrong.</p></article>
-    <article class="sc"><span class="n">04</span><h3>We stay for the long run</h3><p>We'd rather keep a client for ten years than win one deal.</p></article>
+    <article class="sc"><span class="n">04</span><h3>We stay for the long run</h3><p>We look after the clients we already have before we go looking for new ones.</p></article>
   </div>
 </div></section>
 
-<section class="nums"><div class="wrap">
-  <div class="rv"><b data-count="7">7</b><span>businesses, one team</span></div>
-  <div class="rv"><b>2026</b><span>the year we started, in Rohtak</span></div>
-  <div class="rv"><b data-count="1">1</b><span>rule: keep our word</span></div>
-</div></section>
 
 <section class="read"><div class="wrap">
-  <p id="rd">Trust comes first in our name on purpose. Alpha means doing better than the average. We want that in every business we run, never at the cost of the first word.</p>
+  <p id="rd" class="rv">About the name: trust comes first, and alpha is what traders call beating the market average. We want good returns in every business we run, but not at the cost of trust.</p>
 </div></section>
 
 <section class="close" id="talk">
@@ -216,8 +211,8 @@ footer .fb{display:block;border-top:1px solid var(--line);padding-top:18px}
 
 <section class="contact" id="contact"><div class="wrap">
   <div>
-    <h2 data-split>Get in touch</h2>
-    <p class="rv">Tell us which business you're interested in and what you have in mind. We reply to every message.</p>
+    <h2>Get in touch</h2>
+    <p class="rv">Tell us which business you're interested in and what you have in mind.</p>
     <dl class="rv"><dt>Email</dt><dd><a href="mailto:trustalpha.in@gmail.com">trustalpha.in@gmail.com</a></dd><dt>Office</dt><dd>Rohtak, Haryana, India</dd></dl>
   </div>
   <form id="cform" class="rv" novalidate>
@@ -260,10 +255,7 @@ $('track').innerHTML=B.map((b,i)=>`<a class="pan${i?'':' on'}" href="${b.h||'#co
 const gal=$('businesses'), track=$('track'), pans=[...track.children];
 function sizeGal(){ gal.style.height=`${innerHeight+Math.max(0,track.scrollWidth-innerWidth)+innerHeight*.4}px`; }
 
-// the reading sentence: each word darkens in turn
-const rd=$('rd'), gold=new Set(['Trust','Alpha']);
-rd.innerHTML=rd.textContent.split(' ').map(w=>`<span class="x${gold.has(w.replace(/[^A-Za-z]/g,''))?' g':''}">${w}</span>`).join(' ');
-const words=[...rd.children];
+
 
 // intro letters
 const mk=$('mk'), t1=$('t1'), t2=$('t2');
@@ -305,9 +297,7 @@ function frame(){
   stack.forEach((c,i)=>{const nx=stack[i+1]; if(!nx){c.style.transform='';return;}
     const a=c.getBoundingClientRect(), b=nx.getBoundingClientRect(), k=clamp(1-(b.top-a.top)/Math.max(1,a.height));
     c.style.transform=`scale(${1-k*.06})`; c.style.filter=`brightness(${1-k*.25})`;});
-  // 6. reading sentence
-  const rr=rd.getBoundingClientRect(), rp=clamp((innerHeight*.8-rr.top)/(rr.height+innerHeight*.4));
-  const n=Math.round(rp*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n));
+
   // 7. closing: a small pill of photo opens to the full screen
   const cp=prog(close), e=clamp(cp/.7);
   cbg.style.clipPath=`inset(${40*(1-e)}% ${40*(1-e)}% round ${999*(1-e)+0}px)`;
