@@ -79,6 +79,7 @@
 
   // ---------- Login: a live market behind the login box, and the way into the desk ----------
   const stage = make("div"); stage.id = "stage"; stage.setAttribute("aria-hidden", "true"); document.body.append(stage);
+  const ground = { up: "#22a064", down: "#dd4a3f" }; // on a phone the candles stand on pale paper until the letters come
   let raf = 0, paint = null;
   function market(cv, col) { // candles that keep forming. Decoration only: no real or sample prices
     const g = cv.getContext("2d"), bars = []; let v = 0.5, W, H, w, off = 0, last = 0;
@@ -92,23 +93,23 @@
   const loop = (t) => { if (paint) paint(t); raf = calm ? 0 : requestAnimationFrame(loop); };
   let origin = "50% 30%";
   function letters(way) { // TRUST ALPHA is cut out of a white sheet, and the market moves behind it. On a phone the sheet comes after login
-    const W = innerWidth, H = innerHeight, small = W < 900, room = document.querySelector("#login .card").getBoundingClientRect().left, fs = small ? W * 0.285 : Math.min(W * 0.155, H * 0.36, room ? (room - W * 0.045 - 36) / 3.1 : W), x = small ? W / 2 : W * 0.045, an = small ? "middle" : "start", sheet = stage.querySelector("svg"); if (!sheet) return;
+    const W = innerWidth, H = innerHeight, small = W < 900, room = document.querySelector("#login .card").getBoundingClientRect().left, fs = small ? W * 0.25 : Math.min(W * 0.155, H * 0.36, room ? (room - W * 0.045 - 36) / 4.35 : W), x = small ? W / 2 : W * 0.045, an = small ? "middle" : "start", sheet = stage.querySelector("svg"); if (!sheet) return;
     const y1 = H / 2 - fs * 0.06, y2 = H / 2 + fs * 0.86;
     if (small && way !== true) { sheet.innerHTML = ""; return; }
-    sheet.innerHTML = `<defs><mask id="cut"><rect width="100%" height="100%" fill="#fff"/><g font-family="DM Serif Display,Georgia,serif" font-size="${fs}" text-anchor="${an}" fill="#000"><text x="${x}" y="${y1}">TRUST</text><text x="${x}" y="${y2}">ALPHA</text></g></mask></defs><rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>`;
+    sheet.innerHTML = `<defs><mask id="cut"><rect width="100%" height="100%" fill="#fff"/><g font-family="Anek Latin,sans-serif" font-weight="700" style="font-stretch:125%" letter-spacing="${-fs * 0.03}" font-size="${fs}" text-anchor="${an}" fill="#000"><text x="${x}" y="${y1}">TRUST</text><text x="${x}" y="${y2}">ALPHA</text></g></mask></defs><rect width="100%" height="100%" fill="#fff" mask="url(#cut)"/>`;
     const t = stage.querySelector("text"); if (t && t.getExtentOfChar) try { const e = t.getExtentOfChar(0); origin = `${e.x + e.width / 2}px ${y1 - fs * 0.3}px`; } catch {}
   }
   function login() {
     stage.getAnimations().forEach((x) => x.cancel()); cancelAnimationFrame(raf); at = ""; stage.style.display = "block"; stage.style.zIndex = 0;
     stage.innerHTML = "<canvas></canvas><svg></svg>";
-    paint = market(stage.firstChild, { bg: "#111", up: "#22b26b", down: "#e5483d" });
+    ground.bg = innerWidth < 900 ? "#f5f2eb" : "#1a1712"; paint = market(stage.firstChild, ground);
     letters(); document.fonts.ready.then(() => letters());
     loop(0); if (calm) paint(1000);
   }
   function enter() {
     const done = () => { cancelAnimationFrame(raf); paint = null; stage.style.display = "none"; stage.innerHTML = ""; };
     if (calm) return done(); stage.style.zIndex = 90;
-    letters(true); const s = stage.querySelector("svg"), hold = innerWidth < 900 ? 280 : 0; s.style.transformOrigin = origin; go(s, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(9)", opacity: 1, offset: 0.72 }, { transform: "scale(30)", opacity: 0 }], 1000, { delay: hold, easing: "cubic-bezier(.6,0,.6,1)", fill: "both" }); go(stage, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], 620, { delay: 950 + hold, fill: "both" }).onfinish = done;
+    ground.bg = "#1a1712"; letters(true); const s = stage.querySelector("svg"), hold = innerWidth < 900 ? 280 : 0; s.style.transformOrigin = origin; go(s, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(9)", opacity: 1, offset: 0.72 }, { transform: "scale(30)", opacity: 0 }], 1000, { delay: hold, easing: "cubic-bezier(.6,0,.6,1)", fill: "both" }); go(stage, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], 620, { delay: 950 + hold, fill: "both" }).onfinish = done;
   }
   addEventListener("resize", () => !$("login").hidden && letters());
   // After a refresh the desk opens straight away, so the login scene waits to see if the login page is really needed
