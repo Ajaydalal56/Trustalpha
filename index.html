@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="Trustalpha is a group of seven businesses based in Rohtak, Haryana: stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels and Airbnb flats.">
+<meta name="description" content="Trustalpha is a group of six businesses based in Rohtak, Haryana: property, consultancy and AI, hotels and Airbnb flats, export-import, government contracts and stock market trading.">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="darkreader-lock">
-<title>Trust Alpha, seven businesses from Rohtak, Haryana</title>
+<title>Trust Alpha, six businesses from Rohtak, Haryana</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
 #cv{display:none}
 @media(max-width:760px){.biz{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}.biz img{order:0}}
 /* with the threads running */
-.live .story{height:980svh;position:relative}
+.live .story{height:860svh;position:relative}
 .live .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .live #cv{display:block;position:absolute;left:0;top:var(--head);width:100%;height:calc(100% - var(--head))}
 .live .biz img{position:absolute;width:1px;height:1px;opacity:0;order:0}
@@ -40,7 +40,7 @@
 .live .tick{position:absolute;z-index:1;left:max(var(--gutter),calc(50vw - 720px + var(--gutter)));bottom:28px;width:min(30vw,400px);height:2px;background:var(--color-rule)}
 .tick i{display:block;height:100%;background:var(--color-gold);transform:scaleX(0);transform-origin:0 50%}
 @media(max-width:760px){
-  .live .story{height:880svh}
+  .live .story{height:775svh}
   .live .hero h1{font-size:min(11.3vw,3.25rem)}.live .hero{align-items:start;padding-top:calc(var(--head) + 18px)}
   .live .hero .container{display:flex;flex-direction:column;height:calc(100svh - var(--head) - 18px);padding-bottom:28px}.live .hero .rest{margin-top:auto}.live .hero .actions{margin-top:var(--space-lg)}
   .live .biz .txt{top:calc(56svh + 22px);left:var(--gutter);right:var(--gutter);width:auto;transform:none}.live .biz h2{font-size:clamp(2rem,9.6vw,2.75rem)}.live .biz .lead{margin-top:10px}.live .biz p:not(.lead){font-size:1.0625rem;margin-top:4px}.live .biz a{margin-top:6px}
@@ -78,40 +78,36 @@
   <div class="stage" id="stage">
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="hero" id="hero"><div class="container">
-      <h1>We run seven businesses from Rohtak.</h1>
+      <h1>We run six businesses from Rohtak.</h1>
       <div class="rest">
-        <p class="lead">Stock market trading, consultancy and AI, export-import, property, government contracts, market research, and hotels.</p>
+        <p class="lead">Property, consultancy and AI, hotels, export-import, government contracts and stock market trading.</p>
         <div class="actions"><a class="btn" href="#businesses">See what we do</a><a class="btn line" href="#contact">Get in touch</a></div>
       </div>
     </div></div>
     <ul id="businesses">
-    <li class="biz" id="stocks">
-      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A price chart on a screen" width="1400" height="1050" loading="lazy">
-      <div class="txt"><h2>TrustAlpha Capital</h2><p class="lead">Stock market</p><p>Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.</p><a href="stock-market">See how we trade</a></div>
+    <li class="biz" id="estate">
+      <img src="https://images.unsplash.com/photo-1630061712710-2539eb457c55?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="Apartment blocks under construction" width="1400" height="1050" loading="lazy">
+      <div class="txt"><h2>TrustAlpha Realty</h2><p class="lead">Property</p><p>We buy, develop and deal in homes and commercial property.</p><a href="#contact" data-topic="TrustAlpha Realty">Ask about Realty</a></div>
     </li>
     <li class="biz" id="ai">
       <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="Artwork of a brain drawn as a circuit" width="1400" height="1050" loading="lazy">
       <div class="txt"><h2>TrustAlpha Consultancy</h2><p class="lead">Consultancy and AI</p><p>We advise businesses on planning and growth, and build AI and software tools for them.</p><a href="#contact" data-topic="TrustAlpha Consultancy">Ask about Consultancy</a></div>
     </li>
+    <li class="biz" id="stays">
+      <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A hotel pool with sun beds" width="1400" height="1050" loading="lazy">
+      <div class="txt"><h2>TrustAlpha Stays</h2><p class="lead">Hotels and stays</p><p>We run hotels and furnished Airbnb flats for short and longer stays.</p><a href="#contact" data-topic="TrustAlpha Stays">Ask about Stays</a></div>
+    </li>
     <li class="biz" id="trade">
       <img src="https://images.unsplash.com/photo-1590497008432-598f04441de8?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A container port at dusk" width="1400" height="1050" loading="lazy">
       <div class="txt"><h2>TrustAlpha Global</h2><p class="lead">Export-import</p><p>We export and import goods and take care of the sourcing, shipping and paperwork in between.</p><a href="#contact" data-topic="TrustAlpha Global">Ask about Global</a></div>
-    </li>
-    <li class="biz" id="estate">
-      <img src="https://images.unsplash.com/photo-1630061712710-2539eb457c55?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="Apartment blocks under construction" width="1400" height="1050" loading="lazy">
-      <div class="txt"><h2>TrustAlpha Realty</h2><p class="lead">Property</p><p>We buy, develop and deal in homes and commercial property.</p><a href="#contact" data-topic="TrustAlpha Realty">Ask about Realty</a></div>
     </li>
     <li class="biz" id="gov">
       <img src="https://images.unsplash.com/photo-1708357997379-e55c1636e0d7?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A new road interchange beside the sea" width="1400" height="1050" loading="lazy">
       <div class="txt"><h2>TrustAlpha Contracts</h2><p class="lead">Government contracts</p><p>We take on state and district government contracts and local public works.</p><a href="#contact" data-topic="TrustAlpha Contracts">Ask about Contracts</a></div>
     </li>
-    <li class="biz" id="research">
-      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="Charts on a laptop screen" width="1400" height="1050" loading="lazy">
-      <div class="txt"><h2>TrustAlpha Research</h2><p class="lead">Market research</p><p>We study markets and sectors and write up what we find. Our other businesses use it before big decisions.</p><a href="#contact" data-topic="TrustAlpha Research">Ask about Research</a></div>
-    </li>
-    <li class="biz" id="stays">
-      <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A hotel pool with sun beds" width="1400" height="1050" loading="lazy">
-      <div class="txt"><h2>TrustAlpha Stays</h2><p class="lead">Hotels and stays</p><p>We run hotels and furnished Airbnb flats for short and longer stays.</p><a href="#contact" data-topic="TrustAlpha Stays">Ask about Stays</a></div>
+    <li class="biz" id="stocks">
+      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&amp;fit=crop&amp;w=1400&amp;q=72" alt="A price chart on a screen" width="1400" height="1050" loading="lazy">
+      <div class="txt"><h2>TrustAlpha Capital</h2><p class="lead">Stock market</p><p>Our stock market desk. We research Indian stocks and trade them with clear rules and a stop loss on every position.</p><a href="stock-market">See how we trade</a></div>
     </li>
     </ul>
     <div class="tick" aria-hidden="true"><i id="tick"></i></div>
@@ -144,7 +140,7 @@
       <label for="cname">Name<input id="cname" name="name" autocomplete="name" required></label>
       <label for="cemail">Email<input id="cemail" name="email" type="email" autocomplete="email" required></label>
     </div>
-    <label for="ctopic">Business<select id="ctopic" name="topic"><option>General enquiry</option><option>TrustAlpha Capital</option><option>TrustAlpha Consultancy</option><option>TrustAlpha Global</option><option>TrustAlpha Realty</option><option>TrustAlpha Contracts</option><option>TrustAlpha Research</option><option>TrustAlpha Stays</option></select></label>
+    <label for="ctopic">Business<select id="ctopic" name="topic"><option>General enquiry</option><option>TrustAlpha Realty</option><option>TrustAlpha Consultancy</option><option>TrustAlpha Stays</option><option>TrustAlpha Global</option><option>TrustAlpha Contracts</option><option>TrustAlpha Capital</option></select></label>
     <label for="cmsg">Message<textarea id="cmsg" name="message" required></textarea></label>
     <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit">Send message</button>
@@ -154,8 +150,8 @@
 </main>
 <footer class="foot"><div class="container">
   <div class="cols">
-    <p>A group of seven businesses based in Rohtak, Haryana.</p>
-    <ul><li><a href="stock-market">TrustAlpha Capital</a></li><li><a href="#ai">TrustAlpha Consultancy</a></li><li><a href="#trade">TrustAlpha Global</a></li><li><a href="#estate">TrustAlpha Realty</a></li><li><a href="#gov">TrustAlpha Contracts</a></li><li><a href="#research">TrustAlpha Research</a></li><li><a href="#stays">TrustAlpha Stays</a></li></ul>
+    <p>A group of six businesses based in Rohtak, Haryana.</p>
+    <ul><li><a href="#estate">TrustAlpha Realty</a></li><li><a href="#ai">TrustAlpha Consultancy</a></li><li><a href="#stays">TrustAlpha Stays</a></li><li><a href="#trade">TrustAlpha Global</a></li><li><a href="#gov">TrustAlpha Contracts</a></li><li><a href="stock-market">TrustAlpha Capital</a></li></ul>
     <ul><li><a href="#businesses">What we do</a></li><li><a href="stock-market">Stock market</a></li><li><a href="#contact">Contact</a></li></ul>
   </div>
   <p class="mast" aria-hidden="true">TrustAlpha</p>
