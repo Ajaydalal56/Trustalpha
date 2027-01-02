@@ -1,9 +1,9 @@
-/* The moving parts of the trading desk (capital.html): rolling prices, charts that draw themselves, page changes, the way in.
+/* The moving parts of the trading desk (capital.html): rolling prices, charts that draw themselves, the way in.
    It only watches the page the desk draws and never changes how the desk works. Without it the desk still works, just still. */
 (() => {
   "use strict";
   const root = document.documentElement, $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const wide = () => innerWidth > 980, EASE = "cubic-bezier(.7,0,.2,1)";
+  const EASE = "cubic-bezier(.7,0,.2,1)";
   const go = (el, frames, ms, o = {}) => (calm || !el ? null : el.animate(frames, { duration: ms, easing: EASE, ...o }));
   const make = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 
@@ -49,9 +49,9 @@
   ["mvUp", "mvDn"].forEach((id) => {
     let was = new Map(); const box = $(id), read = () => [...box.querySelectorAll(".wr")];
     watch(box, () => {
-      const next = new Map(); read().forEach((r, i) => { const b = { x: r.offsetLeft, y: r.offsetTop }, o = was.get(r.dataset.s); next.set(r.dataset.s, b);
+      const next = new Map(); read().forEach((r) => { const b = { x: r.offsetLeft, y: r.offsetTop }, o = was.get(r.dataset.s); next.set(r.dataset.s, b);
         if (o && (o.x !== b.x || o.y !== b.y)) go(r, [{ transform: `translate(${o.x - b.x}px,${o.y - b.y}px)` }, { transform: "none" }], 600);
-        else if (!o) go(r, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], 380, { delay: i * 35, fill: "backwards" }); });
+ });
       if (next.size) was = next;
     }, { childList: true });
   });
@@ -72,15 +72,8 @@
   addEventListener("resize", mark); document.fonts && document.fonts.ready.then(mark);
 
   // ---------- Going from one page to another ----------
-  const VIEWS = ["term", "algo", "dash", "strat", "admin"], title = $("vTitle"); let at = "", entering = false;
-  const curtain = make("div"); curtain.id = "curtain"; document.body.append(curtain);
-  function turn(v) {
-    const sec = $("v-" + v), first = !at; at = v; mark(); grown = false; if (v === "term") fresh = true;
-    const parts = [...sec.querySelectorAll(":scope>*:not([hidden]),:scope>.term>.card,#gMain>*,.dash2>.card")].filter((e) => !e.matches(".term,.dash2,#gMain,dialog") && e.offsetParent);
-    go(title, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(60%)" }, { clipPath: "inset(-10% 0 -20% 0)", transform: "none" }], 620, { easing: "cubic-bezier(.2,.8,.2,1)" });
-    if (!first && !entering) { curtain.style.display = "block"; const a = go(curtain, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], 520); if (a) a.onfinish = () => (curtain.style.display = "none"); else curtain.style.display = "none"; }
-    parts.forEach((p, i) => go(p, [{ transform: `translateY(${50 + i * 26}px)` }, { transform: "none" }], 640, { easing: "cubic-bezier(.2,.8,.2,1)" }));
-  }
+  const VIEWS = ["term", "algo", "dash", "strat", "admin"]; let at = "";
+  function turn(v) { at = v; mark(); grown = false; if (v === "term") fresh = true; }
   const seen = new MutationObserver(() => { const v = VIEWS.find((k) => !$("v-" + k).hidden); if (!$("app").hidden && v !== at) turn(v); });
   [...nav.querySelectorAll("button"), $("navAdmin")].forEach((b) => seen.observe(b, { attributes: true, attributeFilter: ["aria-current"] }));
 
@@ -106,14 +99,14 @@
     const t = stage.querySelector("text"); if (t && t.getExtentOfChar) try { const e = t.getExtentOfChar(0); origin = `${e.x + e.width / 2}px ${y1 - fs * 0.3}px`; } catch {}
   }
   function login() {
-    stage.getAnimations().forEach((x) => x.cancel()); cancelAnimationFrame(raf); at = ""; curtain.style.display = "none"; stage.style.display = "block"; stage.style.zIndex = 0;
+    stage.getAnimations().forEach((x) => x.cancel()); cancelAnimationFrame(raf); at = ""; stage.style.display = "block"; stage.style.zIndex = 0;
     stage.innerHTML = "<canvas></canvas><svg></svg>";
     paint = market(stage.firstChild, { bg: "#111", up: "#22b26b", down: "#e5483d" });
     letters(); document.fonts.ready.then(() => letters());
     loop(0); if (calm) paint(1000);
   }
   function enter() {
-    entering = true; setTimeout(() => (entering = false), 1200); const done = () => { cancelAnimationFrame(raf); paint = null; stage.style.display = "none"; stage.innerHTML = ""; };
+    const done = () => { cancelAnimationFrame(raf); paint = null; stage.style.display = "none"; stage.innerHTML = ""; };
     if (calm) return done(); stage.style.zIndex = 90;
     letters(true); const s = stage.querySelector("svg"), hold = innerWidth < 900 ? 280 : 0; s.style.transformOrigin = origin; go(s, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(9)", opacity: 1, offset: 0.72 }, { transform: "scale(30)", opacity: 0 }], 1000, { delay: hold, easing: "cubic-bezier(.6,0,.6,1)", fill: "both" }); go(stage, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], 620, { delay: 950 + hold, fill: "both" }).onfinish = done;
   }
@@ -121,12 +114,6 @@
   // After a refresh the desk opens straight away, so the login scene waits to see if the login page is really needed
   let boot = !!sessionStorage.getItem("ta_tok"); if (boot) setTimeout(() => { boot = false; if (!$("login").hidden && !stage.innerHTML) login(); }, 1500);
   watch($("login"), () => { if ($("login").hidden) { if (stage.innerHTML) enter(); } else if (!stage.innerHTML && !boot) login(); }, { attributes: true, attributeFilter: ["hidden"] });
-
-  // ---------- The title drifts as you scroll, and the black P&L card is covered by the next one ----------
-  if (!calm) addEventListener("scroll", () => {
-    const y = scrollY; if (y < 500) { title.style.transform = `translateY(${Math.min(60, y * 0.3)}px)`; title.style.opacity = String(Math.max(0, 1 - y / 170)); }
-    if (wide() && at === "dash") { const pf = document.querySelector(".pf"), nx = pf.nextElementSibling, k = Math.max(0, Math.min(1, 1 - (nx.offsetTop - pf.offsetTop) / pf.offsetHeight)); pf.style.scale = String(1 - k * 0.05); }
-  }, { passive: true });
 
   root.classList.add("fx"); // last, so the plain prices are hidden only once the moving ones are in place
   clock(); setInterval(clock, 1000);

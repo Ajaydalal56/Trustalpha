@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>TrustAlpha Capital · Trading desk</title>
+<title>Trading desk, TrustAlpha Capital</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -16,12 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<!--
-  TrustAlpha Capital trading desk, Phase 1 (paper trading only).
-  Built against the BRD: https://claude.ai/artifact/CR8HzfkBNzdbJJdDHtgVcE
-  Requirement IDs (L1, P4, W6, C2 ...) are noted in comments next to the code that meets them.
-  All data lives on the Cloudflare Worker (code: private trading repo, desk/). No real orders are ever sent.
--->
+<!-- Trading desk, paper trading only. Data lives on the Cloudflare Worker. No real orders are ever sent. -->
 <style>
 :root{--pg:#f4f4f1;--cd:#fff;--tx:#141414;--mu:#6c6c68;--ln:#e6e5e0;--soft:#f3f2ee;--chip:#efeee9;--acc:#2f6fd6;--up:#1f9d61;--down:#d64541;--upbg:#e6f5ec;--downbg:#fbe9e8;--goldbg:#fbf1dc;--btn:#141414;--btntx:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -59,7 +54,7 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
 .note{background:var(--goldbg);color:#6b4e0f;font-size:13px;padding:8px 14px;border-radius:10px;margin-bottom:16px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
-th{font-size:12px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+th{font-size:12px;color:var(--mu);font-weight:500}
 td.n,th.n{text-align:right}
 td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .tw{overflow-x:auto}
@@ -192,7 +187,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 #gwBox{margin-top:6px;outline-offset:-2px;touch-action:pan-y}#gwBox svg{display:block;width:100%}#gwBox p{padding:36px 20px;text-align:center;color:var(--mu)}
 #gwTip{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:210px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:12px;color:var(--mu);line-height:1.45}#gwTip b{display:block;font-size:14px;color:var(--tx)}
 .acr{display:grid;grid-template-columns:auto 62px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 16px;border-bottom:1px solid var(--ln);font-size:13px;font-variant-numeric:tabular-nums}
-.acr:last-child{border-bottom:0}.acr time{color:var(--mu);white-space:nowrap}.acr>b{font-size:12px;letter-spacing:.03em}.acr span{overflow-wrap:anywhere}.acr.w{background:var(--upbg)}.acr.l{background:var(--downbg)}
+.acr:last-child{border-bottom:0}.acr time{color:var(--mu);white-space:nowrap}.acr>b{font-size:12px}.acr span{overflow-wrap:anywhere}.acr.w{background:var(--upbg)}.acr.l{background:var(--downbg)}
 #acMore{display:block;margin:0 auto}#acList .empty{padding:26px 18px;text-align:center;color:var(--mu)}
 @media(min-width:1201px){.dash2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:14px;align-items:start}}
 @media(max-width:1100px){.pf{grid-template-columns:minmax(0,1fr)}.pf-r{border-left:0;border-top:1px solid var(--ln)}}
@@ -311,7 +306,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
 }
 </style>
-<link rel="stylesheet" href="assets/desk.css?v=6">
+<link rel="stylesheet" href="assets/desk.css?v=7">
 <script src="assets/theme.js?v=2"></script>
 </head>
 <body>
@@ -322,7 +317,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a>
     <div>
       <h1 id="lgH">Trading desk login</h1>
-      <p class="mute" id="lgP" style="margin-top:6px;font-size:14px">TrustAlpha Capital · paper trading. No real orders are placed.</p>
+      <p class="mute" id="lgP" style="margin-top:6px;font-size:14px">Practice with paper money. No real orders are placed.</p>
     </div>
     <form id="lgForm" novalidate>
       <label id="lgNameR" hidden>Your name<input id="lgName" autocomplete="name"></label>
@@ -342,7 +337,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <!-- APP -->
 <div class="app" id="app" hidden>
   <aside class="side">
-    <a class="brand" href="index.html"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span><small>Capital · Paper desk</small></a>
+    <a class="brand" href="index.html"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span><small>Paper trading desk</small></a>
     <button class="mh" id="menuHide" type="button">← Hide menu</button>
     <nav class="nav" id="nav" aria-label="Desk">
       <button type="button" data-v="term"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h5"/><path d="m12 17 3-4 2.5 2L21 10"/></svg><span>Watchlist</span></button>
@@ -360,7 +355,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <span class="tag dot" id="feed">Prices: checking…</span>
       <button class="btn sm solid" id="kiteBtn" type="button" hidden>Connect Zerodha</button>
     </div>
-    <p class="note">Paper trading only. Prices are live from Zerodha, and crypto from Delta Exchange, but no order is ever sent to either.</p>
+    <p class="note">Paper trading only. Prices come live from Zerodha and Delta Exchange, but no orders are sent to them.</p>
 
     <!-- TERMINAL -->
     <section id="v-term" data-w="list">
@@ -524,7 +519,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div class="ch"><h2>Add your own strategy</h2><span class="mute" style="font-size:13px">Only you can see it, until the admin adds it for everyone</span></div>
         <form class="pad cu" id="cuForm">
           <label>Describe it in your own words<textarea id="cuText" maxlength="2000" rows="4" placeholder="e.g. On 5 minute candles, buy when the 9 EMA crosses above the 21 EMA and RSI is above 55. Do the opposite for sell. Stop loss 1%, target 2 times the risk. No new trade after 2:30 PM, close everything at 3:15 PM."></textarea></label>
-          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. Type it, or press Speak and say it in Hindi or English: it is written here in English and turned into rules. You check the rules before anything is saved.</p>
+          <p class="mute" style="font-size:13px">Say when to buy or sell, the stop loss, the target and any time limits. Type it, or press Speak and say it in Hindi or English. You can check the rules before you save them.</p>
           <p class="mute" id="cuHeard" style="font-size:13px" hidden></p>
           <p class="err" id="cuErr" aria-live="polite" hidden></p>
           <div class="cu-b"><button class="btn" id="cuMic" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button><button class="btn solid" id="cuRead" type="submit">Read my strategy</button></div>
@@ -947,7 +942,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return /ETF|BEES|\bFUND\b|\bAMC\b|AMC -/.test(r.s + " " + r.n) ? "ETF" : "Stock";
   }
   const FULL = { GOLDM: "Gold Mini", GOLDPETAL: "Gold Petal", GOLDGUINEA: "Gold Guinea", GOLDTEN: "Gold Ten", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", CRUDEOIL: "Crude Oil", CRUDEOILM: "Crude Oil Mini", NATURALGAS: "Natural Gas", NATGASMINI: "Natural Gas Mini" };
-  const aboutOf = (r) => (r.t === "PERP" ? `${r.n} · Delta Exchange · 1 lot = ${r.coin}` : r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n} · expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City · price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? ` · 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? " · BSE" : "");
+  const aboutOf = (r) => (r.t === "PERP" ? `${r.n}, Delta Exchange, 1 lot = ${r.coin}` : r.exp ? `${(r.ex === "MCX" && FULL[r.n]) || r.n}, expires ${dayOf(r.exp)} ${r.exp.slice(0, 4)}` : r.n && r.n !== r.s ? r.n : { NSE: "National Stock Exchange", BSE: "Bombay Stock Exchange", NSEIX: "NSE IX, GIFT City, price and chart only" }[r.ex] || r.ex) + (r.lot > 1 ? `, 1 lot = ${r.lot}` : "") + (r.ex === "BSE" && r.t !== "INDEX" ? ", BSE" : "");
   // Lower comes first: main indices and exact matches, then futures of exactly that name, then names that start with it
   // Spaces and word order don't matter, so "bank nifty", "banknifty" and "nifty bank" all find the same index
   function rank(r, typed) {
@@ -1036,7 +1031,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       return `<div class="wr${s === S.chartSym ? " sel" : ""}${ts.length > 12 ? " long" : ""}" data-s="${esc(s)}" tabindex="0" role="button" aria-label="${esc(ts)}" title="${esc(m.n || ts)}">
         <button type="button" class="grip" title="Drag to move" aria-label="Move ${esc(ts)}. Drag, or press the up and down arrow keys."><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></svg></button>
         <div class="w1"><div class="nm">${esc(ts)}</div><div class="px"></div></div>
-        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? " · " + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small><small class="ca"></small><b class="pc"></b></div>
+        <div class="w2"><small>${esc(ex)}<span class="cn">${m.n && m.n !== ts ? "&ensp;" + esc(m.n) : ""}</span></small><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><small class="cg"></small><small class="ca"></small><b class="pc"></b></div>
         <div class="acts">
           ${viewOnly(s) ? "" : `<button type="button" class="ab b" data-a="BUY" title="Buy">B</button>
           <button type="button" class="ab s" data-a="SELL" title="Sell">S</button>`}
@@ -1227,11 +1222,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const total = { up: up.length, dn: dn.length }, full = { up, dn }; up = up.slice(0, mv.n.up); dn = dn.slice(0, mv.n.dn);
     const k = [...up, ...dn].map((x) => sparks[x.s]).find((x) => x && x.day), day = old ? old.day : k ? k.day : "", live = !old && !shut && !(k && k.day < istDay() && !k.shut && new Date(k.at + 198e5).getUTCHours() >= 10);
     if (!old && day && mv.saved !== mv.at + day) mv.saved = mv.at + day, localStorage.setItem("ta_mvlast", JSON.stringify({ day, ...full }));
-    $("mvAt").textContent = live ? "Live" : "Market closed" + (day ? " · result of " + dayName(day) : "");
+    $("mvAt").textContent = live ? "Live" : "Market closed" + (day ? ", result of " + dayName(day) : "");
     const key = [...up, 0, ...dn].map((x) => x.s).join();
     if (key !== mv.key) {
       mv.key = key; mv.shown = [...up, ...dn].map((x) => x.s);
-      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>NSE${x.n ? " · " + esc(x.n) : ""}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div><button class="ab add" type="button"></button></div>`).join("") || `<div class="wl-empty">${none}</div>`;
+      const html = (l, none) => l.map((x) => `<div class="wr" data-s="${esc(x.s)}" tabindex="0" role="button" aria-label="${esc(x.s.slice(4))}, open chart"><div class="nm">${esc(x.s.slice(4))}<small>${esc(x.n || "NSE")}</small></div><svg class="sp5" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="px"></div><button class="ab add" type="button"></button></div>`).join("") || `<div class="wl-empty">${none}</div>`;
       box.up.innerHTML = html(up, "No stock is up today."); box.dn.innerHTML = html(dn, "No stock is down today.");
       $("mv").querySelectorAll(".wr").forEach((r) => sparkSeen.observe(r));
     }
@@ -1618,7 +1613,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const ex = sym.split(":")[0];
     if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA" && !m.exp) { delete S.meta[sym]; Object.assign(m, await metaFor(sym)); } // saved before the desk kept expiry dates
     ow = { sym, side, lot: m.lot || 1, exp: m.exp || null, mult: m.mult || 1, coin: m.coin };
-    $("owSym").textContent = sym.split(":")[1] + " · " + (isDelta(sym) ? "Delta Exchange" : ex); $("owProdR").dataset.no = isDelta(sym) ? 1 : "";
+    $("owSym").textContent = `${sym.split(":")[1]} (${isDelta(sym) ? "Delta Exchange" : ex})`; $("owProdR").dataset.no = isDelta(sym) ? 1 : "";
     $("owInfo").textContent = isDelta(sym) ? `1 lot = ${ow.coin}. The price is in dollars; P&L is in rupees at Delta's fixed rate of ₹85 a dollar. The trade stays open day and night until you close it.` : (m.exp ? `Expires ${dayOf(m.exp)}. ` : "") + (ex === "MCX" || ex === "CDS" ? "Zerodha gives no real lot size for this market, so P&L is for 1 unit, not a full contract." : ow.lot > 1 ? `1 lot = ${ow.lot}.` : ""); $("owInfo").hidden = !$("owInfo").textContent;
     $("owQty").value = ow.lot; $("owQty").step = ow.lot; $("owQty").min = ow.lot;
     $("owLotTxt").textContent = isDelta(sym) ? "(lots)" : ow.lot > 1 ? `(lot ${ow.lot})` : ""; ["owLimit", "owSl", "owTgt"].forEach((id) => ($(id).step = isDelta(sym) ? "any" : "0.05"));
@@ -1770,7 +1765,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v, txt) => { $(id).textContent = txt ?? signed(v); $(id).className = cls(v); };
     put("kOpen", open, unknown && !open ? "–" : undefined); put("kBook", s.booked); put("kTot", s.booked + open); put("kDay", s.bookedToday);
     const n = S.orders.filter((o) => o.status === "OPEN").length;
-    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b> · Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b> · Paper capital <b>${inr(s.capital, 0)}</b>`;
+    $("tLine").innerHTML = `Live trades <b>${n}</b>, P&amp;L <b class="${cls(open)}">${signed(open)}</b>&emsp;Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b>&emsp;Paper capital <b>${inr(s.capital, 0)}</b>`;
     $("hTot").textContent = inr(s.capital + s.booked + open); // phones: paper capital with all profit and loss
     $("hSub").innerHTML = `<span>Live trades (${n}) <b class="${cls(open)}">${signed(open)}</b></span><span>Closed today <b class="${cls(s.bookedToday)}">${signed(s.bookedToday)}</b></span>`;
     $("kWin").textContent = s.winRate == null ? "–" : s.winRate + "%";
@@ -1787,7 +1782,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   function groupTrades(list) {
     const m = new Map(); list.forEach((o) => { const k = pairKey(o); if (!m.has(k)) m.set(k, []); m.get(k).push(o); }); return [...m];
   }
-  const groupHtml = (k, on, sub, right, body) => { const [st, base] = k.split("|"); return `<div class="tg" data-g="${esc(k)}"><button class="tgh" type="button" aria-expanded="${on}"><span class="ar" aria-hidden="true">›</span><span class="wh"><b>${esc(short(base))}</b> · ${esc(stratName(st))}<small>${sub}</small></span><span class="rt">${right}</span></button>${on ? `<div class="tgb">${body()}</div>` : ""}</div>`; };
+  const groupHtml = (k, on, sub, right, body) => { const [st, base] = k.split("|"); return `<div class="tg" data-g="${esc(k)}"><button class="tgh" type="button" aria-expanded="${on}"><span class="ar" aria-hidden="true">›</span><span class="wh"><b>${esc(short(base))}</b> ${esc(stratName(st))}<small>${sub}</small></span><span class="rt">${right}</span></button>${on ? `<div class="tgb">${body()}</div>` : ""}</div>`; };
   const tOpen = new Set(), bOpen = new Set(); let tKey = ""; // the groups the user has opened
   function toggleGroup(e, set, paint) {
     const h = e.target.closest(".tgh"); if (!h) return; const k = h.parentElement.dataset.g; set.has(k) ? set.delete(k) : set.add(k); paint();
@@ -1805,7 +1800,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (!list.length) t.innerHTML = `<p class="empty">${isOpen ? "No open trades. Buy or sell on the Watchlist page, or start an algo on the Algo page." : "No pending limit orders. They fill when the price reaches your limit, even if this page is closed."}</p>`;
       else if (isOpen) t.innerHTML = groupTrades(open).map(([k, l]) => groupHtml(k, tOpen.has(k), `${plural(l.length, "open trade")} <span data-gl="${esc(l.every((o) => o.symbol === baseOf(o)) ? l[0].symbol : "")}"></span>`, `<b data-gp="${esc(k)}"></b>`, () =>
         tbl([["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["LTP", 1], ["Stop loss"], ["Target"], ["Max profit", 1], ["P&amp;L", 1], [""]], l.map((o) => ({ at: `data-id="${o.id}"`, c: [
-          `<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}${o.tf ? " · " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`,
+          `<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}${o.tf ? ", " + tfShort(o.tf) : ""}</small>`, sideTag(o), `${o.qty}${o.closed_qty ? ` <small class="mute">(${+o.closed_qty.toFixed(2)} booked)</small>` : ""}`, px(o.entry_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`,
           o.bot_id ? px(o.sl, o.symbol) : `<input class="in" data-f="sl" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.sl ?? ""}" aria-label="Stop loss">`, o.bot_id ? ["By strategy", "mute"] : `<input class="in" data-f="target" type="number" step="${isDelta(o.symbol) ? "any" : "0.05"}" value="${o.target ?? ""}" aria-label="Target">`,
           `<span data-max="${o.id}"></span>`, `<span data-pnl="${o.id}"></span>`, `<span style="display:flex;gap:4px;justify-content:flex-end">${o.bot_id ? "" : `<button class="ab" data-act="save" type="button">Save</button>`}<button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></span>`] }))))).join("");
       else t.innerHTML = `<div class="tw">${tbl([["Instrument"], ["Placed"], ["Side"], ["Qty", 1], ["Limit", 1], ["LTP", 1], ["SL", 1], ["Target", 1], ["Strategy"], [""]], pend.map((o) => ({ at: `data-id="${o.id}"`, c: [`<b>${esc(short(o.symbol))}</b> <small class="mute">${isDelta(o.symbol) ? "Crypto" : esc(o.product)}</small>`, tIST(o.created_at), sideTag(o), o.qty, px(o.limit_price, o.symbol), `<span data-ltp="${esc(o.symbol)}"></span>`, px(o.sl, o.symbol), px(o.target, o.symbol), esc(stratName(o.strategy)), `<button class="ab" data-act="cancel" type="button">Cancel</button>`] })))}</div>`;
@@ -1813,7 +1808,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (el, txt, c) => { if (el.textContent !== txt) el.textContent = txt; if (c != null && el.className !== c) el.className = c; };
     const live = Object.fromEntries(open.map((o) => [o.id, livePnl(o)])), sum = Object.fromEntries(groupTrades(open).map(([k, l]) => [k, worth(l).v]));
     t.querySelectorAll("[data-ltp]").forEach((el) => put(el, px(S.prices[el.dataset.ltp], el.dataset.ltp)));
-    t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `· LTP ${px(S.prices[el.dataset.gl], el.dataset.gl)}` : ""));
+    t.querySelectorAll("[data-gl]").forEach((el) => put(el, el.dataset.gl ? `\u2003LTP ${px(S.prices[el.dataset.gl], el.dataset.gl)}` : ""));
     t.querySelectorAll("[data-pnl]").forEach((el) => put(el, signed(live[el.dataset.pnl]), cls(live[el.dataset.pnl])));
     const byId = new Map(open.map((o) => [String(o.id), o]));
     t.querySelectorAll("[data-max]").forEach((el) => put(el, maxTxt(byId.get(el.dataset.max))));
@@ -1888,7 +1883,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const q = gwPts[i], t = $("gwTip"), box = $("gwBox"), l = $("gwX"); if (!q) return hideTip(); if (!q.o && !q.now) return hideTip(); gwAt = i;
     const put = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; t.append(e); };
     t.textContent = ""; put("b", signed(q.now ? live : q.o.pnl));
-    if (!q.now) put("div", `${short(q.o.symbol)} · ${stratName(q.o.strategy)}`);
+    if (!q.now) put("div", `${short(q.o.symbol)}, ${stratName(q.o.strategy)}`);
     put("div", q.now ? "Open trades now" : `${q.o.exit_reason || "Closed"}, ${dIST(q.o.exit_at)}`); put("div", `Total then ${signed(q.sum)}`.replace("then", q.now ? "now" : "after it"));
     l.setAttribute("x1", q.x); l.setAttribute("x2", q.x); l.setAttribute("visibility", "visible"); t.hidden = false;
     const W = box.clientWidth, w = t.offsetWidth; t.style.left = box.offsetLeft + Math.max(0, Math.min(W - w, q.x > W / 2 ? q.x - w - 12 : q.x + 12)) + "px"; t.style.top = box.offsetTop + (q.y > box.clientHeight / 2 ? 4 : box.clientHeight - t.offsetHeight - 26) + "px";
@@ -1937,15 +1932,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return [...days.values()].map((t) => {
       const sum = t.reduce((a, o) => a + o.pnl, 0);
       return `<div class="cd"><span>${new Date(t[0].exit_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" })}</span>${days.size > 1 ? `<span class="${cls(sum)}">${signed(sum)}</span>` : ""}</div>` + t.map((o) =>
-        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small class="mx">${maxPnl(o) == null ? "" : `<span>Max profit <b>${maxTxt(o)}</b></span>`}${[
-          tIST(o.exit_at), everyone && esc(o.user_name), o.symbol !== baseOf(o) && esc(short(o.symbol)), "Qty " + o.qty, o.tf && tfShort(o.tf), esc(o.exit_reason)].filter(Boolean).join(" · ")}</small></div>`).join("");
+        `<div class="ct"><div>${sideTag(o)}<span class="pr">${px(o.entry_price, o.symbol)} to ${px(o.exit_price, o.symbol)}</span><span class="pl ${cls(o.pnl)}">${signed(o.pnl)}</span></div><small class="mx">${maxPnl(o) == null ? "" : `<span>Max profit <b>${maxTxt(o)}</b></span>`}${[
+          tIST(o.exit_at), everyone && esc(o.user_name), o.symbol !== baseOf(o) && esc(short(o.symbol)), "Qty " + o.qty, o.tf && tfShort(o.tf), esc(o.exit_reason)].filter(Boolean).join(", ")}</small></div>`).join("");
     }).join("");
   }
   function renderBook() {
     const everyone = !!$("bAll").value, total = bookRows.reduce((a, o) => a + o.pnl, 0);
     $("bTable").innerHTML = (groupTrades(bookRows).map(([k, l]) => {
       const p = l.reduce((a, o) => a + o.pnl, 0), won = l.filter((o) => o.pnl > 0).length;
-      return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")} · ${won} won · last ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () => phone.matches ? tradeLines(l, everyone) :
+      return groupHtml(k, bOpen.has(k), `${plural(l.length, "trade")}, ${won} won, last ${dIST(l[0].exit_at)}`, `<b class="${cls(p)}">${signed(p)}</b>`, () => phone.matches ? tradeLines(l, everyone) :
         tbl([["Closed"], ...(everyone ? [["User"]] : []), ["Instrument"], ["Side"], ["Qty", 1], ["Entry", 1], ["Exit", 1], ["Reason"], ["Max profit", 1], ["P&amp;L", 1]], l.map((o) => ({ c: [dIST(o.exit_at), ...(everyone ? [esc(o.user_name)] : []),
           `${esc(short(o.symbol))}${o.tf ? ` <small class="mute">${tfShort(o.tf)}</small>` : ""}`, sideTag(o), o.qty, px(o.entry_price, o.symbol), px(o.exit_price, o.symbol), esc(o.exit_reason), maxTxt(o), [signed(o.pnl), cls(o.pnl)]] }))));
     }).join("") || `<p class="empty">No trades closed in this period.</p>`) + `<div class="tgt"><b>Total for this list</b><b class="${cls(total)}">${signed(total)}</b></div>`;
@@ -1981,7 +1976,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why; $("sCount").textContent = inUse.length ? String(inUse.length) : "";
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))} · ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))}, ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.entry, b.trading)}</td><td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
         <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
@@ -2084,12 +2079,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (pair) return renderPair();
     if (gTab === "open") return setRows($("gRows"), [...groups].map(([k, l]) => {
       const o = l[0], one = l.every((x) => x.symbol === o.symbol && x.side === o.side), q = l.reduce((a, x) => a + left(x), 0), inv = l.reduce((a, x) => a + x.entry_price * left(x), 0), w = worth(l);
-      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(inv / q, o.symbol)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
-        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? ` · ${esc(short(o.symbol))}` : ""}<br>Invested <i>${isDelta(o.symbol) ? inr(inv * rs(o)) : px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
+      return { k, pair: k, html: row3(one ? `${o.side === "SELL" ? "Sold" : "Qty."} <i>${+q.toFixed(2)}</i> &ensp; Avg. <i>${px(inv / q, o.symbol)}</i>` : `<i>${plural(l.length, "open trade")}</i>`,
+        esc(short(baseOf(o))), `${esc(stratName(o.strategy))}${one && o.symbol !== baseOf(o) ? `, ${esc(short(o.symbol))}` : ""}<br>Invested <i>${isDelta(o.symbol) ? inr(inv * rs(o)) : px(inv)}</i>`, tiny(w.v, pct(w.p)), money(w.v), one ? ltpOf(o.symbol) : "") };
     }), "No algo trade is open now.");
     const done = new Map(); hist.forEach((o) => { const k = pairKey(o); if (!done.has(k)) done.set(k, o); }); // newest trade first
     setRows($("gRows"), [...done].map(([k, o]) => { const s = pairStats(o.strategy, baseOf(o));
-      return { k: "h" + k, pair: k, html: row3(`<i>${plural(s.n, "trade")}</i> &nbsp;•&nbsp; Won <i>${s.w}</i>`, esc(short(baseOf(o))), esc(stratName(o.strategy)), tiny(0, `Win rate ${s.n ? Math.round((s.w / s.n) * 100) : 0}%`), money(Math.round(s.p * 100) / 100), `Last ${dIST(o.exit_at)}`) };
+      return { k: "h" + k, pair: k, html: row3(`<i>${plural(s.n, "trade")}</i> &ensp; Won <i>${s.w}</i>`, esc(short(baseOf(o))), esc(stratName(o.strategy)), tiny(0, `Win rate ${s.n ? Math.round((s.w / s.n) * 100) : 0}%`), money(Math.round(s.p * 100) / 100), `Last ${dIST(o.exit_at)}`) };
     }), "No algo trade has closed yet.");
   }
   function renderPair() {
@@ -2097,13 +2092,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v) => { $(id).textContent = signed(v); $(id).className = cls(v); };
     $("gpSym").textContent = short(pair.base); $("gpStrat").textContent = stratName(pair.st);
     put("gpTot", booked + (live || 0)); put("gpLive", live); put("gpBook", booked); $("gpWin").textContent = s.n ? `${Math.round((s.w / s.n) * 100)}% (${s.w}/${s.n})` : "–";
-    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + " · " : "") + (o.tf ? esc(tfText(o.tf)) + " · " : "");
-    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &nbsp;•&nbsp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol) + "<br>" + maxLine(o)),
+    const side = (o) => (o.side === "SELL" ? "Sold" : "Bought"), what = (o) => (o.symbol !== baseOf(o) ? esc(short(o.symbol)) + ", " : "") + (o.tf ? esc(tfText(o.tf)) + ", " : "");
+    setRows($("gpOpen"), open.map((o) => { const v = livePnl(o); return { k: "o" + o.id, id: o.id, html: row3(`${side(o)} <i>${+left(o).toFixed(2)}</i> &ensp; Avg. <i>${px(o.entry_price, o.symbol)}</i>`, `Invested ${isDelta(o.symbol) ? inr(o.entry_price * left(o) * rs(o)) : px(o.entry_price * left(o))}`, `${what(o)}${dIST(o.entry_at)}<br>Stop loss <i>${px(o.sl, o.symbol)}</i>`, tiny(v, v == null ? "" : pct((v / (o.entry_price * o.qty * rs(o))) * 100)), money(v), ltpOf(o.symbol) + "<br>" + maxLine(o)),
       acts: `<div class="ha"><button class="ab" data-act="chart" type="button">Chart</button><button class="ab s" data-act="exit" type="button">Exit</button></div>` }; }), "No trade is open now.");
     const rows = histAll ? pairRows : pairRows.slice(0, 20);
     $("gpTxt").textContent = s.n ? plural(s.n, "trade") + (pairRows.length && pairRows.length < s.n && pairRows.length >= 1000 ? `, latest ${pairRows.length} shown` : "") : "";
     $("gMoreR").hidden = histAll || pairRows.length <= 20; $("gMore").textContent = `Show all ${pairRows.length}`;
-    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &nbsp;•&nbsp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} → ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), maxLine(o)) })), "No trade has closed yet.");
+    setRows($("gpHist"), rows.map((o) => ({ k: "c" + o.id, html: row3(`${side(o)} <i>${o.qty}</i> &ensp; ${what(o)}${esc(o.exit_reason || "")}`, `${px(o.entry_price, o.symbol)} to ${px(o.exit_price, o.symbol)}`, `${dIST(o.entry_at)} to ${dIST(o.exit_at)}`, tiny(o.pnl, pct((o.pnl / (o.entry_price * o.qty * rs(o))) * 100)), money(o.pnl), maxLine(o)) })), "No trade has closed yet.");
   }
   async function loadPair() {
     const p = pair, pick = (l) => l.filter((o) => o.bot_id && o.status === "CLOSED" && pairKey(o) === p.k).sort((a, b) => b.exit_at.localeCompare(a.exit_at));
@@ -2169,7 +2164,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const ready = Array.isArray(r.strategies); // an older server does not know this address
     canRead = ready && !!r.ai; canSpeak = canRead && !!r.voice;
     if (!mic) $("cuRead").disabled = !canRead;
-    cuErr(!ready ? "This works after the new server code is in Cloudflare." : r.ai ? "" : S.me.role === "admin" ? "One step left: in Cloudflare, add a Workers AI binding named AI to your Worker." : "The admin still has to connect the AI that reads strategies.");
+    cuErr(!ready ? "This works after the new server code is in Cloudflare." : r.ai ? "" : S.me.role === "admin" ? "In Cloudflare, add a Workers AI binding named AI to your Worker." : "The admin still has to connect the AI that reads strategies.");
     const list = r.strategies || []; $("cuListCard").hidden = !list.length;
     $("cuList").innerHTML = list.map((c) => `<div class="cs" data-id="${esc(c.id)}">
       <div class="row"><b>${esc(c.name)}</b><span class="tag ${c.shared ? "g" : ""}">${c.shared ? "For everyone" : c.mine ? "Only you" : "Private"}</span>${c.mine ? "" : `<small class="mute">by ${esc(c.owner)}</small>`}</div>
@@ -2182,12 +2177,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try {
       const r = await api("/my-strategies/read", { method: "POST", body: { text } });
       if (!r.understood) {
-        $("cuOut").innerHTML = noteList("I couldn't turn this into rules:", r.problems) + `<p class="mute" style="font-size:14px">Change the text above and read it again.</p>`;
+        $("cuOut").innerHTML = noteList("These parts could not be turned into rules:", r.problems) + `<p class="mute" style="font-size:14px">Change the text above and read it again.</p>`;
       } else {
         r.unused = r.unused.filter((x) => !r.missing.some((m) => m.includes(x))); // already named above it
         draft = { ...r, text };
         const fix = r.missing.length || r.unused.length;
-        $("cuOut").innerHTML = `<h3>This is how I understood it</h3>${rulesList(r.lines)}`
+        $("cuOut").innerHTML = `<h3>Check the rules</h3>${rulesList(r.lines)}`
           + noteList("Not included, because the desk can't do it:", r.missing)
           + (r.unused.length ? noteList("Please check. These numbers from your text are in none of the rules:", r.unused) : "")
           + noteList("I assumed:", r.assumptions)
@@ -2247,7 +2242,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   async function micStop(m) {
     if (mic !== m || m.done) return;
     m.done = true; const rate = m.ctx.sampleRate; micOff(m);
-    if (m.n < rate * 0.6 || m.peak < 0.01) { micDrop(); return cuErr(m.n && m.peak < 0.01 ? "I couldn't hear anything. Check that the microphone is on, then try again." : "That was very short. Press Speak, say your strategy, then press Stop."); }
+    if (m.n < rate * 0.6 || m.peak < 0.01) { micDrop(); return cuErr(m.n && m.peak < 0.01 ? "No sound was recorded. Check that the microphone is on, then try again." : "That was very short. Press Speak, say your strategy, then press Stop."); }
     micFace("busy", "Writing it down…"); $("cuMicSay").textContent = "Writing it down.";
     try {
       const r = await api("/my-strategies/speak", { method: "POST", raw: await micWav(m, rate) });
@@ -2306,7 +2301,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     try {
       const r = await api("/admin/users"), wait = r.users.filter((u) => u.pending); r.users = r.users.filter((u) => !u.pending);
       paintWaiting(wait.length); $("uWait").hidden = !wait.length;
-      $("uWaitList").innerHTML = wait.map((u) => `<div data-id="${u.id}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ln)"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(u.name)}</b><br><small class="mute">${esc(u.email)} · asked ${new Date(u.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small></span>
+      $("uWaitList").innerHTML = wait.map((u) => `<div data-id="${u.id}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ln)"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(u.name)}</b><br><small class="mute">${esc(u.email)}, asked ${new Date(u.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small></span>
         <span style="display:flex;gap:8px"><button class="btn sm solid" data-w="ok" type="button">Approve</button><button class="btn sm" data-w="no" data-name="${esc(u.name)}" data-email="${esc(u.email)}" type="button">Reject</button></span></div>`).join("");
       $("uTable").innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="n">Paper capital</th><th class="n">Daily loss limit</th><th></th></tr></thead><tbody>` +
         r.users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "Admin" : "Trader"}</td><td><span class="tag ${u.active && !u.locked ? "g" : "r"}">${!u.active ? "Off" : u.locked ? "Locked" : "Active"}</span></td><td class="n">${inr(u.capital, 0)}</td><td class="n">${u.loss_limit ? inr(u.loss_limit, 0) : "None"}</td>
@@ -2418,6 +2413,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
 })();
 </script>
-<script src="assets/desk-fx.js?v=4"></script>
+<script src="assets/desk-fx.js?v=5"></script>
 </body>
 </html>

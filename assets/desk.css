@@ -1,6 +1,6 @@
-/* The look of the trading desk (capital.html): the homepage's black, white and gold, with its large serif.
+/* The look of the trading desk (capital.html): the homepage's black, white and serif headings, with gold for the open page and the main action.
    It sits on top of the styles in the page itself. */
-:root{--pg:#fff;--cd:#fff;--tx:#111;--mu:#5e5e5e;--ln:#e7e5e0;--soft:#faf8f4;--chip:#f3efe6;--acc:#9b7019;--up:#14824d;--down:#c63a32;--upbg:#e5f3ea;--downbg:#fbe9e7;--goldbg:#faf3e1;--btn:#111;--gold:#d4a843;--bar:68px;--serif:"DM Serif Display",Georgia,serif}
+:root{--pg:#fff;--cd:#fff;--tx:#111;--mu:#5e5e5e;--ln:#e3e3e5;--soft:#f5f5f6;--chip:#ececee;--acc:#9b7019;--up:#14824d;--down:#c63a32;--upbg:#e5f3ea;--downbg:#fbe9e7;--goldbg:#faf3e1;--btn:#111;--gold:#d4a843;--bar:68px;--serif:"DM Serif Display",Georgia,serif}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:0}h2{font-size:26px}h3{font-size:21px}
 .app{display:block}.side,.nomenu .side{position:sticky;top:0;z-index:30;height:var(--bar);display:flex;flex-direction:row;align-items:center;gap:36px;padding:0 max(28px,calc(50vw - 760px));background:#fff;border:0;border-bottom:1px solid var(--ln)}
 .brand{padding:0}.brand small,.mh,.nomenu .tbrand{display:none}.brand .tal{font-size:17px}
@@ -10,38 +10,35 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:0}h2{font-size:
 .mainc{max-width:1576px;margin:0 auto;padding:0 28px 60px}
 /* the slim black band at the top of every page */
 .top{position:relative;background:#111;color:#fff;box-shadow:0 0 0 100vmax #111;clip-path:inset(-1px -100vmax);margin:0;border-radius:0}
-.top{padding:5px 0 7px;gap:6px 16px;min-height:42px}.top .btn.sm{min-height:30px}.top h1{font-size:25px;line-height:1.05;transform-origin:0 100%}
+.top{padding:5px 0 7px;gap:6px 16px;min-height:42px}.top .btn.sm{min-height:30px}.top h1{font-size:25px;line-height:1.05}
 .top .tag{background:rgba(255,255,255,.12);color:#fff}.top .tag.g{color:#8fe0b2}.top .tag.y{color:var(--gold)}.top .tag.r{color:#ff9d92}.ses{color:#c9c5bb}.top .btn.solid{background:var(--gold);color:#111;border-color:var(--gold)}
 .strk{position:absolute;left:0;right:0;bottom:0;height:2px;background:#3a3732}.strk i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}
 .mainc>.note{background:none;color:var(--mu);margin:0;padding:10px 0 0;border-radius:0;font-size:13px;line-height:1.4}
 .mainc>section{padding-top:12px}#v-term{padding-top:0}
 .tline{margin:0;padding:3px 0 12px;font-size:15px}.tline b{color:var(--tx);font-weight:600}.tline .up{color:var(--up)}.tline .down{color:var(--down)}
-.card{border:0;border-radius:10px;background:var(--soft)}.term>.card,.cpane .card{background:#fff;border:1px solid var(--ln)}
+.btn,.toast{border-radius:6px}.card{border:0;border-radius:8px;background:var(--soft)}.term>.card,.cpane .card{background:#fff;border:1px solid var(--ln)}
 .ch{padding:18px 20px 14px}.note{background:var(--goldbg)}
 .btn:hover{border-color:#111}.btn.solid:hover{background:#2b2720}
 .seg{background:none;gap:14px;padding:0;border-radius:0}.seg button,.seg button.on{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 2px no-repeat;box-shadow:none;border-radius:0;padding:8px 0;font-size:14px;transition:background-size .35s,color .3s}.seg button.on{background-size:100% 2px}
-.wr{transition:background .25s}.wr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transform:scaleY(0);transition:transform .35s cubic-bezier(.7,0,.2,1)}.wr.sel::before{transform:none}
 #wl .wr{padding:13px 16px}.chart-h #cSym{font:400 30px/1.1 var(--serif)}.chart-h .fxn{font-size:26px}
 .ivs button[aria-pressed=true]{background:#111}
 .fxn .rd>i>b{min-width:.58em}
 .mvc h3{font:400 21px var(--serif);padding-top:16px}
-/* dashboard: the figures are black, the growth chart is light, and the lists slide up over both */
-.pf{transform-origin:50% 0;border:1px solid var(--ln)}.pf-l{--ln:#35322c;--mu:#b9b4a8;--tx:#fff;--up:#8fe0b2;--down:#ff9d92;background:#111;color:#fff}
-.pf-l{padding:18px 22px}.pf-r{padding:18px 18px 10px;background:var(--soft);--cd:var(--soft);border:0}.pf-l .fxn{display:flex;font:400 clamp(38px,3.6vw,52px)/1.15 var(--serif);letter-spacing:0}.pf .mute{color:var(--mu)}
+/* dashboard: the figures are black, the growth chart is light */
+.pf{border:1px solid var(--ln)}.pf-l{--ln:#35322c;--mu:#b9b4a8;--tx:#fff;--up:#8fe0b2;--down:#ff9d92;background:#111;color:#fff}
+.pf-l{padding:18px 22px}.pf-r{padding:18px 18px 10px;background:var(--soft);--cd:var(--soft);border:0}.pf-l .fxn{display:flex;font:600 clamp(32px,3vw,42px)/1.2 Inter,sans-serif;letter-spacing:-.02em}.pf .mute{color:var(--mu)}
 .pf-h b{font:400 22px var(--serif)}
-#v-dash>.trades{position:relative}#v-dash>.trades,.dash2>.card{background:var(--soft)}
-.kpis{background:#111;border:0;color:#fff;padding:14px 22px;--up:#8fe0b2;--down:#ff9d92;--mu:#b9b4a8;border-radius:10px}.kpis>div:first-child .fxn{font:400 44px/1.15 var(--serif)}
+#v-dash>.trades,.dash2>.card{background:var(--soft)}
+.kpis{background:#111;border:0;color:#fff;padding:14px 22px;--up:#8fe0b2;--down:#ff9d92;--mu:#b9b4a8;border-radius:10px}.kpis>div:first-child .fxn{font:600 34px/1.2 Inter,sans-serif;letter-spacing:-.02em}
 .gbar{background:#111;color:#fff;border-color:#111;--mu:#b9b4a8;--up:#8fe0b2;--down:#ff9d92}
-@media(min-width:981px){.pf{position:sticky;top:calc(var(--bar) + 12px)}#v-dash>.trades,.dash2{z-index:1;box-shadow:0 -14px 40px rgba(17,17,17,.14)}.dash2{position:relative;background:#fff;box-shadow:none}
- .term{grid-template-columns:minmax(300px,1fr) minmax(0,2.6fr);gap:20px}}
+@media(min-width:981px){.term{grid-template-columns:minmax(300px,1fr) minmax(0,2.6fr);gap:20px}}
 /* order window: a sheet that opens from the side */
 dialog#ow{border:0;border-radius:10px}.ow-h b{font:400 26px/1.1 var(--serif)}
 @media(min-width:981px){dialog#ow[open]{animation:side .5s cubic-bezier(.2,.8,.2,1)}}@keyframes side{from{transform:translateX(calc(100% + 40px))}}
 @media(max-width:980px){dialog#ow[open]{animation:rise .42s cubic-bezier(.2,.8,.2,1)}}@keyframes rise{from{transform:translateY(100%)}}
 @media(max-width:980px){.chart-on .cpane{animation:side .4s cubic-bezier(.2,.8,.2,1)}}
-#curtain{background:#111}
 /* login */
-#login{background:none}#login .card{background:#fff;border:1px solid var(--ln);box-shadow:0 24px 60px rgba(17,17,17,.12)}#login h1{font-size:32px}#login .tal{font-size:18px}
+#login{background:none}#login .card{background:#fff;border:1px solid var(--ln);box-shadow:none}#login h1{font-size:32px}#login .tal{font-size:18px}
 @media(min-width:900px){#login{justify-items:end;padding-right:6vw;min-height:100vh}}
 @media(max-width:900px) and (min-width:701px){.side{gap:14px;padding:0 14px}.nav{flex:none;order:0}.nav button{padding:0 9px}.ink::after{left:9px;right:9px}.brand .tal span{display:none}.mainc{padding:0 16px 50px}}
 @media(max-width:700px){
@@ -53,7 +50,7 @@ dialog#ow{border:0;border-radius:10px}.ow-h b{font:400 26px/1.1 var(--serif)}
  .mainc>section{padding-top:12px}#v-term{padding-top:0}h2{font-size:23px}.ch{padding:14px}
  .wview{gap:0;border-bottom:1px solid var(--ln)}.wview button{padding:10px 4px 12px;text-align:center}
  .pf-l{padding:14px 16px}.pf-r{padding:14px 10px 8px}.pf-l .fxn{font-size:40px}.kpis{padding:14px 16px}.kpis>div:first-child .fxn{font-size:38px}
- #login .card{box-shadow:0 14px 40px rgba(17,17,17,.14)}#login h1{font-size:28px}
+ #login h1{font-size:28px}
 }
 @media(max-width:700px){#login .card{border:0}#login{min-height:0}}
 .toast:not(.bad){background:var(--gold);color:#111}
@@ -78,12 +75,10 @@ html.fx #wl .px,html.fx #cPx,html.fx #kTot,html.fx #gTot{position:absolute!impor
 .ses b{font-weight:600}
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%}
 html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relative}}
-#curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:none}
-.toast{animation:tin .45s cubic-bezier(.2,1.3,.4,1)}@keyframes tin{from{transform:translate(-50%,140%)}to{transform:translateX(-50%)}}
 .tgb{animation:opn .38s cubic-bezier(.2,.8,.2,1)}@keyframes opn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-.btn,.ab{transition:transform .12s,background .2s,border-color .2s,color .2s}.btn:active,.ab:active{transform:scale(.95)}
+.btn,.ab{transition:background .2s,border-color .2s,color .2s}
 @media(max-width:700px){.ses .o{display:none}}
-@media(prefers-reduced-motion:reduce){.rd>i{transition:none}.live-ring,.toast,.tgb,dialog{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.rd>i{transition:none}.live-ring,.tgb,dialog{animation:none!important}}
 .kpis .fxn,.pf-l .fxn{color:inherit}.kpis .fxn.up,.pf-l .fxn.up{color:var(--up)}.kpis .fxn.down,.pf-l .fxn.down{color:var(--down)}
 .kpis .fxn span{display:inline-block;font-size:inherit;color:inherit}.kpis .fxn .rd b{font:inherit;line-height:inherit;overflow:visible}
 .kpis .fxn .rd b{line-height:1.25}.kpis .fxn{display:flex}
@@ -126,7 +121,7 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
  .wview{margin:0;padding:8px 14px 0;gap:20px;background:#fff;border:0;border-radius:12px 12px 0 0;display:flex}.wview button,.wview button.on{flex:none;padding:5px 0;font-size:16px}.term>.card,.card.mv{border-radius:0 0 12px 12px}.mv .ch h2{display:none}.mv .ch{padding:4px 14px 0;min-height:0;font-size:12px}
  .wl-tabs{display:flex;align-items:center;gap:12px;padding:0 14px}.wl-tabs .seg{flex:1;gap:16px}#wlEdit{display:block;min-height:36px;padding:0 0 0 8px;font-size:13px;text-decoration:none}
  .cols{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:12px;padding:4px 14px 2px;font-size:12px;color:var(--mu);text-align:right}.cols span:first-child{text-align:left}.mv .cols{grid-template-columns:minmax(0,1fr) auto 70px 34px}.wl{border:0}
- .wr{border-bottom:0}.wr::before{display:none}
+ .wr{border-bottom:0}
  #wl .wr,#wl.sortable .wr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(72px,auto) 74px;gap:0 12px;align-items:center;padding:8px 14px}#wl .w1,#wl .w2{display:contents}
  #wl .nm{grid-area:1/1;font-size:15px;font-weight:600;line-height:1.3}#wl .w2>small:first-child{grid-area:2/1;font-size:12px}#wl .cn,#wl .cg{display:none}#wl .sp5{grid-area:1/2/3/3;width:46px;height:22px}#wl .long .sp5,#wl.edit .sp5{display:none}
  #wl .fxn{grid-area:1/3;justify-self:end;font-size:15px;color:var(--tx)}#wl .ca{display:block;grid-area:2/3;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#wl :is(.ca,.w2>small:first-child){line-height:1.35}
@@ -152,3 +147,5 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
  .ow-h{padding:9px 14px}.ow-h b{font-family:Inter,sans-serif;font-weight:600}.ow-b{padding:10px 14px;gap:8px 12px}.ow-f{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
 }
 @media(max-width:380px){.pf-s,.kpis{column-gap:0}.pf-s{column-gap:14px}.pf-s span,.kpis>div:not(:first-child) span{font-size:11px}.pf-s b,.kpis>div:not(:first-child) b{font-size:12px}#wl .wr,#wl.sortable .wr{column-gap:8px}#wl .sp5{width:36px}#wl .nm,.mv .nm{font-size:14px}.mv .sp5{display:none}.mv .wr{grid-template-columns:minmax(0,1fr) auto 34px}#hSub{font-size:12px;gap:2px 10px}.ctl>button{padding:0 6px}}
+/* the strategy beside a name is lighter than the name, so it needs no dot between them */
+.tgh .wh{color:var(--mu)}.tgh .wh b{color:var(--tx);margin-right:4px}
