@@ -574,6 +574,22 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       </div>
       <p class="mute" style="font-size:13px;margin:10px 0 14px">Click a row in My algo trades to see all its trades. If you stop an algo while its trade is open, it still closes that trade, or you can exit it yourself. P&amp;L is before charges.</p>
       </div>
+      <!-- change a running algo -->
+      <dialog id="ed" aria-labelledby="edSym">
+        <form id="edForm" method="dialog" novalidate>
+          <div class="ow-h AUTO"><div><b id="edSym" tabindex="-1" style="outline:0"></b><small>Edit algo</small></div></div>
+          <div class="ow-b">
+            <label class="full">Strategy<select id="eStrat"></select></label>
+            <label>Strategy timeframe<select id="eInt"></select></label>
+            <label id="eEntR">Entry timeframe<select id="eEnt"></select></label>
+            <label class="full">Lots per trade <small id="eLotTxt"></small><input id="eLots" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
+            <p class="full note" id="eOpen" style="margin:0" hidden></p>
+            <p class="full mute" id="eWhy" style="font-size:13px"></p>
+          </div>
+          <p class="err" id="eErr" style="padding:0 18px" aria-live="polite"></p>
+          <div class="ow-f"><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" id="eCancel">Cancel</button><button type="submit" class="btn solid" id="eGo">Save changes</button></span></div>
+        </form>
+      </dialog>
       <!-- one index or stock under one strategy: all its trades -->
       <div id="gPair" hidden>
         <div class="card" style="margin-bottom:14px">
@@ -776,7 +792,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   function logout(msg) {
     grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
-    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close();
+    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close(); closeEdit();
     clearInterval(S.pollP); clearInterval(S.pollO);
     S.prices = {}; S.closes = {}; S.pxAt = 0; if (pollCtl) pollCtl.abort(); paintOld(); // the next login starts without old prices
     showLogin(msg);
@@ -1713,14 +1729,19 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     $("owWhy").textContent = `${say}${c.rules} ${c.tfNote ? "It buys and exits by itself." : "It decides buy or sell and moves its own stop loss."} The first trade comes at its next signal, not straight away.`;
     $("owH").className = "ow-h AUTO"; $("owGo").className = "btn solid"; $("owGo").textContent = "Start strategy";
   };
-  ["owEnt", "gEnt"].forEach((id) => $(id).addEventListener("change", () => { $(id).dataset.mine = "1"; }));
+  ["owEnt", "gEnt", "eEnt"].forEach((id) => $(id).addEventListener("change", () => { $(id).dataset.mine = "1"; }));
   $("owInt").onchange = $("owEnt").onchange = () => $("owStrat").onchange();
   // Used by the order window and by the Algo page
-  async function startAlgo(c, { sym, lot, exp }, { interval, entry }, lots) {
+  async function sendStart(c, { sym, lot, exp }, { interval, entry }, lots) {
     if (!Number.isInteger(lots) || lots < 1 || lots > 100) throw new Error("Lots must be a whole number from 1 to 100.");
     const [ex, ts] = sym.split(":");
-    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA") exp = ((await instruments(ex)).find((x) => x.s === ts) || {}).exp || exp; // it must close before a future expires
+    if (ex !== "NSE" && ex !== "BSE" && ex !== "DELTA") { const it = (await instruments(ex)).find((x) => x.s === ts) || {}; exp = it.exp || exp; lot = lot || it.lot; } // it must close before a future expires
+    if (!lot) throw new Error("Could not read this contract's lot size. Please try again.");
     await api("/bots/start", { method: "POST", body: { strategy: c.id, symbol: sym, interval, entry, lots, lot, expiry: exp || null } });
+  }
+  async function startAlgo(c, it, { interval, entry }, lots) {
+    await sendStart(c, it, { interval, entry }, lots);
+    const ts = it.sym.split(":")[1];
     loadBots(); toast(`${c.name} started on ${ts}, ${tfText(entry && entry !== interval ? interval + "/" + entry : interval)}. It trades at its next signal.${S.view === "algo" ? "" : " See it on the Algo page."}`);
   }
   async function startStrategy(c) {
@@ -2012,25 +2033,73 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why; $("sCount").textContent = inUse.length ? String(inUse.length) : "";
     t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))}, ${esc(tfText(b.interval))}</small>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
+      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))}, ${esc(tfText(b.interval))}</small>${!b.following && b.side !== "FLAT" ? `<small class="mute" style="display:block">Stopped. It only looks after its open trade.</small>` : ""}${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
         <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
         <td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.entry, b.trading)}</td><td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
-        <td><span style="display:flex;gap:6px;align-items:center"><input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small>
-          ${b.following ? `<button class="btn sm" data-f="lots" type="button">Save</button><button class="btn sm" data-f="off" type="button">Stop</button>` : `<button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
+        <td><span style="display:flex;gap:6px;align-items:center">${b.following ? `<span style="white-space:nowrap;margin-right:6px">${plural(b.lots, "lot")}</span><button class="btn sm" data-edit="1" type="button" aria-label="Edit ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}">Edit</button><button class="btn sm" data-f="off" type="button">Stop</button>`
+          : `<input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small><button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">No algo is running for you. Start one below.</td></tr>`) + "</tbody>";
   }
   $("sBots").addEventListener("click", async (e) => {
     if (e.target.closest("[data-again]")) return loadBots();
     if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
+    if (e.target.closest("[data-edit]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openEdit(r); return; }
     const b = e.target.closest("button[data-f]"); if (!b) return;
-    const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = Number(tr.querySelector(".lots").value);
+    const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = on ? Number(tr.querySelector(".lots").value) : 1;
     b.disabled = true;
     try {
       await api("/bots/follow", { method: "POST", body: { id: +tr.dataset.id, on, lots: on ? lots : 1 } });
-      toast(b.dataset.f === "off" ? "Stopped. It opens no new trades in your account." : `${b.dataset.f === "on" ? "Turned on" : "Saved"}: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
+      toast(b.dataset.f === "off" ? "Stopped. It opens no new trades in your account." : `Turned on: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
       await loadBots();
     } catch (err) { toast(err.message, true); }
     b.disabled = false;
+  });
+  // Edit a running algo. On the server a strategy on one instrument and timeframe is a run of its own, so a new strategy
+  // or timeframe moves this account to another run. The old one still looks after a trade it has open.
+  let ed = null; // the algo being edited
+  const closeEdit = () => { if ($("ed").open) $("ed").close(); };
+  function openEdit(b) {
+    ed = b;
+    const list = S.bots.catalog.filter((c) => fits(c, b.symbol)), c = list.find((x) => x.id === b.strategy), [a, z] = b.interval.split("/"), own = c && c.entry && b.interval === "1m";
+    $("edSym").textContent = b.symbol.split(":")[1]; $("eErr").textContent = ""; $("eLots").value = b.lots;
+    $("eStrat").innerHTML = (c ? "" : `<option value="">Pick a strategy</option>`) + list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${x.own === "mine" ? " (yours)" : ""}</option>`).join("");
+    $("eStrat").value = c ? c.id : "";
+    fillFrames("e", c); $("eInt").value = own ? "std" : a; // its own timeframes, not the strategy's usual ones
+    fillFrames("e", c); $("eEnt").value = own ? "1m" : z || a; $("eEnt").dataset.mine = "1";
+    const open = S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
+    $("eOpen").hidden = !open; $("eOpen").textContent = "A trade is open now. It keeps its size and its old rules until it closes. With a new strategy or timeframe, the edited algo can open another trade before that.";
+    renderEdit(); $("ed").showModal(); $("edSym").focus({ preventScroll: true });
+  }
+  function renderEdit() {
+    const c = S.bots.catalog.find((x) => x.id === $("eStrat").value), say = fillFrames("e", c);
+    $("eLotTxt").textContent = c && c.options ? "(option lots)" : "";
+    $("eWhy").textContent = `${say}Changes count from the next trade.`; $("eGo").disabled = !c;
+  }
+  $("eStrat").onchange = $("eInt").onchange = $("eEnt").onchange = renderEdit;
+  $("eCancel").onclick = closeEdit;
+  $("edForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("eErr").textContent = "";
+    const b = ed, c = S.bots.catalog.find((x) => x.id === $("eStrat").value), fr = framesOf("e"), lots = Number($("eLots").value); if (!c) return;
+    const iv = fr.entry && fr.entry !== fr.interval ? fr.interval + "/" + fr.entry : fr.interval, follow = (on, n) => api("/bots/follow", { method: "POST", body: { id: b.id, on, lots: n } });
+    const same = c.id === b.strategy && iv === b.interval;
+    if (!Number.isInteger(lots) || lots < 1 || lots > 100) return ($("eErr").textContent = "Lots must be a whole number from 1 to 100.");
+    if (!same && S.bots.bots.some((x) => x.following && x.id !== b.id && x.symbol === b.symbol && x.strategy === c.id && x.interval === iv)) return ($("eErr").textContent = `${c.name} already runs on ${b.symbol.split(":")[1]} with these timeframes. Edit that one, or pick something else.`);
+    $("eGo").disabled = true;
+    try {
+      if (same) await follow(true, lots);
+      else {
+        const start = () => sendStart(c, { sym: b.symbol, lot: /^(NSE|BSE|DELTA):/.test(b.symbol) ? 1 : 0, exp: b.expiry }, fr, lots);
+        let off = false;
+        try { await start(); } catch (err) { // the desk is full: this one gives up its own place first, and gets it back if that doesn't help
+          if (!/already running, which is the most/.test(err.message)) throw err;
+          await follow(false, 1); off = true;
+          try { await start(); } catch (err2) { await follow(true, b.lots); throw err2; }
+        }
+        if (!off) try { await follow(false, 1); } catch { closeEdit(); throw new Error("The new settings are running, but the old algo could not be stopped. Press Stop on it."); }
+      }
+      closeEdit(); toast(`Saved. ${b.symbol.split(":")[1]}: ${c.name}, ${tfText(iv)}, ${plural(lots, "lot")} from the next trade.`);
+    } catch (err) { if ($("ed").open) $("eErr").textContent = err.message; else toast(err.message, true); }
+    $("eGo").disabled = false; await loadBots();
   });
   // The algo form: index or stock, strategy, timeframe, lots
   let ga = null; // the instrument picked: {sym, lot, exp}
