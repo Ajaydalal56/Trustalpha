@@ -186,7 +186,7 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 @media(min-width:700px) and (max-height:500px) and (max-width:980px){ /* a phone held sideways: the buttons take two rows, the charts get the rest */
   .three .cpane .card{display:flex;flex-wrap:wrap;align-content:flex-start}.three .ctl{order:-1;flex:1 1 auto;border:0;padding:4px 8px}.three .chart-h{order:-1;flex:none;border:0;padding:4px 8px}.three :is(.ivs,.tri,.chart-f){flex:1 1 100%}.three .ivs{padding:2px 8px}.three .cback{min-height:38px}
 }
-.three .ctip{max-width:calc(100% - 12px);white-space:normal}
+.three .ctip{max-width:calc(100% - 12px);white-space:normal}.three .ctip .hint{display:none}.three .ctip:has(.hint){padding-left:5px}.three .ctip button{white-space:nowrap}
 @media(max-width:699px){.three .tri{grid-template-columns:minmax(0,1fr)}.three .pn+.pn{border-left:0;border-top:1px solid var(--ln)}.three .pn-h{flex-wrap:nowrap;gap:5px;padding:4px 8px;border-bottom:0}.pn-h small{display:none}.pn-h select{max-width:166px;min-height:34px;font-size:16px}.chart-h #cEx{display:none}#triBtn{min-height:30px;padding:0 9px}.three .chart-h{padding:6px 8px}}
 #pk .wl-search{padding:0 18px 18px}#pk h2{padding:16px 18px 10px;outline:0;display:flex;justify-content:space-between;align-items:center}#pk .res{position:static;margin-top:8px;box-shadow:none;max-height:min(320px,40vh)}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
@@ -419,7 +419,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             <div class="ctl">
               <button type="button" id="zOut" aria-label="Zoom out" disabled>−</button><button type="button" id="zIn" aria-label="Zoom in" disabled>+</button><button type="button" id="zFit" disabled>Reset</button>
               <button type="button" id="indBtn" aria-expanded="false" aria-controls="indBox">Indicators</button>
-              <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button>
+              <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button><button type="button" id="tF" aria-pressed="false" aria-label="Fib retracement" title="Fib retracement" disabled>Fib</button>
               <div class="indb" id="indBox" role="group" aria-label="Indicators on the chart" hidden></div>
             </div>
             <div class="tri" id="cTri"><div class="pn">
@@ -1468,7 +1468,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   let inds = (readList("ta_ind") || []).filter((k) => Object.hasOwn(INDS, k)), tool = "", drawFrame = 0;
   const PL = 10, PT = 14, PB = 26;
 
-  // Lines are kept in this browser, for each login and instrument. t: a trend line from a to b (time and price). h: a level at one price
+  // Lines are kept in this browser, for each login and instrument. t: a trend line from a to b (time and price). h: a level at one price.
+  // f: a Fib retracement of the move from a to b: 0% at its end, 100% at its start
+  const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], TOOLS = { t: "tT", h: "tH", f: "tF" };
+  const fibAt = (m, r) => m.b.p + (m.a.p - m.b.p) * r;
   const drawKey = () => String((S.me && S.me.id) || 0);
   const drawn = () => { const all = readList("ta_draw") || {}, mine = all[drawKey()] || {}; return Array.isArray(mine[P.sym]) ? mine[P.sym] : []; };
   const loadMarks = () => { const k = drawKey() + P.sym; if (k !== P.marksOf) { P.marksOf = k; P.marks = drawn(); P.sel = P.newMark = null; } };
@@ -1512,6 +1515,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const side = innerWidth >= 700, top = $("cTri").getBoundingClientRect().top + $("cPane").scrollTop, room = innerHeight - top - $("cBack").offsetHeight;
     return Math.floor(side ? Math.max(160 + 60 * strips, room - P.head.offsetHeight) : Math.max(112 + 56 * strips, room / 3 - P.head.offsetHeight - 1));
   }
+  // The levels run from the start of the move to the right-hand edge. Names sit left of them when there is room, otherwise at the edge
+  function fibLevels(m, x1, x2, xr, Y) {
+    const x0 = Math.max(PL, Math.min(x1, x2)), out = x0 - PL > 112, placed = [], g1 = Y(fibAt(m, 0.382)), g2 = Y(fibAt(m, 0.618)); if (x0 >= xr) return "";
+    let h = `<rect x="${x0}" y="${Math.min(g1, g2)}" width="${xr - x0}" height="${Math.abs(g1 - g2)}" fill="var(--gold)" fill-opacity=".16"/>`, names = "";
+    FIBS.forEach((f) => { const y = Y(fibAt(m, f)); h += `<line class="fib" x1="${x0}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--tx)" stroke-opacity=".6"/>`; });
+    [0, 1, 0.618, 0.5, 0.382, 0.236, 0.786].forEach((f) => { // the main levels keep their names when the levels are close together
+      const y = Y(fibAt(m, f)); if (placed.some((v) => Math.abs(v - y) < 12)) return; placed.push(y);
+      names += `<text class="key" x="${out ? x0 - 6 : xr - 4}" y="${out ? y + 4 : y - 3}" text-anchor="end" fill="var(--tx)">${+(f * 100).toFixed(1)}% ${px(fibAt(m, f), P.sym)}</text>`;
+    });
+    return h + names;
+  }
   function drawPane(still) {
     const box = P.box, no = panes.indexOf(P); loadMarks();
     const under = inds.filter((k) => INDS[k][2]), page = small.matches && chartOn(); // indicators with a strip of their own
@@ -1519,7 +1533,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const all = P.candles, { W, PR, T, n, cw, left, fit, most, off } = chartSpan(), i0 = Math.max(0, Math.floor(left)), i1 = Math.min(T, Math.ceil(left + n)), cs = all.slice(i0, i1);
     if (still) box.dataset.still = "1"; else delete box.dataset.still; // tells desk-fx.js that a hand is moving the chart
     if (P === main) $("cSrc").textContent = P.src;
-    if (P === lead) { $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !off); $("tT").disabled = $("tH").disabled = !T; }
+    if (P === lead) { $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !off); Object.values(TOOLS).forEach((id) => ($(id).disabled = !T)); }
     if (!cs.length) { P.geo = null; paintTip(); if (!P.src && !P.note) return; box.innerHTML = `<div class="chart-empty">${P.note ? P.note : canPrice(P.sym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
     const lines = S.orders.filter((o) => o.symbol === P.sym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
@@ -1592,7 +1606,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     svg += `<g clip-path="url(#cClip${no})">`;
     mine.forEach((m) => {
       const on = m === P.sel || m === P.newMark, [x1, y1, x2, y2] = markXY(m);
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--tx)" stroke-width="${on ? 2.25 : 1.5}" stroke-linecap="round"/>`;
+      if (m.k === "f") svg += fibLevels(m, x1, x2, xr, Y);
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--tx)" stroke-width="${on ? 2.25 : m.k === "f" ? 1 : 1.5}"${m.k === "f" ? ' stroke-dasharray="2 5"' : ""} stroke-linecap="round"/>`;
       if (on) svg += m.k === "h" ? dot((PL + xr) / 2, y1) : dot(x1, y1) + dot(x2, y2);
       if (m.k === "h" && inside(y1)) tags += `<rect x="${xr + 2}" y="${y1 - 9}" width="${PR - 4}" height="18" rx="4" fill="var(--tx)"/><text x="${xr + 6}" y="${y1 + 4}" font-size="11" fill="var(--cd)">${px(m.p, P.sym)}</text>`;
     });
@@ -1624,25 +1639,26 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     for (const v of [k.o, k.h, k.l, k.c]) { const d = Math.abs(P.geo.Y(v) - q.y); if (d < best) { best = d; p = v; } }
     return { t: k.t, p };
   }
-  function touched(q, m, near) { // "a" or "b": an end, "all": the line itself
+  function touched(q, m, near, grab) { // "a" or "b": an end, "all": the line itself. A Fib can be picked by any of its levels, but not dragged by them
     const [x1, y1, x2, y2] = markXY(m);
     if (m.k === "h") return Math.abs(q.y - y1) < near && q.x <= P.geo.xr ? "all" : "";
     if (Math.hypot(q.x - x1, q.y - y1) < near + 4) return "a"; if (Math.hypot(q.x - x2, q.y - y2) < near + 4) return "b";
+    if (m.k === "f" && !grab && q.x >= Math.min(x1, x2) && q.x <= P.geo.xr && FIBS.some((f) => Math.abs(P.geo.Y(fibAt(m, f)) - q.y) < near)) return "all";
     const dx = x2 - x1, dy = y2 - y1, k = Math.min(1, Math.max(0, ((q.x - x1) * dx + (q.y - y1) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(q.x - x1 - k * dx, q.y - y1 - k * dy) < near ? "all" : "";
   }
-  function setTool(t) { tool = t; P.newMark = null; if (t) P.sel = null; $("tT").setAttribute("aria-pressed", t === "t"); $("tH").setAttribute("aria-pressed", t === "h"); if (P.sym) drawChart(true); }
+  function setTool(t) { tool = t; P.newMark = null; if (t) P.sel = null; Object.entries(TOOLS).forEach(([k, id]) => $(id).setAttribute("aria-pressed", t === k)); if (P.sym) drawChart(true); }
   function removeMark(every) { P.marks = every ? [] : P.marks.filter((m) => m !== P.sel); P.sel = null; saveMarks(); drawChart(true); }
   function paintTip() {
-    const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + (P.marks.length > 1) : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
+    const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + P.sel.k + P.marks.length : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
     if (tip.dataset.w === what) return; tip.dataset.w = what; tip.hidden = !what;
-    tip.innerHTML = tool ? `<span>${tool === "t" ? "Drag on the chart to draw a line" : "Tap a price to put a level there"}</span><button type="button" data-a="stop">Cancel</button>`
-      : P.sel ? `<span>Drag to move</span><button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
+    tip.innerHTML = tool ? `<span>${{ t: "Drag on the chart to draw a line", h: "Tap a price to put a level there", f: "Drag from the start of a move to its end" }[tool]}</span><button type="button" data-a="stop">Cancel</button>`
+      : P.sel ? `<span class="hint">${P.sel.k === "f" ? "Drag the ends" : "Drag to move"}</span><button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
   }
   $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
   function finishDraft() {
     const d = P.newMark; P.newMark = null; tool = "";
-    if (d.k === "h" || d.a.t !== d.b.t || d.a.p !== d.b.p) { if (P.marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { P.marks.push(d); P.sel = d; saveMarks(); } }
+    if (d.k === "h" || d.a.p !== d.b.p || (d.k === "t" && d.a.t !== d.b.t)) { if (P.marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { P.marks.push(d); P.sel = d; saveMarks(); } }
     setTool("");
   }
   const pinchOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 }; };
@@ -1655,16 +1671,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const q = spot(e), near = e.pointerType === "mouse" ? 6 : 14; fingers.set(e.pointerId, q); cbox.setPointerCapture(e.pointerId);
     if (fingers.size === 2) { if (P.newMark) P.newMark = null; if (hand && hand.do === "edit") saveMarks(); hand = { do: "pinch", ...pinchOf() }; return; }
     if (tool === "h") { P.newMark = { k: "h", p: place(q).p }; hand = { do: "draw", q }; }
-    else if (tool) { const p = place(q); if (P.newMark) { P.newMark.b = p; hand = { do: "draw", q, second: true }; } else { P.newMark = { k: "t", a: p, b: p }; hand = { do: "draw", q }; } }
+    else if (tool) { const p = place(q); if (P.newMark) { P.newMark.b = p; hand = { do: "draw", q, second: true }; } else { P.newMark = { k: tool, a: p, b: p }; hand = { do: "draw", q }; } }
     else {
-      const part = P.sel && touched(q, P.sel, near);
+      const part = P.sel && touched(q, P.sel, near, true);
       hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(P.sel)) } : { do: "pan", q, off: view.off, cw: P.geo.cw, near, cy: e.clientY, top: e.pointerType === "touch" && chartOn() ? $("cPane").scrollTop : null };
     }
     if (hand.do === "draw") redrawSoon();
   });
   cbox.addEventListener("pointermove", (e) => {
     if (!P.geo || me !== lead) return; const q = spot(e);
-    if (!fingers.has(e.pointerId)) { if (P.newMark && tool === "t") { P.newMark.b = place(q); redrawSoon(); } return; } // between the two clicks of a line
+    if (!fingers.has(e.pointerId)) { if (P.newMark && tool && tool !== "h") { P.newMark.b = place(q); redrawSoon(); } return; } // between the two clicks of a line
     fingers.set(e.pointerId, q); if (!hand) return;
     if (hand.do === "pinch") { if (fingers.size < 2) return; const p = pinchOf(); pan((p.x - hand.x) / P.geo.cw); zoom(p.d / hand.d, p.x); hand.d = p.d; hand.x = p.x; return; }
     if (Math.hypot(q.x - hand.q.x, q.y - hand.q.y) > 6) hand.moved = true;
@@ -1712,7 +1728,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   });
   $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4); $("zFit").onclick = resetZoom;
-  $("tT").onclick = () => setTool(tool === "t" ? "" : "t"); $("tH").onclick = () => setTool(tool === "h" ? "" : "h");
+  Object.entries(TOOLS).forEach(([k, id]) => ($(id).onclick = () => setTool(tool === k ? "" : k)));
 
   // The list of indicators
   function paintInds() { $("indBtn").textContent = inds.length ? `Indicators (${inds.length})` : "Indicators"; }
