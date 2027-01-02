@@ -29,19 +29,19 @@
   watch($("wl"), () => $("wl").querySelectorAll(".px").forEach(mirror), { childList: true, subtree: true });
 
   // ---------- Charts: drawn from left to right when opened, then a live dot on the newest price ----------
-  let fresh = true, lastY = null;
-  watch($("chartBox"), () => {
-    const box = $("chartBox"), svg = box.querySelector("svg"); if (!svg) { fresh = true; lastY = null; return; }
-    const line = svg.querySelector(".nowline"), bar = svg.querySelector(".newest"); if (!line) { lastY = null; return; } // the newest price is out of sight
+  const boxes = [...document.querySelectorAll(".cbox")], state = boxes.map(() => ({ fresh: true, lastY: null })), again = () => state.forEach((s) => (s.fresh = true)); // one chart, or three side by side
+  boxes.forEach((box, n) => watch(box, () => {
+    const me = state[n], svg = box.querySelector("svg"); if (!svg) { me.fresh = true; me.lastY = null; return; }
+    const line = svg.querySelector(".nowline"), bar = svg.querySelector(".newest"); if (!line) { me.lastY = null; return; } // the newest price is out of sight
     const still = box.dataset.still, y = +line.getAttribute("y1"), x2 = +line.getAttribute("x2"), col = line.dataset.c, x = bar && +bar.getAttribute("x") + +bar.getAttribute("width") / 2;
     line.setAttribute("stroke-opacity", ".5"); line.setAttribute("stroke-dasharray", "2 4");
     const dot = bar && x < x2 ? (still ? "" : `<circle class="live-ring" cx="${x}" cy="${y}" r="4" fill="${col}"/>`) + `<circle cx="${x}" cy="${y}" r="3.5" fill="${col}" stroke="var(--cd)" stroke-width="1.5"/>` : "";
-    svg.insertAdjacentHTML("beforeend", `<g class="now">${dot}<rect x="${x2 + 2}" y="${y - 10}" width="92" height="20" rx="3" fill="${col}"/><text x="${x2 + 8}" y="${y + 4}" font-size="12" font-weight="600" fill="var(--cd)">${$("cPx").textContent}</text></g>`);
-    if (fresh) { fresh = false; go(box, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], 900); }
-    else if (!still && lastY != null && Math.abs(lastY - y) < 60) go(svg.querySelector(".now"), [{ transform: `translateY(${lastY - y}px)` }, { transform: "none" }], 350, { easing: "ease-out" });
-    lastY = y;
-  }, { childList: true });
-  $("ivs").addEventListener("click", () => (fresh = true));
+    svg.insertAdjacentHTML("beforeend", `<g class="now">${dot}<rect x="${x2 + 2}" y="${y - 10}" width="${Math.max(60, box.clientWidth - x2 - 4)}" height="20" rx="3" fill="${col}"/><text x="${x2 + 8}" y="${y + 4}" font-size="12" font-weight="600" fill="var(--cd)">${line.dataset.p}</text></g>`);
+    if (me.fresh) { me.fresh = false; go(box, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], 900); }
+    else if (!still && me.lastY != null && Math.abs(me.lastY - y) < 60) go(svg.querySelector(".now"), [{ transform: `translateY(${me.lastY - y}px)` }, { transform: "none" }], 350, { easing: "ease-out" });
+    me.lastY = y;
+  }, { childList: true }));
+  $("ivs").addEventListener("click", again);
   let grown = false;
   watch($("gwBox"), () => { if (grown || !$("gwBox").querySelector("svg") || $("v-dash").hidden) return; grown = true; go($("gwBox"), [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 -20px 0 0)" }], 1300); }, { childList: true });
 
@@ -73,7 +73,7 @@
 
   // ---------- Going from one page to another ----------
   const VIEWS = ["term", "algo", "dash", "strat", "admin"]; let at = "";
-  function turn(v) { at = v; mark(); grown = false; if (v === "term") fresh = true; }
+  function turn(v) { at = v; mark(); grown = false; if (v === "term") again(); }
   const seen = new MutationObserver(() => { const v = VIEWS.find((k) => !$("v-" + k).hidden); if (!$("app").hidden && v !== at) turn(v); });
   [...nav.querySelectorAll("button"), $("navAdmin")].forEach((b) => seen.observe(b, { attributes: true, attributeFilter: ["aria-current"] }));
 
