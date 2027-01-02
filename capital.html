@@ -172,8 +172,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .ctl{position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--ln)}
 .ctl>button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:8px;min-height:32px;min-width:34px;padding:0 10px;font:500 13px "Anek Latin",sans-serif;cursor:pointer;white-space:nowrap}
 .ctl>button:disabled{color:var(--mu);opacity:.5;cursor:default}.ctl>button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btntx)}#zIn,#zOut{font-size:18px;line-height:1}#zFit{margin-right:8px}#tT{margin-left:8px}
-.indb{position:absolute;left:12px;top:calc(100% + 4px);z-index:6;width:max-content;max-width:calc(100% - 24px);padding:6px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 8px 28px rgba(0,0,0,.14)}
-.indb label{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;font-size:14px;cursor:pointer}.indb label:hover{background:var(--soft)}.indb input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.indb i{width:14px;height:3px;border-radius:2px;flex:none}
+.indb{overflow-y:auto;overscroll-behavior:contain;position:absolute;left:12px;top:calc(100% + 4px);z-index:6;width:max-content;max-width:calc(100% - 24px);padding:6px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.indb label{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;font-size:14px;cursor:pointer}.indb button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border:0;border-bottom:1px solid var(--ln);margin-bottom:4px;background:none;color:var(--tx);font:500 14px "Anek Latin",sans-serif;cursor:pointer}.indb button:disabled{opacity:.5;cursor:default}.indb button[aria-pressed=true]{background:var(--btn);color:var(--btntx);border-radius:7px}.indb button:hover:enabled:not([aria-pressed=true]),.indb label:hover{background:var(--soft)}.indb input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.indb i{width:14px;height:3px;border-radius:2px;flex:none}
 .ind-n{position:absolute;left:12px;top:1px;display:flex;flex-wrap:wrap;gap:0 10px;pointer-events:none}.ind-n div{display:flex;align-items:center;gap:6px;height:20px;border-radius:5px;background:rgba(255,255,255,.8);font:500 11px "Anek Latin",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.ind-n .strip{position:absolute;left:0}
 .ind-n button{position:relative;pointer-events:auto;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:none;color:var(--mu);cursor:pointer}.ind-n button::after{content:"";position:absolute;inset:-3px -6px}.ind-n svg{width:13px;height:13px}@media(hover:hover){.ind-n button:hover{background:var(--soft);color:var(--down)}}
 .ctip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:10px;background:var(--btn);color:var(--btntx);font-size:13px;white-space:nowrap;pointer-events:none}
@@ -424,8 +424,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             <div class="ctl">
               <button type="button" id="zOut" aria-label="Zoom out" disabled>−</button><button type="button" id="zIn" aria-label="Zoom in" disabled>+</button><button type="button" id="zFit" disabled>Reset</button>
               <button type="button" id="indBtn" aria-expanded="false" aria-controls="indBox">Indicators</button>
-              <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button><button type="button" id="tF" aria-pressed="false" aria-label="Fib retracement" title="Fib retracement" disabled>Fib</button>
-              <div class="indb" id="indBox" role="group" aria-label="Indicators on the chart" hidden></div>
+              <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button>
+              <div class="indb" id="indBox" role="group" aria-label="Indicators on the chart" hidden><button type="button" id="tF" aria-pressed="false" disabled><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3h14M2 7h14M2 11h14M2 15h14"/></svg>Fib retracement</button></div>
             </div>
             <div class="tri" id="cTri"><div class="pn">
               <div class="cwrap">
@@ -1751,7 +1751,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   });
   $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4); $("zFit").onclick = resetZoom;
-  Object.entries(TOOLS).forEach(([k, id]) => ($(id).onclick = () => setTool(tool === k ? "" : k)));
+  Object.entries(TOOLS).forEach(([k, id]) => ($(id).onclick = () => { openInds(false); setTool(tool === k ? "" : k); }));
 
   // The window with the Fib levels. Every change shows on the chart straight away
   function paintFibs() {
@@ -1775,12 +1775,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // The list of indicators
   function paintInds() { $("indBtn").textContent = inds.length ? `Indicators (${inds.length})` : "Indicators"; }
-  $("indBox").innerHTML = Object.entries(INDS).map(([k, d]) => `<label><input type="checkbox" value="${k}"${inds.includes(k) ? " checked" : ""}><i style="background:${d[1]}"></i>${d[0]}</label>`).join("");
+  $("indBox").insertAdjacentHTML("beforeend", Object.entries(INDS).map(([k, d]) => `<label><input type="checkbox" value="${k}"${inds.includes(k) ? " checked" : ""}><i style="background:${d[1]}"></i>${d[0]}</label>`).join(""));
   $("cTri").addEventListener("click", (e) => {
     const b = e.target.closest(".ind-n button"); if (!b) return; const k = b.parentElement.dataset.k;
     inds = inds.filter((x) => x !== k); localStorage.setItem("ta_ind", JSON.stringify(inds)); $("indBox").querySelector(`[value="${k}"]`).checked = false; paintInds(); drawChart(true);
   });
-  const openInds = (on) => { $("indBox").hidden = !on; $("indBtn").setAttribute("aria-expanded", on); };
+  const openInds = (on) => { $("indBox").hidden = !on; $("indBtn").setAttribute("aria-expanded", on); if (on) $("indBox").style.maxHeight = chartOn() ? Math.max(150, innerHeight - $("cBack").offsetHeight - $("indBox").getBoundingClientRect().top - 6) + "px" : ""; }; // on a short phone the list scrolls
   $("indBtn").onclick = () => openInds($("indBox").hidden);
   $("indBox").addEventListener("change", () => { inds = [...$("indBox").querySelectorAll("input:checked")].map((x) => x.value); localStorage.setItem("ta_ind", JSON.stringify(inds)); paintInds(); if (S.chartSym) drawChart(true); });
   document.addEventListener("pointerdown", (e) => { if (!$("indBox").hidden && !e.target.closest("#indBox,#indBtn")) openInds(false); });
