@@ -136,7 +136,7 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
  .kpis{gap:0}.kpis>div:first-child{border:0;padding:0 0 10px}.kpis>div:first-child>span:not(.fxn){padding:0 4px}.kpis>div:not(:first-child){background:var(--w);padding:3px 14px}.kpis>div:nth-child(2){border-radius:8px 0 0 0}.kpis>div:nth-child(3){border-radius:0 12px 0 0}.kpis>div:nth-child(4){border-radius:0 0 0 12px}.kpis>div:nth-child(5){border-radius:0 0 12px 0}.kpis>div:nth-child(-n+3):not(:first-child){padding-top:10px}.kpis>div:nth-child(n+4){padding-bottom:10px}
  .kpis>div:not(:first-child),.pf-s>div:not(.wide-only){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px}.kpis>div:not(:first-child) b,.pf-s b{font-size:13px}
  /* lists */
- table.cards tr{gap:6px 10px;padding:10px 14px}#sBots tr{grid-template-columns:repeat(3,minmax(0,1fr))}#sBots td:first-child .lnk{min-height:0;padding:2px 0;color:var(--tx);font-weight:600;text-decoration:none}table.cards td{font-size:13px}table.cards td[data-l]:not([data-l=""])::before{font-size:11px}
+ table.cards tr{gap:6px 10px;padding:10px 14px}table.cards td{font-size:13px}table.cards td[data-l]:not([data-l=""])::before{font-size:11px}
  .tg,.hr{border-color:var(--ln)}.tgh{padding:9px 14px;gap:10px;line-height:1.35}.tgh .rt{font-weight:600}.tgh small,.hb small{font-size:12px}.ct{padding:7px 14px}.ct small{margin-top:2px;font-size:12px}.cd{padding:8px 14px 0}.tgt{padding:10px 14px}
  .hb{padding:9px 14px;gap:2px}.hb b{font-size:15px;font-weight:600}.ha{padding:0 14px 9px}.gsum div{padding:7px 14px}.gback{min-height:42px;padding:0 14px}
  #sTable td,#sTable th{padding:7px 14px;font-size:13px}#sTable td small{white-space:nowrap}#v-strat>.card:first-child .ch h2{flex:1 1 100%}#v-strat>.card:first-child .ch select{flex:1}#sTable th{text-transform:none;letter-spacing:0;font-size:12px}#sTable .sg td{background:none;font-weight:600}#sTable .sub{color:var(--mu);padding-left:26px}#sTable td.up,#sTable td.down{font-weight:600}#sTable .sg .lnk{display:inline;margin:0 0 0 8px;padding:8px 0}
@@ -157,3 +157,17 @@ html.fx #login{z-index:1}@media(min-width:701px){html.fx #login{position:relativ
 /* login: one sheet of paper, the market inside the letters */
 #login .card{border-radius:8px}#login h1{font-size:30px;letter-spacing:-.025em}
 @media(max-width:700px){#login .card{border:1px solid var(--ln);background:var(--w)}#login h1{font-size:27px}}
+
+/* ---------- Algo page: running algos. One short row each; a tap opens the details under it ---------- */
+.rah{margin:0}.rah button,.rab{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);text-align:left;cursor:pointer}
+.rah button{padding:16px 20px;font:inherit;letter-spacing:inherit}.rah small{margin-left:auto;font:400 14px "Anek Latin",sans-serif;font-stretch:100%;letter-spacing:0;color:var(--mu)}
+.chv{flex:none;width:16px;height:16px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s cubic-bezier(.2,.8,.2,1)}[aria-expanded=true]>.chv{transform:rotate(180deg)}
+.xp{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility .28s}.xp.on{grid-template-rows:1fr;visibility:inherit}
+.xp>div{min-height:0;min-width:0;overflow:hidden;opacity:0;transition:opacity .2s}.xp.on>div{opacity:1}
+.ra{border-top:1px solid var(--ln)}.ra0{margin:0;padding:22px 20px;text-align:center;color:var(--mu);border-top:1px solid var(--ln)}
+.rab{padding:12px 20px;font:14px/1.4 "Anek Latin",sans-serif;font-variant-numeric:tabular-nums}.rab *{pointer-events:none}@media(hover:hover){.rab:hover,.rah button:hover{background:var(--soft)}}.rah button:focus-visible,.rab:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
+.rab .wh{flex:1;min-width:0;overflow-wrap:anywhere}.rab .l1{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}.rab b{font-size:16px;font-weight:600}.rab .tag{padding:4px 8px}.rab small{display:block;font-size:13px;color:var(--mu)}.rab small.down,.rab b.down{color:var(--down)}.rab b.up{color:var(--up)}.rab .rt{flex:none;text-align:right;white-space:nowrap}
+.rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 14px;padding:4px 20px 0;font-size:14px;font-variant-numeric:tabular-nums}.rad small{display:block;font-size:12px;color:var(--mu)}.rad .up{color:var(--up)}.rad .down{color:var(--down)}
+.raa{display:flex;align-items:center;gap:8px;padding:12px 20px 16px}.raa label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}.raa .lots{width:60px;min-height:34px;padding:2px 8px}
+@media(max-width:700px){.rah button{padding:12px 14px;min-height:44px}.rab{padding:9px 14px;gap:10px}.rab b{font-size:15px}.rab small{font-size:12px}.rad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:2px 14px 0;font-size:13px}.raa{padding:10px 14px 12px}.raa .btn{flex:1;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.xp,.xp>div,.chv{transition:none}}
