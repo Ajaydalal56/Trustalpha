@@ -167,8 +167,8 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .chart-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
 .chart-h b{font-size:17px}.chart-h .px{font:600 17px "Anek Latin",sans-serif;font-variant-numeric:tabular-nums}
 .chart-h .sp{margin-left:auto;display:flex;gap:8px}
-#chart{display:block;width:100%;pointer-events:none}#chart .key{font:500 11px "Anek Latin",sans-serif;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--cd);stroke-width:3px;stroke-linejoin:round}
-.cwrap{position:relative}#chartBox{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px;cursor:grab}#chartBox:active{cursor:grabbing}#chartBox.busy,.chart-on #chartBox{touch-action:none}#chartBox.pen{cursor:crosshair}
+.csvg{display:block;width:100%;pointer-events:none}.csvg .key{font:500 11px "Anek Latin",sans-serif;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--cd);stroke-width:3px;stroke-linejoin:round}
+.cwrap{position:relative}.cbox{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px;cursor:grab}.cbox:active{cursor:grabbing}.cbox.busy,.chart-on .cbox{touch-action:none}.cbox.pen{cursor:crosshair}
 .ctl{position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--ln)}
 .ctl>button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:8px;min-height:32px;min-width:34px;padding:0 10px;font:500 13px "Anek Latin",sans-serif;cursor:pointer;white-space:nowrap}
 .ctl>button:disabled{color:var(--mu);opacity:.5;cursor:default}.ctl>button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btntx)}#zIn,#zOut{font-size:18px;line-height:1}#zFit{margin-right:8px}#tT{margin-left:8px}
@@ -176,6 +176,19 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .indb label{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;font-size:14px;cursor:pointer}.indb label:hover{background:var(--soft)}.indb input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.indb i{width:14px;height:3px;border-radius:2px;flex:none}
 .ctip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:10px;background:var(--btn);color:var(--btntx);font-size:13px;white-space:nowrap;pointer-events:none}
 .ctip button{pointer-events:auto;border:0;border-radius:7px;min-height:32px;padding:0 10px;background:rgba(255,255,255,.18);color:inherit;font:500 13px "Anek Latin",sans-serif;cursor:pointer}
+/* three charts: side by side on a computer or a phone held sideways, one under the other on a phone held upright */
+.pn{min-width:0}.pn-h,.pn:nth-child(n+2){display:none}#triBtn{margin-left:auto}#triBtn+.sp{margin-left:0}
+.three .term{grid-template-columns:minmax(0,1fr)}.three .term>.card,.three #cView,.three .chart-h>:not(#cExp,#triBtn){display:none!important}
+.three .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.three .pn{display:block}.three .pn+.pn{border-left:1px solid var(--ln)}
+.three .pn-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}
+.pn-h b{font-size:15px;overflow-wrap:anywhere}.pn-h span{font-weight:600;font-size:15px;white-space:nowrap}.pn-h small{font-weight:400;font-size:12px}.pn-h i{flex:1}.pn-h select{width:auto;min-height:32px;padding:2px 26px 2px 8px;background-position:right 7px center;font:600 14px "Anek Latin",sans-serif}#cExp{width:auto;min-height:34px;padding:2px 30px 2px 10px}.pn-h .ab{height:32px}
+.pn{container-type:inline-size}@container(max-width:400px){.pn-h small{display:none}.pn-h{gap:4px!important}.pn-h .ab{min-width:31px;padding:0 7px}}@container(max-width:300px){.pn-h i{flex:1 1 100%}.pn-h b,.pn-h span{line-height:32px}}
+@media(min-width:700px) and (max-height:500px) and (max-width:980px){ /* a phone held sideways: the buttons take two rows, the charts get the rest */
+  .three .cpane .card{display:flex;flex-wrap:wrap;align-content:flex-start}.three .ctl{order:-1;flex:1 1 auto;border:0;padding:4px 8px}.three .chart-h{order:-1;flex:none;border:0;padding:4px 8px}.three :is(.ivs,.tri,.chart-f){flex:1 1 100%}.three .ivs{padding:2px 8px}.three .cback{min-height:38px}
+}
+.three .ctip{max-width:calc(100% - 12px);white-space:normal}
+@media(max-width:699px){.three .tri{grid-template-columns:minmax(0,1fr)}.three .pn+.pn{border-left:0;border-top:1px solid var(--ln)}.three .pn-h{flex-wrap:nowrap;gap:5px;padding:4px 8px;border-bottom:0}.pn-h small{display:none}.pn-h select{max-width:166px;min-height:34px;font-size:16px}.chart-h #cEx{display:none}#triBtn{min-height:30px;padding:0 9px}.three .chart-h{padding:6px 8px}}
+#pk .wl-search{padding:0 18px 18px}#pk h2{padding:16px 18px 10px;outline:0;display:flex;justify-content:space-between;align-items:center}#pk .res{position:static;margin-top:8px;box-shadow:none;max-height:min(320px,40vh)}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -259,7 +272,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .acti time{color:var(--mu);font-variant-numeric:tabular-nums}
 /* old prices: one line at the top, and faded figures */
 .oldp{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;padding:8px 14px;border-radius:8px;background:#8f2a24;color:#fff;font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none}
-.oldpx :is(.wr :is(.px,.fxn,.cg,.pc,.ca,.sp5),.chart-h :is(.px,.fxn,#cChg),#chartBox,.hero :is(b,p),.tline,.gbar :is(b,#gAccPct),#v-dash>*,#v-algo :is(.kpis,.card,.holds),#owLtp){opacity:.4}
+.oldpx :is(.wr :is(.px,.fxn,.cg,.pc,.ca,.sp5),.chart-h :is(.px,.fxn,#cChg),.cbox,.pn-h span,.hero :is(b,p),.tline,.gbar :is(b,#gAccPct),#v-dash>*,#v-algo :is(.kpis,.card,.holds),#owLtp){opacity:.4}
 @media(max-width:700px){.oldp{top:auto;bottom:calc(66px + env(safe-area-inset-bottom))}:has(#v-algo:not([hidden]))>.oldp{bottom:calc(116px + env(safe-area-inset-bottom))}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btntx);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
 .toast.bad{background:var(--down)}
@@ -394,6 +407,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             <div class="chart-h">
               <div><b id="cSym">Chart</b> <small class="mute" id="cEx"></small></div>
               <span class="px" id="cPx"></span><small id="cChg"></small>
+              <select id="cExp" aria-label="Expiry of the call and put" hidden></select>
+              <button class="btn sm" id="triBtn" type="button" disabled>3 charts</button>
               <div class="sp">
                 <button class="btn sm buy" id="cBuy" type="button" disabled>Buy</button>
                 <button class="btn sm sell" id="cSell" type="button" disabled>Sell</button>
@@ -407,10 +422,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
               <button type="button" id="tT" aria-pressed="false" disabled>Draw line</button><button type="button" id="tH" aria-pressed="false" disabled>Level</button>
               <div class="indb" id="indBox" role="group" aria-label="Indicators on the chart" hidden></div>
             </div>
-            <div class="cwrap">
-              <div id="chartBox" tabindex="0" role="group" aria-label="Chart. Plus and minus zoom, the left and right arrows move, 0 resets"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
-              <div class="ctip" id="cTip" hidden></div>
-            </div>
+            <div class="tri" id="cTri"><div class="pn">
+              <div class="cwrap">
+                <div class="cbox" id="chartBox" tabindex="0" role="group" aria-label="Chart. Plus and minus zoom, the left and right arrows move, 0 resets"><div class="chart-empty">Pick an instrument from your watchlist to see its chart.</div></div>
+                <div class="ctip" id="cTip" hidden></div>
+              </div>
+            </div></div>
             <div class="chart-f" id="chartF" hidden>
               <span id="cSrc"></span>
               <span class="lg"><i style="color:var(--acc)"></i>Entry</span>
@@ -419,6 +436,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
             </div>
           </div>
         </div>
+
+        <!-- Another instrument for one of the three charts -->
+        <dialog id="pk" aria-labelledby="pkT">
+          <h2 id="pkT" tabindex="-1"><span>Change this chart</span><button class="btn sm" id="pkX" type="button">Close</button></h2>
+          <div class="wl-search"><div class="row">
+            <select id="pkEx" aria-label="Market"></select><input id="pkQ" placeholder="e.g. NIFTY, RELIANCE" autocomplete="off" aria-label="Search instruments">
+          </div><div class="res" id="pkRes" hidden></div></div>
+        </dialog>
 
         <!-- ORDER WINDOW (O1-O7) -->
         <dialog id="ow" aria-labelledby="owSym">
@@ -698,7 +723,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
     prices: {}, closes: {}, pxAt: 0, feed: "off", connected: false, delta: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
-    orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null, candles: [], chartSrc: "",
+    orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null,
     inst: {}, // exchange -> parsed instrument list
   };
 
@@ -748,7 +773,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
   async function showLogin(msg) {
-    document.documentElement.classList.remove("chart-on"); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
+    document.documentElement.classList.remove("chart-on"); setTri(false); if ($("pk").open) $("pk").close(); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
     resetMode = signMode = false; lgSay(""); paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
@@ -896,7 +921,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   function wanted() {
     const set = new Set(["NSE:NIFTY 50", ...S.lists[S.li].symbols]); // Nifty always, so the feed status is real
     S.orders.forEach((o) => (o.status === "OPEN" || o.status === "PENDING") && set.add(o.symbol));
-    if (S.chartSym) set.add(S.chartSym);
+    panes.forEach((p) => p.sym && set.add(p.sym));
     if (S.view === "term") {
       mv.shown.forEach((x) => set.add(x));
       if (moversDue()) mv.all.forEach((x) => set.add(x.s)); // last, so a long watchlist never pushes out the user's own items
@@ -965,11 +990,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (ex === "NSEIX") return (S.inst.NSEIX = [{ s: "GIFT NIFTY", q: "GIFTNIFTY", n: "GIFT NIFTY", lot: 1, tok: "291849", exp: "", t: "INDEX", ex }]);
     const csv = await api("/instruments?exchange=" + ex, { text: true });
     const lines = csv.split("\n"), head = lines[0].trim().split(","), ix = (k) => head.indexOf(k);
-    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment"), iMul = ix("mult"), iCon = ix("contract"), iUnit = ix("unit"); // the last three: crypto only
+    const iTok = ix("instrument_token"), iSym = ix("tradingsymbol"), iName = ix("name"), iLot = ix("lot_size"), iExp = ix("expiry"), iType = ix("instrument_type"), iSeg = ix("segment"), iK = ix("strike"), iMul = ix("mult"), iCon = ix("contract"), iUnit = ix("unit"); // the last three: crypto only
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const c = lines[i].split(","); if (c.length < head.length) continue;
-      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex, ...(iMul < 0 ? {} : { mult: Number(c[iMul]), coin: `${Number(c[iCon]).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${c[iUnit]}` }) });
+      out.push({ s: c[iSym], q: c[iSym].replace(/ /g, ""), n: (c[iName] || "").replace(/"/g, "").trim(), lot: Math.max(1, Number(c[iLot]) || 1), tok: c[iTok], exp: c[iExp], t: c[iSeg] === "INDICES" ? "INDEX" : c[iType], ex, ...(+c[iK] > 0 && { k: +c[iK] }), ...(iMul < 0 ? {} : { mult: Number(c[iMul]), coin: `${Number(c[iCon]).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${c[iUnit]}` }) });
     }
     return (S.inst[ex] = out);
   }
@@ -1321,13 +1346,35 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Chart (C1-C4) ----------------
   // Zerodha's name, button text, minutes in one candle
   const IVS = [["minute", "1 min", 1, "1m"], ["5minute", "5 min", 5, "5m"], ["15minute", "15 min", 15, "15m"], ["30minute", "30 min", 30, "30m"], ["60minute", "1 hour", 60, "1h"], ["4hour", "4 hour", 240, "4h"], ["6hour", "6 hour", 360, "6h"], ["day", "1 day", undefined, "1D"], ["week", "1 week", undefined, "1W"], ["month", "1 month", undefined, "1M"]];
-  let iv = IVS.find((x) => x[0] === localStorage.getItem("ta_iv")) || IVS[0], chartAt = 0, chartNote = "";
+  let iv = IVS.find((x) => x[0] === localStorage.getItem("ta_iv")) || IVS[0], chartAt = 0;
+  // One chart, or three next to each other. All of them share the interval, indicators and zoom. Each has its own instrument, candles and drawn lines.
+  // P: the chart being worked on. lead: the one last touched; the others follow its zoom and place in time.
+  const pane = (el, o) => Object.assign(o, { el, box: el.querySelector(".cbox"), candles: [], src: "", note: "", geo: null, marks: [], marksOf: "", sel: null, newMark: null, kind: "" });
+  const main = pane($("cTri").firstElementChild, { get sym() { return S.chartSym; }, set sym(v) { S.chartSym = v; } }), panes = [main];
+  for (const kind of ["CE", "PE"]) {
+    const el = document.createElement("div"); el.className = "pn"; $("cTri").append(el);
+    el.innerHTML = `<div class="cwrap"><div class="cbox" tabindex="0" role="group" aria-label="${kind === "CE" ? "Call" : "Put"} chart. Plus and minus zoom, the left and right arrows move, 0 resets"></div></div>`;
+    panes.push(Object.assign(pane(el, { sym: null }), { side: kind }));
+  }
+  panes.forEach((p) => {
+    p.head = document.createElement("div"); p.head.className = "pn-h"; p.el.prepend(p.head);
+    p.head.innerHTML = `<b></b><select aria-label="Strike" hidden></select><span></span><small></small><i></i><button class="ab" data-a="pick" type="button">Change</button><button class="ab b" data-a="BUY" type="button">B</button><button class="ab s" data-a="SELL" type="button">S</button>`;
+    p.head.addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "pick") openPick(p); else if (a && p.sym) openOrder(p.sym, a); });
+    p.head.querySelector("select").onchange = (e) => { p.k = +e.target.value; setOption(p); pollPrices(); };
+  });
+  let P = main, lead = main, tri = null; // tri: the options that fit the first chart, while three are open
+  const on = (p, fn) => { const was = P; P = p; try { return fn(); } finally { P = was; } }, shown = () => (tri ? panes : [main]).filter((p) => p.sym);
+  function take(p) { // a hand or the keyboard goes to this chart
+    if (p === lead) return; const off = on(p, () => chartSpan().off);
+    lead.sel = lead.newMark = null; lead = P = p; view.off = off; p.box.after($("cTip")); delete $("cTip").dataset.w;
+  }
   const paintIvs = () => { $("ivs").innerHTML = IVS.map((x) => `<button type="button" data-iv="${x[0]}" aria-label="${x[1]}" aria-pressed="${x === iv}">${innerWidth <= 700 ? x[3] : x[1]}</button>`).join(""); };
   paintIvs();
   $("ivs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-iv]"); if (!b) return;
     iv = IVS.find((x) => x[0] === b.dataset.iv); localStorage.setItem("ta_iv", iv[0]); paintIvs();
-    if (S.chartSym) openChart(S.chartSym);
+    if (!S.chartSym) return;
+    view.off = 0; setTool(""); openInds(false); shown().forEach(blank); loadAll();
   });
   // When the candle holding this moment started. The server groups candles the same way.
   function candleStart(ms, ex) {
@@ -1350,7 +1397,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   let chartFrom = "term", chartY = 0;
   function closeChart() {
     if (!chartOn()) return;
-    document.documentElement.classList.remove("chart-on");
+    document.documentElement.classList.remove("chart-on"); setTri(false);
     if (chartFrom !== "term") show(chartFrom);
     scrollTo(0, chartY); // back to the same place in the list
     if (chartFrom !== "term") return;
@@ -1359,19 +1406,22 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
   addEventListener("popstate", () => {
     if (!chartOn()) return closePair(true);
-    if ($("ow").open) { $("ow").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
+    if ($("ow").open || $("pk").open) { $($("ow").open ? "ow" : "pk").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
     closeChart();
   });
   async function openChart(sym) {
-    S.chartSym = sym; S.candles = []; S.chartSrc = chartNote = ""; view.off = 0; geo = null; setTool("");
+    take(main); main.sym = sym; blank(main); view.off = 0; setTool("");
     document.querySelectorAll("#wl .wr").forEach((r) => r.classList.toggle("sel", r.dataset.s === sym));
     const [ex, ts] = sym.split(":");
     $("cSym").textContent = ts; $("cEx").textContent = { NSEIX: "NSE IX", DELTA: "Delta Exchange" }[ex] || ex; $("cBuy").disabled = $("cSell").disabled = $("cView").hidden = false; if (viewOnly(sym)) $("cBuy").disabled = $("cSell").disabled = true; else $("cView").hidden = true;
-    $("chartBox").innerHTML = `<div class="chart-empty">Loading chart…</div>`; openInds(false); $("chartF").hidden = false;
-    await loadCandles();
+    openInds(false); $("chartF").hidden = $("triBtn").disabled = false;
+    if (tri) fillSides();
+    await loadCandles(main);
   }
-  async function loadCandles() {
-    const sym = S.chartSym, want = iv, ex = sym.split(":")[0], same = () => S.chartSym === sym && iv === want;
+  function blank(p, text) { p.candles = []; p.src = p.note = ""; p.geo = null; p.box.innerHTML = `<div class="chart-empty">${text || "Loading chart…"}</div>`; }
+  async function loadAll() { for (const p of shown()) await loadCandles(p); } // one after the other: Zerodha allows only a few requests a second
+  async function loadCandles(p) {
+    const sym = p.sym, want = iv, ex = sym.split(":")[0], same = () => p.sym === sym && iv === want;
     chartAt = Date.now();
     const m = await metaFor(sym); let got = null, old = false;
     if (m.tok && canPrice(sym)) {
@@ -1382,13 +1432,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       } catch {}
     }
     if (!same()) return; // another chart was opened meanwhile
-    if (got) { S.candles = got; S.chartSrc = `${want[1]} candles from ${isDelta(sym) ? "Delta Exchange" : "Zerodha"}, then live`; }
-    else if (old) chartNote = "This interval works after the new server code is in Cloudflare. 1 min works now.";
-    else if (!S.chartSrc) S.chartSrc = "Built from live prices since you opened this chart";
+    if (got) { p.candles = got; p.src = `${want[1]} candles from ${isDelta(sym) ? "Delta Exchange" : "Zerodha"}, then live`; }
+    else if (old) p.note = "This interval works after the new server code is in Cloudflare. 1 min works now.";
+    else if (!p.src) p.src = "Built from live prices since you opened this chart";
     updateChartLive();
   }
   // Prices stop while the page is in the background, so fill the gap from Zerodha
-  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && canPrice(S.chartSym) && !document.hidden && Date.now() - chartAt > age) loadCandles(); };
+  const refreshChart = (age) => { if (S.me && S.view === "term" && S.chartSym && canPrice(S.chartSym) && !document.hidden && Date.now() - chartAt > age) loadAll(); };
   document.addEventListener("visibilitychange", () => refreshChart(3e4));
   setInterval(() => refreshChart(3e5), 3e4);
   $("cBuy").onclick = () => S.chartSym && openOrder(S.chartSym, "BUY"); // C2
@@ -1397,41 +1447,47 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const sym = S.chartSym, p = S.prices[sym], c = chg(sym);
     $("cPx").textContent = px(p, sym); $("cPx").className = "px " + (c ? cls(c.abs) : "");
     $("cChg").textContent = c ? diff(c, sym) + (isDelta(sym) ? " in 24 hours" : "") : ""; $("cChg").className = c ? cls(c.abs) : "";
-    if (p != null && S.chartSrc && !chartNote) {
-      const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = S.candles[S.candles.length - 1], shut = marketShut(ex);
+    if (tri && tri.wait) placeOptions();
+    shown().forEach((x) => on(x, tick)); drawChart();
+  }
+  function tick() {
+    const sym = P.sym, p = S.prices[sym], c = chg(sym), [b, , now, ch] = P.head.children;
+    if (tri) { b.textContent = P.kind ? "" : sym.split(":")[1]; b.hidden = !!P.kind; now.textContent = px(p, sym); now.className = ch.className = c ? cls(c.abs) : ""; ch.textContent = c ? (c.pct > 0 ? "+" : "") + c.pct.toFixed(2) + "%" : ""; }
+    if (p != null && P.src && !P.note) {
+      const ex = sym.split(":")[0], t = candleStart(Date.now(), ex), last = P.candles[P.candles.length - 1], shut = marketShut(ex);
       if (last && last.t === t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-      else if (!last || (t > last.t && !shut)) { S.candles.push({ t, o: p, h: p, l: p, c: p }); if (view.off) view.off++; } // someone looking at older candles stays there
-      if (S.candles.length > 400) S.candles.shift();
+      else if (!last || (t > last.t && !shut)) { P.candles.push({ t, o: p, h: p, l: p, c: p }); if (view.off && P === lead) view.off++; } // someone looking at older candles stays there
+      if (P.candles.length > 400) P.candles.shift();
     }
-    drawChart();
   }
   // ---------- Zoom, indicators and drawn lines ----------
   const view = { n: 0, off: 0 }; // candles on the screen (0: as many as stay readable), and how many newer ones are out of sight on the right
   const readList = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
   // name in the list, colour, and `pane` for the ones drawn below the price
   const INDS = { ma: ["Moving average 9 and 21", "#2a6fdb"], ema9: ["EMA 9", "#0e7c9b"], ema21: ["EMA 21", "#d97400"], ema50: ["EMA 50", "#8b3fc7"], ema200: ["EMA 200", "#c2185b"], bb: ["Bollinger Bands (20, 2)", "#6b7688"], st: ["SuperTrend (10, 3)", "#14824d"], rsi: ["RSI 14", "#8b3fc7", true], macd: ["MACD (12, 26, 9)", "#2a6fdb", true] };
-  let inds = (readList("ta_ind") || []).filter((k) => Object.hasOwn(INDS, k)), tool = "", newMark = null, sel = null, drawFrame = 0;
-  const PL = 10, PR = 96, PT = 14, PB = 26;
+  let inds = (readList("ta_ind") || []).filter((k) => Object.hasOwn(INDS, k)), tool = "", drawFrame = 0;
+  const PL = 10, PT = 14, PB = 26;
 
   // Lines are kept in this browser, for each login and instrument. t: a trend line from a to b (time and price). h: a level at one price
   const drawKey = () => String((S.me && S.me.id) || 0);
-  const drawn = () => { const all = readList("ta_draw") || {}, mine = all[drawKey()] || {}; return Array.isArray(mine[S.chartSym]) ? mine[S.chartSym] : []; };
-  let marks = [], marksOf = "";
-  const loadMarks = () => { const k = drawKey() + S.chartSym; if (k !== marksOf) { marksOf = k; marks = drawn(); sel = newMark = null; } };
+  const drawn = () => { const all = readList("ta_draw") || {}, mine = all[drawKey()] || {}; return Array.isArray(mine[P.sym]) ? mine[P.sym] : []; };
+  const loadMarks = () => { const k = drawKey() + P.sym; if (k !== P.marksOf) { P.marksOf = k; P.marks = drawn(); P.sel = P.newMark = null; } };
   function saveMarks() {
     const all = readList("ta_draw") || {}, mine = (all[drawKey()] = all[drawKey()] || {});
-    if (marks.length) mine[S.chartSym] = marks; else delete mine[S.chartSym];
+    if (P.marks.length) mine[P.sym] = P.marks; else delete mine[P.sym];
     try { localStorage.setItem("ta_draw", JSON.stringify(all)); } catch { toast("This browser has no room left to keep the line.", true); }
   }
 
   // Which candles are on the screen, and how wide each one is
   function chartSpan() {
-    const W = Math.max(280, $("chartBox").clientWidth || 700), plot = W - PL - PR, T = S.candles.length, fit = Math.max(30, Math.min(T, Math.floor(plot / 4)));
+    const W = Math.max(220, P.box.clientWidth || 700), PR = tri && W < 440 ? 72 : 96, plot = W - PL - PR, T = P.candles.length, fit = Math.max(30, Math.min(T, Math.floor(plot / 4)));
     const most = Math.max(30, Math.min(T, Math.floor(plot / 1.2))), n = view.n ? Math.min(most, Math.max(12, view.n)) : fit;
-    view.off = Math.min(Math.max(0, T - n), Math.max(0, view.off));
-    return { W, T, n, fit, most, cw: plot / n, left: T <= n ? 0 : T - view.off - n };
+    let off = view.off;
+    if (P !== lead && off > 0 && T && lead.candles.length) off = T - 1 - candleAt(lead.candles[Math.max(0, lead.candles.length - 1 - Math.floor(off))].t) + (off % 1); // the same moment as on the lead chart
+    off = Math.min(Math.max(0, T - n), Math.max(0, off)); if (P === lead) view.off = off;
+    return { W, PR, T, n, fit, most, off, cw: plot / n, left: T <= n ? 0 : T - off - n };
   }
-  const redrawSoon = () => { if (!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if (S.chartSym) drawChart(true); }); };
+  const redrawSoon = () => { if (!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if (P.sym) drawChart(true); }); };
   function zoom(by, x) { // x: the place that stays still. Without it, the right-hand edge does
     if (!(by > 0)) return;
     const s = chartSpan(), k = !Number.isFinite(x) ? s.n : Math.min(s.n, Math.max(0, (x - PL) / s.cw));
@@ -1442,24 +1498,30 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const resetZoom = () => { view.n = view.off = 0; redrawSoon(); };
 
   // Between a time and its candle. Lines keep times, so they stay in place when the interval changes
-  const meanGap = () => { const c = S.candles; return c.length > 1 ? (c[c.length - 1].t - c[0].t) / (c.length - 1) : 6e4; };
+  const meanGap = () => { const c = P.candles; return c.length > 1 ? (c[c.length - 1].t - c[0].t) / (c.length - 1) : 6e4; };
   function candleAt(t) {
-    const c = S.candles; if (t < c[0].t) return (t - c[0].t) / meanGap(); // older than the candles we have
+    const c = P.candles; if (t < c[0].t) return (t - c[0].t) / meanGap(); // older than the candles we have
     let a = 0, b = c.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (c[m].t <= t) a = m; else b = m - 1; }
     return a;
   }
-  const timeAt = (i) => (i < 0 ? S.candles[0].t + i * meanGap() : S.candles[Math.min(S.candles.length - 1, Math.round(i))].t);
+  const timeAt = (i) => (i < 0 ? P.candles[0].t + i * meanGap() : P.candles[Math.min(P.candles.length - 1, Math.round(i))].t);
 
-  function drawChart(still) {
-    const box = $("chartBox"); loadMarks();
+  const drawChart = (still) => shown().forEach((p) => on(p, () => drawPane(still)));
+  // Three charts share the height of the screen: a third each when they are stacked on a phone
+  function triHeight(strips) {
+    const side = innerWidth >= 700, top = $("cTri").getBoundingClientRect().top + $("cPane").scrollTop, room = innerHeight - top - $("cBack").offsetHeight;
+    return Math.floor(side ? Math.max(160 + 60 * strips, room - P.head.offsetHeight) : Math.max(112 + 56 * strips, room / 3 - P.head.offsetHeight - 1));
+  }
+  function drawPane(still) {
+    const box = P.box, no = panes.indexOf(P); loadMarks();
     const under = inds.filter((k) => INDS[k][2]), page = small.matches && chartOn(); // indicators with a strip of their own
-    const H = page ? Math.max(240 + 70 * under.length, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - $("cBack").offsetHeight - 8)) : innerWidth <= 700 ? 260 : Math.min(620, Math.max(340, innerHeight - 404)) + 90 * under.length;
-    const all = S.candles, { W, T, n, cw, left, fit, most } = chartSpan(), i0 = Math.max(0, Math.floor(left)), i1 = Math.min(T, Math.ceil(left + n)), cs = all.slice(i0, i1);
+    const H = page && tri ? triHeight(under.length) : page ? Math.max(240 + 70 * under.length, Math.floor(innerHeight - (box.getBoundingClientRect().top + $("cPane").scrollTop) - $("chartF").offsetHeight - $("cBack").offsetHeight - 8)) : innerWidth <= 700 && !tri ? 260 : Math.min(620, Math.max(340, innerHeight - 404)) + 90 * under.length;
+    const all = P.candles, { W, PR, T, n, cw, left, fit, most, off } = chartSpan(), i0 = Math.max(0, Math.floor(left)), i1 = Math.min(T, Math.ceil(left + n)), cs = all.slice(i0, i1);
     if (still) box.dataset.still = "1"; else delete box.dataset.still; // tells desk-fx.js that a hand is moving the chart
-    $("cSrc").textContent = S.chartSrc;
-    $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !view.off); $("tT").disabled = $("tH").disabled = !T;
-    if (!cs.length) { geo = null; paintTip(); if (!S.chartSrc && !chartNote) return; box.innerHTML = `<div class="chart-empty">${chartNote ? chartNote : canPrice(S.chartSym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
-    const lines = S.orders.filter((o) => o.symbol === S.chartSym && (o.status === "OPEN" || o.status === "PENDING")); // C3
+    if (P === main) $("cSrc").textContent = P.src;
+    if (P === lead) { $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !off); $("tT").disabled = $("tH").disabled = !T; }
+    if (!cs.length) { P.geo = null; paintTip(); if (!P.src && !P.note) return; box.innerHTML = `<div class="chart-empty">${P.note ? P.note : canPrice(P.sym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
+    const lines = S.orders.filter((o) => o.symbol === P.sym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
       if (o.status === "OPEN") lv.push({ y: o.entry_price, c: "var(--acc)", t: `${o.side === "BUY" ? "B" : "S"} ${o.qty}` });
@@ -1478,22 +1540,22 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     let lo = Math.min(...cs.map((x) => x.l)), hi = Math.max(...cs.map((x) => x.h));
     const room = (hi - lo) * 0.25, cLo = lo, cHi = hi; // a line far from the price may not squeeze the candles
     over.forEach((l) => { for (let i = i0; i < i1; i++) { if (l.v[i] < lo) lo = Math.max(cLo - room, l.v[i]); if (l.v[i] > hi) hi = Math.min(cHi + room, l.v[i]); } });
-    if (!view.n && !view.off) lv.forEach((l) => { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); });
+    if (!view.n && !off) lv.forEach((l) => { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); });
     if (hi === lo) { hi += 1; lo -= 1; }
     const padv = (hi - lo) * 0.06; hi += padv; lo -= padv;
     const ph = under.length ? (page ? Math.min(100, Math.max(64, Math.round(H * 0.2))) : 90) : 0, base = H - PB - ph * under.length, xr = W - PR; // base: the bottom of the price part
     const X = (i) => PL + (i - left) * cw + cw / 2, Y = (v) => PT + (hi - v) / (hi - lo) * (base - PT), inside = (y) => y >= PT - 1 && y <= base + 1;
-    geo = { W, H, X, Y, cw, left, base, xr, price: (y) => hi - (Math.min(base, Math.max(PT, y)) - PT) / (base - PT) * (hi - lo) };
+    P.geo = { W, H, X, Y, cw, left, base, xr, price: (y) => hi - (Math.min(base, Math.max(PT, y)) - PT) / (base - PT) * (hi - lo) };
 
-    let svg = `<svg id="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(S.chartSym)}"><defs><clipPath id="cClip"><rect x="${PL}" y="0" width="${xr - PL}" height="${base}"/></clipPath><clipPath id="cClipX"><rect x="${PL}" y="0" width="${xr - PL}" height="${H - PB}"/></clipPath></defs>`;
+    let svg = `<svg class="csvg" viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="Price chart for ${esc(P.sym)}"><defs><clipPath id="cClip${no}"><rect x="${PL}" y="0" width="${xr - PL}" height="${base}"/></clipPath><clipPath id="cClipX${no}"><rect x="${PL}" y="0" width="${xr - PL}" height="${H - PB}"/></clipPath></defs>`;
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
-      svg += `<line x1="${PL}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${xr + 6}" y="${y + (!k && under.length ? -4 : 4)}" font-size="11" fill="var(--mu)">${px(v, S.chartSym)}</text>`;
+      svg += `<line x1="${PL}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${xr + 6}" y="${y + (!k && under.length ? -4 : 4)}" font-size="11" fill="var(--mu)">${px(v, P.sym)}</text>`;
     }
     const f1 = (x) => x.toFixed(1), path = (v, y) => { let d = "", on = false; for (let i = Math.max(0, i0 - 1); i < Math.min(T, i1 + 1); i++) { if (isNaN(v[i])) { on = false; continue; } d += `${on ? "L" : "M"}${f1(X(i))} ${f1(y(v[i]))}`; on = true; } return d; };
     const stroke = (d, col, o = {}) => (d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${o.w || 1.5}" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>` : "");
     const bw = Math.max(1, Math.min(18, cw * 0.65));
-    svg += `<g clip-path="url(#cClip)">`;
+    svg += `<g clip-path="url(#cClip${no})">`;
     over.filter((l) => l.band).forEach((l) => { const pts = []; for (let i = Math.max(0, i0 - 1); i < Math.min(T, i1 + 1); i++) if (!isNaN(l.v[i])) pts.push(i); if (pts.length > 1) svg += `<path d="M${pts.map((i) => `${f1(X(i))} ${f1(Y(l.v[i]))}`).join("L")}L${pts.reverse().map((i) => `${f1(X(i))} ${f1(Y(l.band[i]))}`).join("L")}Z" fill="${l.col}" fill-opacity=".08"/>`; });
     cs.forEach((x, j) => {
       const i = i0 + j, up = x.c >= x.o, col = up ? "var(--up)" : "var(--down)", y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
@@ -1509,7 +1571,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       const y = m ? (v) => (top + bot) / 2 - (v / (max || 1)) * (bot - top) / 2 : (v) => bot - (v / 100) * (bot - top);
       svg += `<line x1="0" x2="${W}" y1="${top - 8}" y2="${top - 8}" stroke="var(--ln)"/>`;
       (m ? [0] : [70, 30]).forEach((v) => (svg += `<line x1="${PL}" x2="${xr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mu)" stroke-opacity=".4" stroke-dasharray="3 3"/><text x="${xr + 6}" y="${y(v) + 4}" font-size="11" fill="var(--mu)">${v}</text>`));
-      svg += `<g clip-path="url(#cClipX)">`;
+      svg += `<g clip-path="url(#cClipX${no})">`;
       if (m) for (let i = i0; i < i1; i++) if (!isNaN(m.hist[i])) svg += `<rect x="${X(i) - bw / 2}" y="${Math.min(y(0), y(m.hist[i]))}" width="${bw}" height="${Math.max(0.5, Math.abs(y(0) - y(m.hist[i])))}" fill="${m.hist[i] >= 0 ? "var(--up)" : "var(--down)"}" fill-opacity=".45"/>`;
       svg += (m ? stroke(path(m.line, y), INDS.macd[1]) + stroke(path(m.signal, y), "#d97400") : stroke(path(r, y), INDS.rsi[1])) + "</g>";
       const v = m ? m.line[i1 - 1] : r[i1 - 1], num = (x) => (isNaN(x) ? "needs more candles" : x.toFixed(Math.abs(x) < 1 && m ? 4 : 2));
@@ -1520,26 +1582,26 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     let above = 0, below = 0;
     [...lv].sort((a, b) => b.y - a.y).forEach((l) => {
       const at = Y(l.y), y = at < PT ? PT + 19 * above++ : base - 9 - 19 * below, out = inside(at) ? "" : at < PT ? "↑ " : "↓ ";
-      svg += `${out ? "" : `<line x1="${PL}" x2="${xr}" y1="${at}" y2="${at}" stroke="${l.c}" stroke-dasharray="5 4"/>`}<rect x="${xr + 2}" y="${(out ? y : at) - 9}" width="${PR - 4}" height="18" rx="4" fill="${l.c}"/><text x="${xr + 6}" y="${(out ? y : at) + 4}" font-size="11" fill="#fff">${out}${esc(l.t)} ${px(l.y, S.chartSym)}</text>`; if (out && at > PT) below++;
+      svg += `${out ? "" : `<line x1="${PL}" x2="${xr}" y1="${at}" y2="${at}" stroke="${l.c}" stroke-dasharray="5 4"/>`}<rect x="${xr + 2}" y="${(out ? y : at) - 9}" width="${PR - 4}" height="18" rx="4" fill="${l.c}"/><text x="${xr + 6}" y="${(out ? y : at) + 4}" font-size="11" fill="#fff">${out}${esc(l.t)} ${PR < 80 && l.t.length > 3 ? "" : px(l.y, P.sym)}</text>`; if (out && at > PT) below++;
     });
     const last = all[T - 1], ly = Y(last.c);
-    if (inside(ly)) svg += `<line class="nowline" data-c="${last.c >= last.o ? "var(--up)" : "var(--down)"}" x1="${PL}" x2="${xr}" y1="${ly}" y2="${ly}" stroke="var(--tx)" stroke-opacity=".25"/>`;
+    if (inside(ly)) svg += `<line class="nowline" data-p="${px(last.c, P.sym)}" data-c="${last.c >= last.o ? "var(--up)" : "var(--down)"}" x1="${PL}" x2="${xr}" y1="${ly}" y2="${ly}" stroke="var(--tx)" stroke-opacity=".25"/>`;
 
     // Drawn lines
-    const mine = newMark ? [...marks, newMark] : marks, dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--cd)" stroke="var(--tx)" stroke-width="2"/>`; let tags = "";
-    svg += `<g clip-path="url(#cClip)">`;
+    const mine = P.newMark ? [...P.marks, P.newMark] : P.marks, dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--cd)" stroke="var(--tx)" stroke-width="2"/>`; let tags = "";
+    svg += `<g clip-path="url(#cClip${no})">`;
     mine.forEach((m) => {
-      const on = m === sel || m === newMark, [x1, y1, x2, y2] = markXY(m);
+      const on = m === P.sel || m === P.newMark, [x1, y1, x2, y2] = markXY(m);
       svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--tx)" stroke-width="${on ? 2.25 : 1.5}" stroke-linecap="round"/>`;
       if (on) svg += m.k === "h" ? dot((PL + xr) / 2, y1) : dot(x1, y1) + dot(x2, y2);
-      if (m.k === "h" && inside(y1)) tags += `<rect x="${xr + 2}" y="${y1 - 9}" width="${PR - 4}" height="18" rx="4" fill="var(--tx)"/><text x="${xr + 6}" y="${y1 + 4}" font-size="11" fill="var(--cd)">${px(m.p, S.chartSym)}</text>`;
+      if (m.k === "h" && inside(y1)) tags += `<rect x="${xr + 2}" y="${y1 - 9}" width="${PR - 4}" height="18" rx="4" fill="var(--tx)"/><text x="${xr + 6}" y="${y1 + 4}" font-size="11" fill="var(--cd)">${px(m.p, P.sym)}</text>`;
     });
     svg += "</g>" + tags;
 
     // Names and values of the indicators, in as many rows as they need
     let kx = PL + 2, ky = 12;
     over.filter((l) => l.name).forEach((l) => {
-      const v = (l.last || l.v)[i1 - 1], t = `${l.name} ${isNaN(v) ? "needs more candles" : l.band ? `${px(l.band[i1 - 1], S.chartSym)} to ${px(v, S.chartSym)}` : px(v, S.chartSym)}`, w = t.length * 6.3 + 12;
+      const v = (l.last || l.v)[i1 - 1], t = `${l.name} ${isNaN(v) ? "needs more candles" : l.band ? `${px(l.band[i1 - 1], P.sym)} to ${px(v, P.sym)}` : px(v, P.sym)}`, w = t.length * 6.3 + 12;
       if (kx > PL + 2 && kx + w > xr) { kx = PL + 2; ky += 15; }
       svg += `<text class="key" x="${kx}" y="${ky}" fill="${l.key || l.col}">${t}</text>`; kx += w;
     });
@@ -1551,79 +1613,81 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     ends.forEach((j) => (svg += `<text x="${j ? Math.min(xr + 20, X(i0 + j)) : PL}" y="${H - 8}" font-size="11" fill="var(--mu)" text-anchor="${j ? "middle" : "start"}">${when(cs[j].t)}</text>`));
     box.innerHTML = svg + "</svg>"; paintTip();
   }
-  addEventListener("resize", () => S.chartSym && drawChart());
+  addEventListener("resize", () => P.sym && drawChart());
 
   // ---------- Hands on the chart: drag to move, pinch to zoom, draw and move lines ----------
-  let geo = null, hand = null; const fingers = new Map(), cbox = $("chartBox");
-  function markXY(m) { return m.k === "h" ? [PL, geo.Y(m.p), geo.xr, geo.Y(m.p)] : [geo.X(candleAt(m.a.t)), geo.Y(m.a.p), geo.X(candleAt(m.b.t)), geo.Y(m.b.p)]; }
-  const spot = (e) => { const r = cbox.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  let hand = null; const fingers = new Map();
+  function markXY(m) { return m.k === "h" ? [PL, P.geo.Y(m.p), P.geo.xr, P.geo.Y(m.p)] : [P.geo.X(candleAt(m.a.t)), P.geo.Y(m.a.p), P.geo.X(candleAt(m.b.t)), P.geo.Y(m.b.p)]; }
+  const spot = (e) => { const r = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   function place(q) { // the candle and price under the pointer. Close to a candle's open, high, low or close, it takes that price
-    const i = Math.min(S.candles.length - 1, Math.max(0, Math.round(geo.left + (q.x - PL) / geo.cw - 0.5))), k = S.candles[i]; let p = +geo.price(q.y).toPrecision(8), best = 8;
-    for (const v of [k.o, k.h, k.l, k.c]) { const d = Math.abs(geo.Y(v) - q.y); if (d < best) { best = d; p = v; } }
+    const i = Math.min(P.candles.length - 1, Math.max(0, Math.round(P.geo.left + (q.x - PL) / P.geo.cw - 0.5))), k = P.candles[i]; let p = +P.geo.price(q.y).toPrecision(8), best = 8;
+    for (const v of [k.o, k.h, k.l, k.c]) { const d = Math.abs(P.geo.Y(v) - q.y); if (d < best) { best = d; p = v; } }
     return { t: k.t, p };
   }
   function touched(q, m, near) { // "a" or "b": an end, "all": the line itself
     const [x1, y1, x2, y2] = markXY(m);
-    if (m.k === "h") return Math.abs(q.y - y1) < near && q.x <= geo.xr ? "all" : "";
+    if (m.k === "h") return Math.abs(q.y - y1) < near && q.x <= P.geo.xr ? "all" : "";
     if (Math.hypot(q.x - x1, q.y - y1) < near + 4) return "a"; if (Math.hypot(q.x - x2, q.y - y2) < near + 4) return "b";
     const dx = x2 - x1, dy = y2 - y1, k = Math.min(1, Math.max(0, ((q.x - x1) * dx + (q.y - y1) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(q.x - x1 - k * dx, q.y - y1 - k * dy) < near ? "all" : "";
   }
-  function setTool(t) { tool = t; newMark = null; if (t) sel = null; $("tT").setAttribute("aria-pressed", t === "t"); $("tH").setAttribute("aria-pressed", t === "h"); if (S.chartSym) drawChart(true); }
-  function removeMark(every) { marks = every ? [] : marks.filter((m) => m !== sel); sel = null; saveMarks(); drawChart(true); }
+  function setTool(t) { tool = t; P.newMark = null; if (t) P.sel = null; $("tT").setAttribute("aria-pressed", t === "t"); $("tH").setAttribute("aria-pressed", t === "h"); if (P.sym) drawChart(true); }
+  function removeMark(every) { P.marks = every ? [] : P.marks.filter((m) => m !== P.sel); P.sel = null; saveMarks(); drawChart(true); }
   function paintTip() {
-    const tip = $("cTip"), what = tool ? "tool" + tool : sel ? "sel" + (marks.length > 1) : ""; cbox.classList.toggle("busy", !!(tool || sel)); cbox.classList.toggle("pen", !!tool);
+    const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + (P.marks.length > 1) : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
     if (tip.dataset.w === what) return; tip.dataset.w = what; tip.hidden = !what;
     tip.innerHTML = tool ? `<span>${tool === "t" ? "Drag on the chart to draw a line" : "Tap a price to put a level there"}</span><button type="button" data-a="stop">Cancel</button>`
-      : sel ? `<span>Drag to move</span><button type="button" data-a="del">Delete</button>${marks.length > 1 ? `<button type="button" data-a="all">Delete all ${marks.length}</button>` : ""}` : "";
+      : P.sel ? `<span>Drag to move</span><button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
   }
   $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
   function finishDraft() {
-    const d = newMark; newMark = null; tool = "";
-    if (d.k === "h" || d.a.t !== d.b.t || d.a.p !== d.b.p) { if (marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { marks.push(d); sel = d; saveMarks(); } }
+    const d = P.newMark; P.newMark = null; tool = "";
+    if (d.k === "h" || d.a.t !== d.b.t || d.a.p !== d.b.p) { if (P.marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { P.marks.push(d); P.sel = d; saveMarks(); } }
     setTool("");
   }
   const pinchOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 }; };
 
+  panes.forEach((me) => { const cbox = me.box;
   cbox.addEventListener("pointerdown", (e) => {
-    if (!geo || e.button || (fingers.size > 1 && !e.isPrimary)) return;
+    if (!me.geo || e.button || (!e.isPrimary && (fingers.size > 1 || me !== lead))) return; // two fingers on two charts are not a pinch
+    take(me);
     if (e.isPrimary) { fingers.clear(); hand = null; } // a first finger: forget any whose end the browser never reported
     const q = spot(e), near = e.pointerType === "mouse" ? 6 : 14; fingers.set(e.pointerId, q); cbox.setPointerCapture(e.pointerId);
-    if (fingers.size === 2) { if (newMark) newMark = null; if (hand && hand.do === "edit") saveMarks(); hand = { do: "pinch", ...pinchOf() }; return; }
-    if (tool === "h") { newMark = { k: "h", p: place(q).p }; hand = { do: "draw", q }; }
-    else if (tool) { const p = place(q); if (newMark) { newMark.b = p; hand = { do: "draw", q, second: true }; } else { newMark = { k: "t", a: p, b: p }; hand = { do: "draw", q }; } }
+    if (fingers.size === 2) { if (P.newMark) P.newMark = null; if (hand && hand.do === "edit") saveMarks(); hand = { do: "pinch", ...pinchOf() }; return; }
+    if (tool === "h") { P.newMark = { k: "h", p: place(q).p }; hand = { do: "draw", q }; }
+    else if (tool) { const p = place(q); if (P.newMark) { P.newMark.b = p; hand = { do: "draw", q, second: true }; } else { P.newMark = { k: "t", a: p, b: p }; hand = { do: "draw", q }; } }
     else {
-      const part = sel && touched(q, sel, near);
-      hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(sel)) } : { do: "pan", q, off: view.off, cw: geo.cw, near, cy: e.clientY, top: e.pointerType === "touch" && chartOn() ? $("cPane").scrollTop : null };
+      const part = P.sel && touched(q, P.sel, near);
+      hand = part ? { do: "edit", part, q, was: JSON.parse(JSON.stringify(P.sel)) } : { do: "pan", q, off: view.off, cw: P.geo.cw, near, cy: e.clientY, top: e.pointerType === "touch" && chartOn() ? $("cPane").scrollTop : null };
     }
     if (hand.do === "draw") redrawSoon();
   });
   cbox.addEventListener("pointermove", (e) => {
-    if (!geo) return; const q = spot(e);
-    if (!fingers.has(e.pointerId)) { if (newMark && tool === "t") { newMark.b = place(q); redrawSoon(); } return; } // between the two clicks of a line
+    if (!P.geo || me !== lead) return; const q = spot(e);
+    if (!fingers.has(e.pointerId)) { if (P.newMark && tool === "t") { P.newMark.b = place(q); redrawSoon(); } return; } // between the two clicks of a line
     fingers.set(e.pointerId, q); if (!hand) return;
-    if (hand.do === "pinch") { if (fingers.size < 2) return; const p = pinchOf(); pan((p.x - hand.x) / geo.cw); zoom(p.d / hand.d, p.x); hand.d = p.d; hand.x = p.x; return; }
+    if (hand.do === "pinch") { if (fingers.size < 2) return; const p = pinchOf(); pan((p.x - hand.x) / P.geo.cw); zoom(p.d / hand.d, p.x); hand.d = p.d; hand.x = p.x; return; }
     if (Math.hypot(q.x - hand.q.x, q.y - hand.q.y) > 6) hand.moved = true;
-    if (hand.do === "draw") { if (newMark.k === "h") newMark.p = place(q).p; else newMark.b = place(q); redrawSoon(); }
+    if (hand.do === "draw") { if (P.newMark.k === "h") P.newMark.p = place(q).p; else P.newMark.b = place(q); redrawSoon(); }
     else if (!hand.moved) return;
     else if (hand.do === "pan") { view.off = hand.off + (q.x - hand.q.x) / hand.cw; chartSpan(); redrawSoon(); if (hand.top != null) $("cPane").scrollTop = hand.top + hand.cy - e.clientY; }
     else {
-      const w = hand.was, dp = geo.price(q.y) - geo.price(hand.q.y);
-      if (sel.k === "h") sel.p = place(q).p;
-      else if (hand.part !== "all") sel[hand.part] = place(q);
+      const w = hand.was, dp = P.geo.price(q.y) - P.geo.price(hand.q.y);
+      if (P.sel.k === "h") P.sel.p = place(q).p;
+      else if (hand.part !== "all") P.sel[hand.part] = place(q);
       else {
-        const ia = candleAt(w.a.t), ib = candleAt(w.b.t), by = Math.min(S.candles.length - 1 - Math.max(ia, ib), Math.round((q.x - hand.q.x) / geo.cw)), move = (p, i) => ({ t: by ? timeAt(i + by) : p.t, p: p.p + dp });
-        sel.a = move(w.a, ia); sel.b = move(w.b, ib);
+        const ia = candleAt(w.a.t), ib = candleAt(w.b.t), by = Math.min(P.candles.length - 1 - Math.max(ia, ib), Math.round((q.x - hand.q.x) / P.geo.cw)), move = (p, i) => ({ t: by ? timeAt(i + by) : p.t, p: p.p + dp });
+        P.sel.a = move(w.a, ia); P.sel.b = move(w.b, ib);
       }
       redrawSoon();
     }
   });
   function letGo(e) {
-    if (!fingers.delete(e.pointerId)) return; const h = hand, q = spot(e), gone = e.type !== "pointerup"; if (!h || h.do === "pinch") { if (!fingers.size) hand = null; return; }
+    if (me !== lead || !fingers.delete(e.pointerId)) return; const h = hand, q = spot(e), gone = e.type !== "pointerup"; if (!h || h.do === "pinch") { if (!fingers.size) hand = null; return; }
     hand = null;
-    if (h.do === "draw") { if (gone) newMark = null; else if (newMark.k === "h" || h.moved || h.second) return finishDraft(); } // a click without a drag waits for the second click
+    if (h.do === "draw") { if (gone) P.newMark = null; else if (P.newMark.k === "h" || h.moved || h.second) return finishDraft(); } // a click without a drag waits for the second click
     else if (h.do === "edit") saveMarks();
-    else if (!gone && !h.moved && geo) sel = [...marks].reverse().find((m) => touched(q, m, h.near)) || null;
+    else if (!gone && !h.moved && P.geo) P.sel = [...P.marks].reverse().find((m) => touched(q, m, h.near)) || null;
     redrawSoon();
   }
   cbox.addEventListener("pointerup", letGo); cbox.addEventListener("pointercancel", letGo);
@@ -1631,20 +1695,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   ["touchstart", "touchmove"].forEach((t) => cbox.addEventListener(t, (e) => { if (e.cancelable && (e.touches.length > 1 || tool || (hand && hand.do === "edit"))) e.preventDefault(); }, { passive: false }));
   // Trackpad and mouse: a pinch, or Ctrl or ⌘ with the wheel, zooms. Sideways moves. Up and down still scrolls the page
   cbox.addEventListener("wheel", (e) => {
-    if (!geo) return; const px1 = e.deltaMode === 1 ? 16 : 1;
+    if (!me.geo) return; take(me); const px1 = e.deltaMode === 1 ? 16 : 1;
     if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-Math.max(-25, Math.min(25, e.deltaY * px1)) * 0.02), spot(e).x); }
-    else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); pan((-e.deltaX * px1) / geo.cw); }
+    else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); pan((-e.deltaX * px1) / P.geo.cw); }
   }, { passive: false });
   // Safari reports a trackpad pinch in its own way, and not always with a place, so the pointer's last place is used then.
   // On an iPhone the fingers above already did the work
   let pinched = 1, mouseX = NaN; cbox.addEventListener("pointermove", (e) => (mouseX = spot(e).x));
   cbox.addEventListener("gesturestart", (e) => { e.preventDefault(); pinched = 1; });
   cbox.addEventListener("gestureend", (e) => e.preventDefault());
-  cbox.addEventListener("gesturechange", (e) => { e.preventDefault(); if (!geo || !e.scale || (fingers.size && matchMedia("(pointer:coarse)").matches)) return; const x = spot(e).x; zoom(e.scale / pinched, Number.isFinite(x) ? x : mouseX); pinched = e.scale; });
+  cbox.addEventListener("gesturechange", (e) => { e.preventDefault(); if (!me.geo || !e.scale || (fingers.size && matchMedia("(pointer:coarse)").matches)) return; take(me); const x = spot(e).x; zoom(e.scale / pinched, Number.isFinite(x) ? x : mouseX); pinched = e.scale; });
   cbox.addEventListener("keydown", (e) => {
-    if (!geo || e.ctrlKey || e.metaKey || e.altKey) return;
-    const act = { "+": () => zoom(1.4), "=": () => zoom(1.4), "-": () => zoom(1 / 1.4), 0: resetZoom, ArrowLeft: () => pan(chartSpan().n / 10), ArrowRight: () => pan(-chartSpan().n / 10), Delete: () => sel && removeMark(), Backspace: () => sel && removeMark() }[e.key];
+    if (!me.geo || e.ctrlKey || e.metaKey || e.altKey) return; take(me);
+    const act = { "+": () => zoom(1.4), "=": () => zoom(1.4), "-": () => zoom(1 / 1.4), 0: resetZoom, ArrowLeft: () => pan(chartSpan().n / 10), ArrowRight: () => pan(-chartSpan().n / 10), Delete: () => P.sel && removeMark(), Backspace: () => P.sel && removeMark() }[e.key];
     if (act) { e.preventDefault(); act(); }
+  });
   });
   $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4); $("zFit").onclick = resetZoom;
   $("tT").onclick = () => setTool(tool === "t" ? "" : "t"); $("tH").onclick = () => setTool(tool === "h" ? "" : "h");
@@ -1656,8 +1721,79 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("indBtn").onclick = () => openInds($("indBox").hidden);
   $("indBox").addEventListener("change", () => { inds = [...$("indBox").querySelectorAll("input:checked")].map((x) => x.value); localStorage.setItem("ta_ind", JSON.stringify(inds)); paintInds(); if (S.chartSym) drawChart(true); });
   document.addEventListener("pointerdown", (e) => { if (!$("indBox").hidden && !e.target.closest("#indBox,#indBtn")) openInds(false); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("ow").open) return; if (!$("indBox").hidden) { openInds(false); $("indBtn").focus(); } else if (tool) setTool(""); else if (sel) { sel = null; drawChart(true); } });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("ow").open || $("pk").open) return; if (!$("indBox").hidden) { openInds(false); $("indBtn").focus(); } else if (tool) setTool(""); else if (P.sel) { P.sel = null; drawChart(true); } });
   paintInds();
+
+  // ---------------- Three charts: the first one with its call and put ----------------
+  const OPT_EX = { NSE: "NFO", BSE: "NFO", NSEIX: "NFO", NFO: "NFO", BFO: "BFO", MCX: "MCX", CDS: "CDS" };
+  function setTri(go) {
+    if (go === !!tri) return; take(main); tri = go ? {} : null;
+    $("v-term").classList.toggle("three", go); $("triBtn").textContent = go ? "One chart" : "3 charts"; setTool(""); openInds(false); $("cExp").hidden = true;
+    panes.slice(1).forEach((p) => { p.sym = null; p.kind = ""; p.k = 0; blank(p); });
+    if (!S.chartSym) return;
+    if (go) { $("cPane").scrollTop = 0; fillSides(); }
+    updateChartLive();
+  }
+  $("triBtn").onclick = () => setTri(!tri);
+  // Finds the options of the instrument on the first chart. Charts the user picked by hand stay as they are
+  async function fillSides() {
+    const my = (tri = {}), sym = S.chartSym, [ex, ts] = sym.split(":"), sides = panes.slice(1).filter((p) => p.kind || !p.sym), ok = () => tri === my && S.chartSym === sym;
+    sides.forEach((p) => { p.sym = null; p.kind = ""; paintHead(p); blank(p); }); $("cExp").hidden = true;
+    let oex = ex === "BSE" && INDEX_OF[ts] ? "BFO" : OPT_EX[ex], rows = [], own = null, why = "";
+    if (oex && canPrice(sym)) try {
+      const list = await instruments(oex), it = oex === ex ? list.find((x) => x.s === ts) : null, name = it ? it.n : ex === "NSEIX" ? "NIFTY" : INDEX_OF[ts] || ts;
+      const now = new Date(Date.now() + 198e5), over = now.getUTCHours() * 60 + now.getUTCMinutes() >= ({ MCX: 1410, CDS: 750 }[oex] || 930), today = istDay(); // options that ended today are of no use tonight
+      rows = list.filter((x) => isOpt(x) && x.k && x.n === name && (over ? x.exp > today : x.exp >= today));
+      if (it && isOpt(it)) { // an option was open: it takes its own place, and the first chart shows what it is an option on
+        own = it; const index = Object.keys(INDEX_OF).find((x) => INDEX_OF[x] === name);
+        const fut = list.filter((x) => x.t === "FUT" && x.n === name && x.exp >= it.exp).sort((a, b) => a.exp.localeCompare(b.exp))[0];
+        if (ok()) { const to = oex === "MCX" || oex === "CDS" ? fut && `${oex}:${fut.s}` : `${oex === "BFO" ? "BSE" : "NSE"}:${index || name}`; if (to) { if (!rows.some((x) => x.s === own.s)) own = null; my.own = own; my.rows = rows; my.ex = oex; return swapMain(to, my); } }
+      }
+    } catch (e) { why = e.message; }
+    if (!ok()) return;
+    if (!rows.length) { sides.forEach((p) => blank(p, esc(why) || (canPrice(sym) ? `No call or put found for ${esc(ts)}. Use Change to open any other chart here.` : "Prices are disconnected. The admin needs to connect Zerodha."))); return; }
+    Object.assign(my, { rows, ex: oex }); startOptions(my);
+  }
+  function swapMain(sym, my) { tri = null; openChart(sym); tri = my; startOptions(my); } // without tri, openChart does not look for options again
+  function startOptions(my) {
+    my.exps = [...new Set(my.rows.map((x) => x.exp))].sort(); my.exp = my.own ? my.own.exp : my.exps[0]; my.wait = true;
+    $("cExp").innerHTML = my.exps.map((d) => `<option value="${d}">Expiry ${dayOf(d)} ${d.slice(0, 4)}</option>`).join(""); $("cExp").value = my.exp; $("cExp").hidden = false;
+    panes.slice(1).forEach((p) => { if (!p.sym) { p.kind = p.side; p.k = my.own ? my.own.k : 0; } });
+    updateChartLive();
+  }
+  const near = (list, v) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  function placeOptions() { // needs the price of the first chart, to know which strike is at the money
+    const last = main.candles[main.candles.length - 1], at = S.prices[S.chartSym] ?? (last && last.c); if (at == null) return;
+    tri.wait = false;
+    panes.slice(1).filter((p) => p.kind).forEach((p) => {
+      const all = tri.rows.filter((x) => x.exp === tri.exp && x.t === p.kind).map((x) => x.k).sort((a, b) => a - b); if (!all.length) { p.sym = null; return blank(p, "No options for this expiry."); }
+      const atm = near(all, at), i = all.indexOf(atm); p.k = near(all, p.k || at);
+      const some = all.filter((k, j) => Math.abs(j - i) <= 30 || k === p.k);
+      p.head.querySelector("select").innerHTML = some.map((k) => `<option value="${k}">${p.kind === "CE" ? "Call" : "Put"} ${k.toLocaleString("en-IN")}${k === atm ? " ATM" : ""}</option>`).join("");
+      setOption(p);
+    });
+    pollPrices();
+  }
+  function setOption(p) {
+    const it = tri.rows.find((x) => x.exp === tri.exp && x.t === p.kind && x.k === p.k); if (!it) return;
+    const sym = `${tri.ex}:${it.s}`; saveMeta(sym, it); p.head.querySelector("select").value = p.k; setPane(p, sym);
+  }
+  function setPane(p, sym) { if (p.sym === sym) return; if (p === lead) { setTool(""); view.off = 0; } p.sym = sym; blank(p); paintHead(p); loadCandles(p); }
+  function paintHead(p) {
+    const [b, pick, now, ch, , , buy, sell] = p.head.children; pick.hidden = !p.kind; b.hidden = !!p.kind; b.textContent = p.kind || !p.sym ? "" : p.sym.split(":")[1];
+    now.textContent = ch.textContent = ""; p.head.title = p.sym ? p.sym.split(":")[1] : ""; buy.disabled = sell.disabled = !p.sym || viewOnly(p.sym);
+  }
+  $("cExp").onchange = () => { tri.exp = $("cExp").value; tri.wait = true; updateChartLive(); };
+  // Any other instrument on one of the three
+  let pickFor = null; $("pkEx").innerHTML = $("exSel").innerHTML;
+  function openPick(p) { pickFor = p; $("pkQ").value = ""; $("pkRes").hidden = true; $("pk").showModal(); $("pkT").focus({ preventScroll: true }); } // the title, so a phone's keypad stays away
+  $("pkX").onclick = () => $("pk").close();
+  finder("pkQ", "pkEx", "pkRes", (it) => {
+    const sym = `${it.ex}:${it.s}`, p = pickFor; $("pk").close(); if (!tri || p.sym === sym) return;
+    if (panes.some((x) => x.sym === sym)) return toast("That chart is already open.", true);
+    saveMeta(sym, it); if (p === main) openChart(sym); else { p.kind = ""; setPane(p, sym); }
+    pollPrices();
+  });
 
   // ---------------- Order window (O1-O7) ----------------
   let ow = { sym: null, side: "BUY", lot: 1 };
@@ -2555,6 +2691,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   if (S.token) boot(); else showLogin();
 })();
 </script>
-<script src="assets/desk-fx.js?v=7"></script>
+<script src="assets/desk-fx.js?v=8"></script>
 </body>
 </html>
