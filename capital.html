@@ -188,7 +188,9 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 }
 .three .ctip{max-width:calc(100% - 12px);white-space:normal}.three .ctip .hint{display:none}.three .ctip:has(.hint){padding-left:5px}.three .ctip button{white-space:nowrap}
 @media(max-width:699px){.three .tri{grid-template-columns:minmax(0,1fr)}.three .pn+.pn{border-left:0;border-top:1px solid var(--ln)}.three .pn-h{flex-wrap:nowrap;gap:5px;padding:4px 8px;border-bottom:0}.pn-h small{display:none}.pn-h select{max-width:166px;min-height:34px;font-size:16px}.chart-h #cEx{display:none}#triBtn{min-height:30px;padding:0 9px}.three .chart-h{padding:6px 8px}}
-#pk .wl-search{padding:0 18px 18px}#pk h2{padding:16px 18px 10px;outline:0;display:flex;justify-content:space-between;align-items:center}#pk .res{position:static;margin-top:8px;box-shadow:none;max-height:min(320px,40vh)}
+#fb{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#fb p{padding:0 18px 8px;font-size:13px;line-height:1.45}.fb-r{display:flex;align-items:center;gap:10px;padding:3px 18px}.fb-r input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.fb-r input[type=text]{width:96px;min-height:36px;text-align:right}.fb-r .ab{margin-left:auto}.fb-b{display:flex;gap:8px;padding:10px 18px 18px}
+@media(min-width:981px){dialog#fb{width:340px;margin:auto 28px auto auto}}
+#pk .wl-search{padding:0 18px 18px}:is(#pk,#fb) h2{padding:16px 18px 10px;outline:0;display:flex;justify-content:space-between;align-items:center}#pk .res{position:static;margin-top:8px;box-shadow:none;max-height:min(320px,40vh)}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
 .chart-f{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 16px 12px}
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -443,6 +445,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
           <div class="wl-search"><div class="row">
             <select id="pkEx" aria-label="Market"></select><input id="pkQ" placeholder="e.g. NIFTY, RELIANCE" autocomplete="off" aria-label="Search instruments">
           </div><div class="res" id="pkRes" hidden></div></div>
+        </dialog>
+
+        <!-- Which Fib levels to show -->
+        <dialog id="fb" aria-labelledby="fbT">
+          <h2 id="fbT" tabindex="-1"><span>Fib levels</span><button class="btn sm" id="fbX" type="button">Done</button></h2>
+          <p class="mute">0% is the end of the move, 100% is its start. These levels are used on every Fib you draw.</p>
+          <div id="fbL"></div>
+          <div class="fb-b"><button class="btn sm" id="fbAdd" type="button">Add a level</button><button class="btn sm" id="fbStd" type="button">Standard levels</button></div>
         </dialog>
 
         <!-- ORDER WINDOW (O1-O7) -->
@@ -773,7 +783,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
   async function showLogin(msg) {
-    document.documentElement.classList.remove("chart-on"); setTri(false); if ($("pk").open) $("pk").close(); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
+    document.documentElement.classList.remove("chart-on"); setTri(false); ["pk", "fb"].forEach((d) => $(d).open && $(d).close()); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
     resetMode = signMode = false; lgSay(""); paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
@@ -1406,7 +1416,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("cBack").onclick = () => (history.state && history.state.chart ? history.back() : closeChart());
   addEventListener("popstate", () => {
     if (!chartOn()) return closePair(true);
-    if ($("ow").open || $("pk").open) { $($("ow").open ? "ow" : "pk").close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
+    const top = ["ow", "pk", "fb"].find((d) => $(d).open); if (top) { $(top).close(); history.pushState({ chart: chartFrom }, ""); return; } // back closes the order window first
     closeChart();
   });
   async function openChart(sym) {
@@ -1470,8 +1480,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // Lines are kept in this browser, for each login and instrument. t: a trend line from a to b (time and price). h: a level at one price.
   // f: a Fib retracement of the move from a to b: 0% at its end, 100% at its start
-  const FIBS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], TOOLS = { t: "tT", h: "tH", f: "tF" };
-  const fibAt = (m, r) => m.b.p + (m.a.p - m.b.p) * r;
+  const TOOLS = { t: "tT", h: "tH", f: "tF" };
+  const fibAt = (m, r) => m.b.p + (m.a.p - m.b.p) * (r / 100);
+  // The Fib levels in percent, and whether each one is shown. Kept in this browser, the same for every chart
+  const FIB_STD = [0, 23.6, 38.2, 50, 61.8, 78.6, 100, 127.2, 161.8], stdFibs = () => FIB_STD.map((v) => ({ v, on: v <= 100 })), isLevel = (v) => typeof v === "number" && Math.abs(v) <= 1000;
+  const keptFibs = readList("ta_fib"); let fibs = Array.isArray(keptFibs) ? keptFibs.filter((f) => f && isLevel(f.v)).map((f) => ({ v: f.v, on: !!f.on })) : stdFibs();
+  const fibsOn = () => [...new Set(fibs.filter((f) => f.on && f.v != null).map((f) => f.v))];
   const drawKey = () => String((S.me && S.me.id) || 0);
   const drawn = () => { const all = readList("ta_draw") || {}, mine = all[drawKey()] || {}; return Array.isArray(mine[P.sym]) ? mine[P.sym] : []; };
   const loadMarks = () => { const k = drawKey() + P.sym; if (k !== P.marksOf) { P.marksOf = k; P.marks = drawn(); P.sel = P.newMark = null; } };
@@ -1517,12 +1531,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   // The levels run from the start of the move to the right-hand edge. Names sit left of them when there is room, otherwise at the edge
   function fibLevels(m, x1, x2, xr, Y) {
-    const x0 = Math.max(PL, Math.min(x1, x2)), out = x0 - PL > 112, placed = [], g1 = Y(fibAt(m, 0.382)), g2 = Y(fibAt(m, 0.618)); if (x0 >= xr) return "";
-    let h = `<rect x="${x0}" y="${Math.min(g1, g2)}" width="${xr - x0}" height="${Math.abs(g1 - g2)}" fill="var(--gold)" fill-opacity=".16"/>`, names = "";
-    FIBS.forEach((f) => { const y = Y(fibAt(m, f)); h += `<line class="fib" x1="${x0}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--tx)" stroke-opacity=".6"/>`; });
-    [0, 1, 0.618, 0.5, 0.382, 0.236, 0.786].forEach((f) => { // the main levels keep their names when the levels are close together
+    const x0 = Math.max(PL, Math.min(x1, x2)), out = x0 - PL > 112, placed = [], on = fibsOn(), g1 = Y(fibAt(m, 38.2)), g2 = Y(fibAt(m, 61.8)); if (x0 >= xr) return "";
+    let h = on.includes(38.2) && on.includes(61.8) ? `<rect x="${x0}" y="${Math.min(g1, g2)}" width="${xr - x0}" height="${Math.abs(g1 - g2)}" fill="var(--gold)" fill-opacity=".16"/>` : "", names = "";
+    on.forEach((f) => { const y = Y(fibAt(m, f)); h += `<line class="fib" x1="${x0}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--tx)" stroke-opacity=".6"/>`; });
+    const first = [0, 100, 61.8, 50, 38.2].filter((f) => on.includes(f));
+    [...first, ...on.filter((f) => !first.includes(f))].forEach((f) => { // the main levels keep their names when the levels are close together
       const y = Y(fibAt(m, f)); if (placed.some((v) => Math.abs(v - y) < 12)) return; placed.push(y);
-      names += `<text class="key" x="${out ? x0 - 6 : xr - 4}" y="${out ? y + 4 : y - 3}" text-anchor="end" fill="var(--tx)">${+(f * 100).toFixed(1)}% ${px(fibAt(m, f), P.sym)}</text>`;
+      names += `<text class="key" x="${out ? x0 - 6 : xr - 4}" y="${out ? y + 4 : y - 3}" text-anchor="end" fill="var(--tx)">${f}% ${px(fibAt(m, f), P.sym)}</text>`;
     });
     return h + names;
   }
@@ -1643,19 +1658,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const [x1, y1, x2, y2] = markXY(m);
     if (m.k === "h") return Math.abs(q.y - y1) < near && q.x <= P.geo.xr ? "all" : "";
     if (Math.hypot(q.x - x1, q.y - y1) < near + 4) return "a"; if (Math.hypot(q.x - x2, q.y - y2) < near + 4) return "b";
-    if (m.k === "f" && !grab && q.x >= Math.min(x1, x2) && q.x <= P.geo.xr && FIBS.some((f) => Math.abs(P.geo.Y(fibAt(m, f)) - q.y) < near)) return "all";
+    if (m.k === "f" && !grab && q.x >= Math.min(x1, x2) && q.x <= P.geo.xr && fibsOn().some((f) => Math.abs(P.geo.Y(fibAt(m, f)) - q.y) < near)) return "all";
     const dx = x2 - x1, dy = y2 - y1, k = Math.min(1, Math.max(0, ((q.x - x1) * dx + (q.y - y1) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(q.x - x1 - k * dx, q.y - y1 - k * dy) < near ? "all" : "";
   }
   function setTool(t) { tool = t; P.newMark = null; if (t) P.sel = null; Object.entries(TOOLS).forEach(([k, id]) => $(id).setAttribute("aria-pressed", t === k)); if (P.sym) drawChart(true); }
   function removeMark(every) { P.marks = every ? [] : P.marks.filter((m) => m !== P.sel); P.sel = null; saveMarks(); drawChart(true); }
+  const FIB_BTN = `<button type="button" data-a="fibs">Levels</button>`;
   function paintTip() {
     const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + P.sel.k + P.marks.length : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
     if (tip.dataset.w === what) return; tip.dataset.w = what; tip.hidden = !what;
-    tip.innerHTML = tool ? `<span>${{ t: "Drag on the chart to draw a line", h: "Tap a price to put a level there", f: "Drag from the start of a move to its end" }[tool]}</span><button type="button" data-a="stop">Cancel</button>`
-      : P.sel ? `<span class="hint">${P.sel.k === "f" ? "Drag the ends" : "Drag to move"}</span><button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
+    tip.innerHTML = tool ? `<span>${{ t: "Drag on the chart to draw a line", h: "Tap a price to put a level there", f: "Drag from the start of a move to its end" }[tool]}</span>${tool === "f" ? FIB_BTN : ""}<button type="button" data-a="stop">Cancel</button>`
+      : P.sel ? `<span class="hint">${P.sel.k === "f" ? "Drag the ends" : "Drag to move"}</span>${P.sel.k === "f" ? FIB_BTN : ""}<button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
   }
-  $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
+  $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "fibs") openFibs(); else if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
   function finishDraft() {
     const d = P.newMark; P.newMark = null; tool = "";
     if (d.k === "h" || d.a.p !== d.b.p || (d.k === "t" && d.a.t !== d.b.t)) { if (P.marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { P.marks.push(d); P.sel = d; saveMarks(); } }
@@ -1730,6 +1746,26 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4); $("zFit").onclick = resetZoom;
   Object.entries(TOOLS).forEach(([k, id]) => ($(id).onclick = () => setTool(tool === k ? "" : k)));
 
+  // The window with the Fib levels. Every change shows on the chart straight away
+  function paintFibs() {
+    $("fbL").innerHTML = fibs.map((f, i) => `<div class="fb-r" data-i="${i}"><input type="checkbox" aria-label="Show this level"${f.on ? " checked" : ""}><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="Level in percent" value="${f.v ?? ""}"><span>%</span><button class="ab" type="button">Remove</button></div>`).join("");
+    $("fbAdd").disabled = fibs.length >= 20;
+  }
+  function saveFibs() { localStorage.setItem("ta_fib", JSON.stringify(fibs.filter((f) => f.v != null))); if (P.sym) drawChart(true); }
+  function openFibs() { fibs = fibs.filter((f) => f.v != null).sort((a, b) => a.v - b.v); paintFibs(); $("fb").showModal(); $("fbT").focus({ preventScroll: true }); } // the title, so a phone's keypad stays away
+  const fibRow = (e) => { const r = e.target.closest(".fb-r"); return r && fibs[r.dataset.i]; };
+  $("fbL").addEventListener("change", (e) => {
+    const f = fibRow(e); if (!f) return; if (e.target.type === "checkbox") { f.on = e.target.checked; return saveFibs(); }
+    const text = e.target.value.replace(",", ".").replace("%", "").trim(), v = text === "" ? NaN : Math.round(Number(text) * 100) / 100;
+    if (!isLevel(v) || isNaN(v)) toast("Type a number, such as 88.6.", true); else if (fibs.some((x) => x !== f && x.v === v)) toast(`${v}% is already in the list.`, true); else { f.v = v; f.on = e.target.previousElementSibling.checked = true; saveFibs(); }
+    e.target.value = f.v ?? "";
+  });
+  $("fbL").addEventListener("click", (e) => { const f = e.target.matches(".ab") && fibRow(e); if (f) { fibs = fibs.filter((x) => x !== f); paintFibs(); saveFibs(); } });
+  $("fbL").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.type === "text") e.target.blur(); });
+  $("fbAdd").onclick = () => { fibs.push({ v: null, on: true }); paintFibs(); $("fbL").lastElementChild.querySelector("[type=text]").focus(); };
+  $("fbStd").onclick = () => { fibs = stdFibs(); paintFibs(); saveFibs(); };
+  $("fbX").onclick = () => $("fb").close();
+
   // The list of indicators
   function paintInds() { $("indBtn").textContent = inds.length ? `Indicators (${inds.length})` : "Indicators"; }
   $("indBox").innerHTML = Object.entries(INDS).map(([k, d]) => `<label><input type="checkbox" value="${k}"${inds.includes(k) ? " checked" : ""}><i style="background:${d[1]}"></i>${d[0]}</label>`).join("");
@@ -1737,7 +1773,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   $("indBtn").onclick = () => openInds($("indBox").hidden);
   $("indBox").addEventListener("change", () => { inds = [...$("indBox").querySelectorAll("input:checked")].map((x) => x.value); localStorage.setItem("ta_ind", JSON.stringify(inds)); paintInds(); if (S.chartSym) drawChart(true); });
   document.addEventListener("pointerdown", (e) => { if (!$("indBox").hidden && !e.target.closest("#indBox,#indBtn")) openInds(false); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("ow").open || $("pk").open) return; if (!$("indBox").hidden) { openInds(false); $("indBtn").focus(); } else if (tool) setTool(""); else if (P.sel) { P.sel = null; drawChart(true); } });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("ow").open || $("pk").open || $("fb").open) return; if (!$("indBox").hidden) { openInds(false); $("indBtn").focus(); } else if (tool) setTool(""); else if (P.sel) { P.sel = null; drawChart(true); } });
   paintInds();
 
   // ---------------- Three charts: the first one with its call and put ----------------
