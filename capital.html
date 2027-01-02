@@ -673,7 +673,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   "use strict";
   // Worker address. On localhost only, a test server can be set with localStorage.ta_api.
   const API = (location.hostname === "localhost" && localStorage.getItem("ta_api")) || "https://ancient-mouse-d50b.trustalpha-in.workers.dev";
-  const IDLE_MS = 30 * 60 * 1000; // L4: log out after 30 minutes of no activity
+  const STALE_MS = 30 * 60 * 1000; // the app loads the newest page after this long in the background
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const inr = (n, d = 2) => (n == null || isNaN(n) ? "–" : "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -689,10 +689,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const tIST = (iso) => iso ? new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const dIST = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
 
-  // The login lives in this tab only: a refresh keeps it, but opening the desk fresh asks again
-  localStorage.removeItem("ta_tok"); // logins that older versions of this page kept on the device
+  // The login stays on this device until the person logs out
+  const keepTok = (t) => { if (t) localStorage.setItem("ta_tok", t); else localStorage.removeItem("ta_tok"); };
+  const tabTok = sessionStorage.getItem("ta_tok"); // older versions of this page kept it per tab
+  if (tabTok) { keepTok(tabTok); sessionStorage.removeItem("ta_tok"); sessionStorage.removeItem("ta_act"); }
   const S = {
-    token: sessionStorage.getItem("ta_tok") || "", me: null, view: "term",
+    token: localStorage.getItem("ta_tok") || "", me: null, view: "term",
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
     prices: {}, closes: {}, pxAt: 0, feed: "off", connected: false, delta: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
@@ -706,15 +708,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
 
   async function api(path, opt = {}) {
+    const used = S.token;
     const r = await fetch(API + path, {
       method: opt.method || "GET",
-      headers: { "Content-Type": opt.raw ? "text/plain" : "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) },
+      headers: { "Content-Type": opt.raw ? "text/plain" : "application/json", ...(used ? { Authorization: "Bearer " + used } : {}) },
       body: opt.raw || (opt.body ? JSON.stringify(opt.body) : undefined), signal: opt.signal,
     });
     if (opt.text && r.ok) return r.text();
     const j = await r.json().catch(() => ({ error: "Server did not answer properly" }));
     if (j.relogin && path === "/auth/admin-reset") throw new Error("This works after the newest server file is in Cloudflare."); // an older server does not know it
-    if (r.status === 401 && j.relogin) { logout("Your session ended. Please log in again."); throw new Error(j.error); }
+    if (r.status === 401 && j.relogin) { // an answer to an older login must not end a newer one
+      const kept = localStorage.getItem("ta_tok"); if (S.token === used && kept && kept !== used && sameUser(kept, used)) S.token = kept;
+      if (S.token === used) logout("Your session ended. Please log in again.");
+      throw new Error(j.error);
+    }
     if (!r.ok) { const e = new Error(j.error || "Something went wrong"); e.data = j; throw e; }
     return j;
   }
@@ -733,10 +740,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // ---------------- Home screen app ----------------
   const isApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (new URLSearchParams(location.search).has("app")) { // opened from its icon: always ask for the login, also if the phone kept the last one. A refresh comes without ?app=1
-    S.token = ""; sessionStorage.removeItem("ta_tok");
-    history.replaceState(null, "", location.pathname + location.hash);
-  }
+  if (new URLSearchParams(location.search).has("app")) history.replaceState(null, "", location.pathname + location.hash); // opened from its icon
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/desk-sw.js", { scope: "/capital" }).catch(() => {}); // the desk works without it
   // In the app the logo stays in the desk; the website would open on top of it
   if (isApp) document.querySelectorAll('a[href="index.html"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); if (S.me) { closePair(); show("term"); } }));
@@ -782,7 +786,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         ? await api("/auth/setup", { method: "POST", body: { ...body, name: $("lgName").value.trim(), setupKey: $("lgKey").value } })
         : resetMode ? await api("/auth/admin-reset", { method: "POST", body: { ...body, setupKey: $("lgKey").value } })
         : await api("/auth/login", { method: "POST", body });
-      S.token = r.token; sessionStorage.setItem("ta_tok", r.token); active(); $("lgPass").value = ""; $("lgKey").value = "";
+      S.token = r.token; keepTok(r.token); $("lgPass").value = ""; $("lgKey").value = "";
       await start();
       // A phone moves the page while its keypad closes, so go back to the top until that is over or the user scrolls
       const wait = [100, 300, 600].map((ms) => setTimeout(() => scrollTo(0, 0), ms)), stop = () => wait.forEach(clearTimeout);
@@ -792,23 +796,25 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   function logout(msg) {
     grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
-    S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close(); closeEdit();
+    S.token = ""; keepTok(""); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close(); closeEdit();
     clearInterval(S.pollP); clearInterval(S.pollO);
     S.prices = {}; S.closes = {}; S.pxAt = 0; if (pollCtl) pollCtl.abort(); paintOld(); // the next login starts without old prices
     showLogin(msg);
   }
   $("logout").onclick = () => logout();
-  // The time of the last touch is kept with the login. A phone stops the page in the background, so the time away is also
-  // checked when the page comes back, before anything on it counts as activity.
-  let lastAct = Number(sessionStorage.getItem("ta_act")) || 0, savedAct = 0;
-  function active() { lastAct = Date.now(); if (lastAct - savedAct > 5000) { savedAct = lastAct; sessionStorage.setItem("ta_act", lastAct); } }
-  const away = () => Date.now() - lastAct > IDLE_MS;
-  function checkAway() { if (S.me && away() && isApp && navigator.onLine) { S.me = null; location.reload(); return false; } // the app has no refresh button: this also brings the newest page, which then asks for the login
-    if (S.me && away()) logout("Logged out after 30 minutes of no activity."); return !!S.me; }
-  ["pointerdown", "keydown", "scroll"].forEach((ev) => addEventListener(ev, () => checkAway() && active(), { passive: true }));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAway(); });
-  addEventListener("pageshow", checkAway);
-  setInterval(checkAway, 30000);
+  const sameUser = (a, b) => a.split(".")[0] === b.split(".")[0]; // a login starts with the user's number
+  // All tabs share one login: logging out, a new password or another person's login in one tab reaches the others
+  addEventListener("storage", (e) => {
+    if (e.key !== "ta_tok" && e.key !== null) return;
+    const t = localStorage.getItem("ta_tok") || ""; if (t === S.token) return;
+    if (!t) logout(); else if (S.me && sameUser(t, S.token)) S.token = t; else location.reload();
+  });
+  // The app has no refresh button, so coming back to it after a long time loads the newest page. The login stays.
+  let hidAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hidAt = Date.now(); return; }
+    if (isApp && S.me && hidAt && Date.now() - hidAt > STALE_MS && navigator.onLine && !document.querySelector("dialog[open]")) location.reload();
+  });
 
   async function start() {
     const r = await api("/me");
@@ -2493,7 +2499,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     e.preventDefault(); $("pwErr").textContent = "";
     try {
       const r = await api("/me/password", { method: "POST", body: { old: $("pwOld").value, password: $("pwNew").value } });
-      S.token = r.token; sessionStorage.setItem("ta_tok", r.token); $("pwForm").reset(); toast("Password changed.");
+      S.token = r.token; keepTok(r.token); $("pwForm").reset(); toast("Password changed.");
     } catch (err) { $("pwErr").textContent = err.message; }
   });
 
@@ -2514,10 +2520,18 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
 
   // Boot
-  if (S.token && !away()) { active(); start().catch(() => logout()); }
-  else logout(S.token ? "Logged out after 30 minutes of no activity." : "");
+  // No internet or a busy server is not a log out: keep the login and try again
+  async function boot() {
+    const t = S.token;
+    try { await start(); } catch (e) {
+      if (!t || S.token !== t) return; // the server ended this login, or someone logged in meanwhile
+      if (!S.me) { await showLogin(); if (S.token !== t) return; $("lgErr").textContent = "Can't reach the desk server. You are still logged in. Trying again…"; }
+      setTimeout(() => { if (S.token === t) boot(); }, 5000);
+    }
+  }
+  if (S.token) boot(); else showLogin();
 })();
 </script>
-<script src="assets/desk-fx.js?v=6"></script>
+<script src="assets/desk-fx.js?v=7"></script>
 </body>
 </html>

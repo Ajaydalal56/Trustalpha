@@ -113,7 +113,7 @@
   }
   addEventListener("resize", () => !$("login").hidden && letters());
   // After a refresh the desk opens straight away, so the login scene waits to see if the login page is really needed
-  let boot = !!sessionStorage.getItem("ta_tok"); if (boot) setTimeout(() => { boot = false; if (!$("login").hidden && !stage.innerHTML) login(); }, 1500);
+  let boot = !!(localStorage.getItem("ta_tok") || sessionStorage.getItem("ta_tok")); if (boot) setTimeout(() => { boot = false; if (!$("login").hidden && !stage.innerHTML) login(); }, 1500);
   watch($("login"), () => { if ($("login").hidden) { if (stage.innerHTML) enter(); } else if (!stage.innerHTML && !boot) login(); }, { attributes: true, attributeFilter: ["hidden"] });
 
   root.classList.add("fx"); // last, so the plain prices are hidden only once the moving ones are in place
