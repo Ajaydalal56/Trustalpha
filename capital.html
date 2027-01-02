@@ -330,6 +330,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .ow-f>span:last-child{flex:1 1 100%}.ow-f .btn{flex:1}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
 }
+#lgWait{display:none}
+#login.wait .card>*:not(a):not(#lgWait){display:none}
+#login.wait #lgWait{display:grid;gap:8px;justify-items:start}
 </style>
 <link rel="stylesheet" href="assets/desk.css?v=9">
 <script src="assets/theme.js?v=2"></script>
@@ -337,9 +340,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 
 <!-- LOGIN (BRD L1). First visit ever: create the admin with the setup key. -->
-<div id="login">
+<div id="login" class="wait"><!-- "wait": the saved login is being checked, so no login boxes yet -->
   <div class="card">
     <a href="index.html" aria-label="Trust Alpha home"><span class="tal"><img src="assets/logo-mark.png" alt="" width="148" height="120"><span>TRUST ALPHA</span></span></a>
+    <div id="lgWait" role="status"><p id="lgWaitT">Opening your desk…</p><button class="lnk" id="lgOther" type="button" hidden>Log in again</button></div>
     <div>
       <h1 id="lgH">Trading desk login</h1>
       <p class="mute" id="lgP" style="margin-top:6px;font-size:14px">Practice with paper money. No real orders are placed.</p>
@@ -729,7 +733,18 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const dIST = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
 
   // The login stays on this device until the person logs out
-  const keepTok = (t) => { if (t) localStorage.setItem("ta_tok", t); else localStorage.removeItem("ta_tok"); };
+  // An iPhone can lose what the app saved just before it was closed, so a second copy goes to the browser's database
+  const spare = (mode, fn) => new Promise((ok) => {
+    try {
+      const o = indexedDB.open("ta_desk", 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onerror = o.onblocked = () => ok("");
+      o.onsuccess = () => { const db = o.result, tx = db.transaction("kv", mode), q = fn(tx.objectStore("kv")); tx.oncomplete = () => { ok(q.result || ""); db.close(); }; tx.onerror = tx.onabort = () => { ok(""); db.close(); }; };
+    } catch { ok(""); }
+  });
+  const keepTok = (t) => {
+    if (t) localStorage.setItem("ta_tok", t); else localStorage.removeItem("ta_tok");
+    return spare("readwrite", (kv) => (t ? kv.put(t, "tok") : kv.delete("tok")));
+  };
   const tabTok = sessionStorage.getItem("ta_tok"); // older versions of this page kept it per tab
   if (tabTok) { keepTok(tabTok); sessionStorage.removeItem("ta_tok"); sessionStorage.removeItem("ta_act"); }
   const S = {
@@ -787,7 +802,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
   async function showLogin(msg) {
-    document.documentElement.classList.remove("chart-on"); setTri(false); ["pk", "fb"].forEach((d) => $(d).open && $(d).close()); $("app").hidden = true; $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
+    document.documentElement.classList.remove("chart-on"); setTri(false); ["pk", "fb"].forEach((d) => $(d).open && $(d).close()); $("app").hidden = true; $("login").classList.remove("wait"); $("login").hidden = false; scrollTo(0, 0); $("lgErr").textContent = msg || "";
     resetMode = signMode = false; lgSay(""); paintLogin(); pwBoxes.forEach((see) => see(false));
     try {
       const st = await api("/auth/state");
@@ -856,7 +871,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
 
   async function start() {
-    const r = await api("/me");
+    const r = await api("/me", { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }); // a phone can leave a request hanging
     S.me = r.user;
     $("login").hidden = true; $("app").hidden = false;
     $("meName").textContent = S.me.name; $("meRole").textContent = S.me.role === "admin" ? "" : "Trader";
@@ -2815,11 +2830,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const t = S.token;
     try { await start(); } catch (e) {
       if (!t || S.token !== t) return; // the server ended this login, or someone logged in meanwhile
-      if (!S.me) { await showLogin(); if (S.token !== t) return; $("lgErr").textContent = "Can't reach the desk server. You are still logged in. Trying again…"; }
+      if (!S.me) { $("lgWaitT").textContent = "Can't reach the desk server. You are still logged in. Trying again…"; $("lgOther").hidden = false; }
       setTimeout(() => { if (S.token === t) boot(); }, 5000);
     }
   }
-  if (S.token) boot(); else showLogin();
+  $("lgOther").onclick = () => logout();
+  (async () => {
+    if (S.token) { keepTok(S.token); return boot(); }
+    const t = await Promise.race([spare("readonly", (kv) => kv.get("tok")), new Promise((ok) => setTimeout(ok, 2000, ""))]);
+    if (!t) return showLogin();
+    S.token = t; keepTok(t); boot();
+  })();
 })();
 </script>
 <script src="assets/desk-fx.js?v=8"></script>
