@@ -300,7 +300,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   table.cards td{display:block;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
   table.cards td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
   table.cards tr.sg{background:var(--soft)}table.cards tr.sg td{background:none}table.cards td.sub{padding-left:0}
-  table.cards td.nil{display:none}#sBots td:first-child{grid-column:1/-1}#sBots td:first-child::before{display:none}
+  table.cards td.nil{display:none}
   table.cards td[colspan]{grid-column:1/-1}table.cards tfoot td[colspan]{grid-column:auto}
   table.cards td.wide,table.cards td.empty{grid-column:1/-1}
   table.cards tfoot tr{border-top:1px solid var(--ln)}
@@ -313,7 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;text-align:center}
 }
 </style>
-<link rel="stylesheet" href="assets/desk.css?v=8">
+<link rel="stylesheet" href="assets/desk.css?v=9">
 <script src="assets/theme.js?v=2"></script>
 </head>
 <body>
@@ -550,9 +550,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <div><span>Win rate</span><b id="gWin">–</b></div>
       </div>
       <div class="card trades" style="margin-bottom:14px">
-        <div class="ch"><h2>Running algos</h2><span class="mute" style="font-size:13px" id="sCount"></span></div>
-        <p class="note" id="sWarn" style="margin:12px 16px 0" hidden></p>
-        <div class="tw"><table id="sBots"></table></div>
+        <h2 class="rah"><button type="button" id="sFold" aria-expanded="true" aria-controls="sBody"><span>Running algos</span><small id="sCount"></small><svg class="chv" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button></h2>
+        <p class="note" id="sWarn" style="margin:0 16px 12px" hidden></p>
+        <div class="xp on" id="sBody"><div><div id="sBots"></div></div></div>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>My algo trades</h2><div class="seg" id="gTabs"><button type="button" data-g="open" class="on">Holdings (<span id="gnOpen">0</span>)</button><button type="button" data-g="hist">History</button></div></div>
@@ -796,7 +796,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
   function logout(msg) {
     grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
-    S.token = ""; keepTok(""); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close(); closeEdit();
+    S.token = ""; keepTok(""); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; botOpen.clear(); if ($("ow").open) $("ow").close(); closeEdit();
     clearInterval(S.pollP); clearInterval(S.pollO);
     S.prices = {}; S.closes = {}; S.pxAt = 0; if (pollCtl) pollCtl.abort(); paintOld(); // the next login starts without old prices
     showLogin(msg);
@@ -2026,35 +2026,57 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   const failed = (what, why) => `<tbody><tr><td class="empty" style="white-space:normal">Couldn't load ${what}. ${esc(why)}<br><button class="btn sm" data-again type="button" style="margin-top:10px">Try again</button></td></tr></tbody>`;
   const botName = (b) => (S.bots.catalog.find((c) => c.id === b.strategy) || { name: b.name || b.strategy }).name;
-  // S3-S5: what each strategy is doing now, and whether it trades in my account
+  // S3-S5: what each strategy is doing now, and whether it trades in my account. One short row per algo; a tap opens its details
+  const botOpen = new Set(); // ids of the rows that are open
+  const unfold = (btn, box, on) => { btn.setAttribute("aria-expanded", on); box.classList.toggle("on", on); };
   function renderBots() {
     const t = $("sBots"), warn = $("sWarn");
-    if (t.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // someone is typing lots
     $("sCount").textContent = "";
-    if (!S.bots) { warn.hidden = true; t.innerHTML = failed("your algos", S.botsErr); return; }
+    if (!S.bots) { warn.hidden = true; t.innerHTML = `<table>${failed("your algos", S.botsErr)}</table>`; return; }
     const m = istNow(), mins = m.getUTCHours() * 60 + m.getUTCMinutes(), nseOpen = m.getUTCDay() % 6 !== 0 && mins >= 565 && mins < 930;
     const late = nseOpen && S.bots.bots.some((b) => b.enabled && b.followers !== 0 && /^(NSE|BSE|NFO|BFO):/.test(b.symbol) && Date.now() - (b.last ? Date.parse(b.last) : 0) > (parseInt(b.interval.split("/").pop()) + 6) * 6e4);
     const why = !S.connected ? (S.bots.bots.some((b) => b.following && isDelta(b.symbol)) ? "Crypto strategies are running. The others are waiting: Zerodha is not connected today." : "Strategies are waiting: Zerodha is not connected today.") : late ? "Some strategies have not been checked for a few minutes. This is normal on a market holiday." : "";
     const mine = (b) => b.following || S.orders.some((o) => o.bot_id === b.id && o.status === "OPEN");
     const inUse = S.bots.canStart ? S.bots.bots.filter(mine) : S.bots.bots; // an older server can only turn on what is already there
     warn.hidden = !why; warn.textContent = why; $("sCount").textContent = inUse.length ? String(inUse.length) : "";
-    t.innerHTML = `<thead><tr><th>Trading on</th><th>Position now</th><th class="n">Entry</th><th class="n">Stop loss</th><th>Last checked</th><th class="n">P&amp;L today</th><th>Size</th></tr></thead><tbody>` +
-      (inUse.length ? inUse.map((b) => `<tr data-id="${b.id}"><td><button class="lnk" type="button" data-pair="1" title="See all its trades"><b>${esc(b.symbol.split(":")[1])}</b></button><small class="mute" style="display:block">${esc(botName(b))}, ${esc(tfText(b.interval))}</small>${!b.following && b.side !== "FLAT" ? `<small class="mute" style="display:block">Stopped. It only looks after its open trade.</small>` : ""}${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag">Stopped by admin</span>`}${b.err ? `<small class="down" style="display:block;white-space:normal;max-width:260px">${esc(b.err)}</small>` : ""}</td>
-        <td><span class="tag ${/LONG|CE/.test(b.side) ? "g" : b.side === "FLAT" ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.trading !== b.symbol ? `<small class="mute" style="display:block;margin-top:3px">${esc(b.trading.split(":")[1])}</small>` : ""}</td>
-        <td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.entry, b.trading)}</td><td class="n${b.side === "FLAT" ? " nil" : ""}">${px(b.stop, b.trading)}</td><td>${b.last ? dIST(b.last) : "–"}</td><td class="n ${cls(b.my_pnl)}">${signed(b.my_pnl)}</td>
-        <td><span style="display:flex;gap:6px;align-items:center">${b.following ? `<span style="white-space:nowrap;margin-right:6px">${plural(b.lots, "lot")}</span><button class="btn sm" data-edit="1" type="button" aria-label="Edit ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}">Edit</button><button class="btn sm" data-f="off" type="button">Stop</button>`
-          : `<input class="lots" type="number" min="1" max="100" step="1" value="${b.lots}" aria-label="Lots for ${esc(botName(b))} on ${esc(b.symbol.split(":")[1])}" style="width:64px;min-height:32px;padding:2px 8px"><small class="mute">lots</small><button class="btn sm solid" data-f="on" type="button">Turn on</button>`}</span></td></tr>`).join("")
-        : `<tr><td colspan="7" class="empty">No algo is running for you. Start one below.</td></tr>`) + "</tbody>";
+    if (!inUse.length) { t.innerHTML = `<p class="empty ra0">No algo is running for you. Start one below.</p>`; return; }
+    // Rows are updated in place, so an open row, a typed number or a click is not lost when new figures come
+    t.querySelectorAll(":scope>:not(.ra)").forEach((e) => e.remove());
+    const old = new Map([...t.children].map((e) => [+e.dataset.id, e])), set = (el, h) => { if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+    inUse.forEach((b, i) => {
+      let el = old.get(b.id); old.delete(b.id);
+      if (!el) {
+        el = document.createElement("div"); el.className = "ra"; el.dataset.id = b.id;
+        el.innerHTML = `<button class="rab" type="button" aria-controls="ra${b.id}"></button><div class="xp" id="ra${b.id}"><div><div class="rad"></div><div class="raa"></div></div></div>`;
+        unfold(el.firstChild, el.lastChild, botOpen.has(b.id));
+      }
+      const sym = esc(b.symbol.split(":")[1]), name = esc(botName(b)), flat = b.side === "FLAT", live = S.orders.filter((o) => o.bot_id === b.id && o.status === "OPEN");
+      const now = live.length ? worth(live).v : null, pnl = live.length ? now : b.my_pnl;
+      set(el.querySelector(".rab"), `<span class="wh"><span class="l1"><b>${sym}</b><span class="tag ${/LONG|CE/.test(b.side) ? "g" : flat ? "" : "r"}">${{ LONG: "Long", SHORT: "Short", CE: "Bought call", PE: "Bought put" }[b.side] || "No trade"}</span>${b.expiry && b.expiry <= istDay() ? `<span class="tag y">Contract expired</span>` : b.enabled ? "" : `<span class="tag y">Stopped by admin</span>`}</span>
+        <small>${name}, ${esc(tfText(b.interval))}</small>${!b.following && !flat ? `<small>Stopped. It only looks after its open trade.</small>` : ""}${b.err ? `<small class="down">${esc(b.err)}</small>` : ""}</span>
+        <span class="rt"><b class="${cls(pnl)}">${signed(pnl)}</b><small>${live.length ? "Live P&amp;L" : "Closed today"}</small></span><svg class="chv" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`);
+      const facts = [...(b.trading !== b.symbol ? [["Trading", esc(b.trading.split(":")[1])]] : []), ...(flat ? [] : [["Entry", px(b.entry, b.trading)], ["Stop loss", px(b.stop, b.trading)]]),
+        ...(live.length ? [["Closed today", `<span class="${cls(b.my_pnl)}">${signed(b.my_pnl)}</span>`]] : []), ...(b.following ? [["Size", plural(b.lots, "lot")]] : []), ["Last checked", b.last ? dIST(b.last) : "–"]];
+      set(el.querySelector(".rad"), facts.map(([k, v]) => `<div><small>${k}</small><span>${v}</span></div>`).join(""));
+      set(el.querySelector(".raa"), b.following ? `<button class="btn sm" data-pair="1" type="button">All trades</button><button class="btn sm" data-edit="1" type="button" aria-label="Edit ${name} on ${sym}">Edit</button><button class="btn sm" data-f="off" type="button" aria-label="Stop ${name} on ${sym}">Stop</button>`
+        : `<button class="btn sm" data-pair="1" type="button">All trades</button><label><input class="lots" type="number" min="1" max="100" step="1" inputmode="numeric" value="${b.lots}" aria-label="Lots for ${name} on ${sym}">lots</label><button class="btn sm solid" data-f="on" type="button">Turn on</button>`);
+      if (t.children[i] !== el) t.insertBefore(el, t.children[i] || null);
+    });
+    old.forEach((e, id) => { e.remove(); botOpen.delete(id); });
   }
+  unfold($("sFold"), $("sBody"), localStorage.getItem("ta_algos") !== "0");
+  $("sFold").onclick = () => { const on = $("sFold").getAttribute("aria-expanded") !== "true"; unfold($("sFold"), $("sBody"), on); localStorage.setItem("ta_algos", on ? "1" : "0"); };
   $("sBots").addEventListener("click", async (e) => {
     if (e.target.closest("[data-again]")) return loadBots();
-    if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
-    if (e.target.closest("[data-edit]")) { const r = S.bots.bots.find((x) => x.id === +e.target.closest("tr").dataset.id); if (r) openEdit(r); return; }
+    const rab = e.target.closest(".rab"), row = e.target.closest(".ra"); if (!row) return;
+    if (rab) { const id = +row.dataset.id, on = !botOpen.has(id); botOpen[on ? "add" : "delete"](id); unfold(rab, rab.nextElementSibling, on); return; }
+    if (e.target.closest("[data-pair]")) { const r = S.bots.bots.find((x) => x.id === +row.dataset.id); if (r) openPair(r.strategy, r.symbol); return; }
+    if (e.target.closest("[data-edit]")) { const r = S.bots.bots.find((x) => x.id === +row.dataset.id); if (r) openEdit(r); return; }
     const b = e.target.closest("button[data-f]"); if (!b) return;
-    const tr = b.closest("tr"), on = b.dataset.f !== "off", lots = on ? Number(tr.querySelector(".lots").value) : 1;
+    const on = b.dataset.f !== "off", lots = on ? Number(row.querySelector(".lots").value) : 1;
     b.disabled = true;
     try {
-      await api("/bots/follow", { method: "POST", body: { id: +tr.dataset.id, on, lots: on ? lots : 1 } });
+      await api("/bots/follow", { method: "POST", body: { id: +row.dataset.id, on, lots: on ? lots : 1 } });
       toast(b.dataset.f === "off" ? "Stopped. It opens no new trades in your account." : `Turned on: ${lots} lot${lots > 1 ? "s" : ""} from the next trade.`);
       await loadBots();
     } catch (err) { toast(err.message, true); }
@@ -2149,6 +2171,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const put = (id, v, txt) => { $(id).textContent = txt || signed(v); $(id).className = cls(v); };
     put("gTot", t.p + live); put("gOpen", live, unknown && !live ? "–" : ""); put("gDay", day); put("gBook", t.p);
     $("gWin").textContent = t.n ? `${Math.round((t.w / t.n) * 1000) / 10}% (${t.w}/${t.n})` : "–";
+    if (S.bots) renderBots();
     renderHoldings();
   }
   // Holdings and history: one row per index or stock and strategy. A row opens all trades of that pair.
@@ -2507,7 +2530,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { paintOld(); if (isOld() && pollCtl) pollCtl.abort(); setTimeout(pollPrices, 0); loadOrders(); } }); // a request from before the break may never answer
 
   // On phones each table row is shown as a card, so every cell needs its column name
-  ["sBots", "uTable", "abTable"].forEach((id) => {
+  ["uTable", "abTable"].forEach((id) => {
     const t = $(id); t.classList.add("cards");
     new MutationObserver(() => {
       const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent);
