@@ -1,0 +1,17 @@
+{
+  "id": "/capital",
+  "name": "Trust Alpha",
+  "short_name": "Trust Alpha",
+  "description": "Trust Alpha paper trading desk",
+  "lang": "en-IN",
+  "start_url": "/capital?app=1",
+  "scope": "/capital",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

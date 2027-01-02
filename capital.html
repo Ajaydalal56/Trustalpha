@@ -9,7 +9,10 @@
 <title>Trading desk, TrustAlpha Capital</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/app-icon-180.png">
+<!-- Home screen app: name, icon and full screen opening -->
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Trust Alpha">
 <meta name="theme-color" content="#ffffff">
 <!-- Stops dark-mode tools (Dark Reader, Brave night mode) from recolouring the page -->
 <meta name="darkreader-lock">
@@ -254,6 +257,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .acti div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
 .acti time{color:var(--mu);font-variant-numeric:tabular-nums}
+/* old prices: one line at the top, and faded figures */
+.oldp{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;padding:8px 14px;border-radius:8px;background:#8f2a24;color:#fff;font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none}
+.oldpx :is(.wr :is(.px,.fxn,.cg,.pc,.ca,.sp5),.chart-h :is(.px,.fxn,#cChg),#chartBox,.hero :is(b,p),.tline,.gbar :is(b,#gAccPct),#v-dash>*,#v-algo :is(.kpis,.card,.holds),#owLtp){opacity:.4}
+@media(max-width:700px){.oldp{top:auto;bottom:calc(66px + env(safe-area-inset-bottom))}:has(#v-algo:not([hidden]))>.oldp{bottom:calc(116px + env(safe-area-inset-bottom))}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btntx);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
 .toast.bad{background:var(--down)}
 
@@ -333,6 +340,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <p class="mute" id="lgAsk" style="font-size:13px">No account? Ask the TrustAlpha admin to add you.</p>
   </div>
 </div>
+
+<!-- Shown whenever the prices on the page are not fresh -->
+<div class="oldp" id="oldP" role="status" hidden></div>
 
 <!-- APP -->
 <div class="app" id="app" hidden>
@@ -668,7 +678,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const S = {
     token: sessionStorage.getItem("ta_tok") || "", me: null, view: "term",
     lists: [{ name: "Watchlist 1", symbols: [] }], li: 0,
-    prices: {}, closes: {}, feed: "off", connected: false, delta: false,
+    prices: {}, closes: {}, pxAt: 0, feed: "off", connected: false, delta: false,
     meta: JSON.parse(localStorage.getItem("ta_meta") || "{}"), // symbol -> {n: name, lot, tok}
     orders: [], summary: null, strategies: [], bots: null, tTab: "open", chartSym: null, candles: [], chartSrc: "",
     inst: {}, // exchange -> parsed instrument list
@@ -683,7 +693,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     const r = await fetch(API + path, {
       method: opt.method || "GET",
       headers: { "Content-Type": opt.raw ? "text/plain" : "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) },
-      body: opt.raw || (opt.body ? JSON.stringify(opt.body) : undefined),
+      body: opt.raw || (opt.body ? JSON.stringify(opt.body) : undefined), signal: opt.signal,
     });
     if (opt.text && r.ok) return r.text();
     const j = await r.json().catch(() => ({ error: "Server did not answer properly" }));
@@ -704,6 +714,16 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     box.form.addEventListener("submit", () => see(false));
     return see;
   });
+
+  // ---------------- Home screen app ----------------
+  const isApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (new URLSearchParams(location.search).has("app")) { // opened from its icon: always ask for the login, also if the phone kept the last one. A refresh comes without ?app=1
+    S.token = ""; sessionStorage.removeItem("ta_tok");
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/desk-sw.js", { scope: "/capital" }).catch(() => {}); // the desk works without it
+  // In the app the logo stays in the desk; the website would open on top of it
+  if (isApp) document.querySelectorAll('a[href="index.html"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); if (S.me) { closePair(); show("term"); } }));
 
   // ---------------- Login (L1) ----------------
   let setupMode = false, resetMode = false, signMode = false, canSign = false; // resetMode: a locked admin sets a new password with the setup key; signMode: a new person asks for an account
@@ -758,6 +778,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     grow = null; gwKey = ""; gwPts = []; acts = []; acKey = ""; acAll = false; $("gwBox").textContent = $("acList").textContent = ""; hideTip(); // nothing of the last user stays on the page
     S.token = ""; sessionStorage.removeItem("ta_tok"); S.me = S.bots = R = null; $("sTable").textContent = $("sBots").textContent = ""; if ($("ow").open) $("ow").close();
     clearInterval(S.pollP); clearInterval(S.pollO);
+    S.prices = {}; S.closes = {}; S.pxAt = 0; if (pollCtl) pollCtl.abort(); paintOld(); // the next login starts without old prices
     showLogin(msg);
   }
   $("logout").onclick = () => logout();
@@ -766,7 +787,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   let lastAct = Number(sessionStorage.getItem("ta_act")) || 0, savedAct = 0;
   function active() { lastAct = Date.now(); if (lastAct - savedAct > 5000) { savedAct = lastAct; sessionStorage.setItem("ta_act", lastAct); } }
   const away = () => Date.now() - lastAct > IDLE_MS;
-  function checkAway() { if (S.me && away()) logout("Logged out after 30 minutes of no activity."); return !!S.me; }
+  function checkAway() { if (S.me && away() && isApp && navigator.onLine) { S.me = null; location.reload(); return false; } // the app has no refresh button: this also brings the newest page, which then asks for the login
+    if (S.me && away()) logout("Logged out after 30 minutes of no activity."); return !!S.me; }
   ["pointerdown", "keydown", "scroll"].forEach((ev) => addEventListener(ev, () => checkAway() && active(), { passive: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAway(); });
   addEventListener("pageshow", checkAway);
@@ -837,7 +859,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   placeBar(); slim.addEventListener("change", () => { placeBar(); renderFeed(); paintIvs(); });
   function renderFeed() {
     const f = $("feed");
-    const coins = S.delta && wanted().some(isDelta), st = !S.connected && !coins ? "off" : S.feed;
+    const coins = S.delta && wanted().some(isDelta), st = !S.connected && !coins ? "off" : S.feed === "live" && isOld() ? "stale" : S.feed;
     const [c, long, brief] = !S.connected && coins && st === "live" ? ["y", "Crypto live, Zerodha off", "Crypto only"] : st === "live" ? ["g", "Prices: live", "Live"] : st === "stale" ? ["y", "Prices: delayed", "Delayed"] : ["r", "Prices: disconnected", "No prices"];
     f.className = "tag dot " + c; f.textContent = slim.matches ? brief : long;
     $("kiteBtn").hidden = !(S.me && S.me.role === "admin" && !S.connected);
@@ -859,24 +881,38 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     }
     return [...set];
   }
+  // Old prices must never look current: a phone stops the app in the background, and the internet can drop. When no fresh
+  // prices came for 10 seconds, the page says so and fades them until new ones arrive.
+  const OLD_MS = 1e4; let pollCtl = null;
+  const isOld = () => !!S.me && S.pxAt > 0 && Date.now() - S.pxAt > OLD_MS;
+  function paintOld() {
+    const old = isOld(), box = $("oldP"); if (old === box.hidden) renderFeed();
+    document.documentElement.classList.toggle("oldpx", old); box.hidden = !old;
+    const t = old ? (navigator.onLine ? "" : "No internet. ") + "Old prices, from " + new Date(S.pxAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
+    if (box.textContent !== t) box.textContent = t;
+    if (ow && ow.sym) renderOwPrice();
+  }
+  setInterval(paintOld, 1000); ["online", "offline"].forEach((ev) => addEventListener(ev, paintOld));
   let polling = false;
   async function pollPrices() {
     if (!S.me || polling || document.hidden) return;
     const full = S.view === "term" && moversDue(), syms = wanted();
     if (!S.connected && !(S.delta && syms.some(isDelta))) { S.feed = "off"; renderFeed(); return; }
     polling = true;
+    const ctl = pollCtl = new AbortController(), late = setTimeout(() => ctl.abort(), 8000); // a request that hangs must not stop the next ones
     try {
-      const r = await api("/ltp?symbols=" + encodeURIComponent(syms.join(",")));
+      const r = await api("/ltp?symbols=" + encodeURIComponent(syms.join(",")), { signal: ctl.signal });
+      if (!S.me) return;
       Object.assign(S.prices, r.prices); Object.assign(S.closes, r.closes || {});
-      if (r.kiteOff) S.connected = false;
-      S.feed = r.stale ? "stale" : "live";
+      if (r.kiteOff) { S.connected = false; for (const k of Object.keys(S.prices)) if (!isDelta(k)) delete S.prices[k]; } // only crypto is live, so Zerodha's last prices go
+      S.feed = r.stale ? "stale" : "live"; if (!r.stale) S.pxAt = Date.now();
       if (full && !r.stale) mv.at = Date.now();
     } catch (e) {
       if (e.data && e.data.needConnect) S.connected = false;
       S.feed = "stale";
-    }
-    polling = false;
-    renderFeed(); renderPrices();
+    } finally { clearTimeout(late); polling = false; }
+    if (!S.me) return;
+    paintOld(); renderFeed(); renderPrices();
   }
   function chg(sym) {
     const p = S.prices[sym], c = S.closes[sym];
@@ -1700,7 +1736,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }
   function renderOwPrice() {
     const p = S.prices[ow.sym];
-    $("owLtp").textContent = "LTP " + px(p, ow.sym);
+    $("owLtp").textContent = (isOld() ? "Old price " : "LTP ") + px(p, ow.sym);
     const q = Number($("owQty").value) || 0, price = $("owType").value === "LIMIT" ? Number($("owLimit").value) || p : p;
     $("owVal").textContent = price ? inr(q * price * ow.mult, 0) : "–"; // O7
   }
@@ -2393,7 +2429,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   });
 
   addEventListener("hashchange", () => S.me && show(location.hash.replace("#", "")));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { pollPrices(); loadOrders(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) { paintOld(); if (isOld() && pollCtl) pollCtl.abort(); setTimeout(pollPrices, 0); loadOrders(); } }); // a request from before the break may never answer
 
   // On phones each table row is shown as a card, so every cell needs its column name
   ["sBots", "uTable", "abTable"].forEach((id) => {
