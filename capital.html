@@ -174,7 +174,10 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 .ctl>button:disabled{color:var(--mu);opacity:.5;cursor:default}.ctl>button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btntx)}#zIn,#zOut{font-size:18px;line-height:1}#zFit{margin-right:8px}#tT{margin-left:8px}
 .indb{position:absolute;left:12px;top:calc(100% + 4px);z-index:6;width:max-content;max-width:calc(100% - 24px);padding:6px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);box-shadow:0 8px 28px rgba(0,0,0,.14)}
 .indb label{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;font-size:14px;cursor:pointer}.indb label:hover{background:var(--soft)}.indb input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.indb i{width:14px;height:3px;border-radius:2px;flex:none}
+.ind-n{position:absolute;left:12px;top:1px;display:flex;flex-wrap:wrap;gap:0 10px;pointer-events:none}.ind-n div{display:flex;align-items:center;gap:6px;height:20px;border-radius:5px;background:rgba(255,255,255,.8);font:500 11px "Anek Latin",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.ind-n .strip{position:absolute;left:0}
+.ind-n button{position:relative;pointer-events:auto;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:none;color:var(--mu);cursor:pointer}.ind-n button::after{content:"";position:absolute;inset:-3px -6px}.ind-n svg{width:13px;height:13px}@media(hover:hover){.ind-n button:hover{background:var(--soft);color:var(--down)}}
 .ctip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:10px;background:var(--btn);color:var(--btntx);font-size:13px;white-space:nowrap;pointer-events:none}
+.ctip:not(:has(span)){padding:4px;gap:4px}.ctip button:has(svg){display:grid;place-items:center;min-width:38px;padding:0}
 .ctip button{pointer-events:auto;border:0;border-radius:7px;min-height:32px;padding:0 10px;background:rgba(255,255,255,.18);color:inherit;font:500 13px "Anek Latin",sans-serif;cursor:pointer}
 /* three charts: side by side on a computer or a phone held sideways, one under the other on a phone held upright */
 .pn{min-width:0}.pn-h,.pn:nth-child(n+2){display:none}#triBtn{margin-left:auto}#triBtn+.sp{margin-left:0}
@@ -186,9 +189,9 @@ td.empty{color:var(--mu);text-align:center;padding:24px 8px;white-space:normal}
 @media(min-width:700px) and (max-height:500px) and (max-width:980px){ /* a phone held sideways: the buttons take two rows, the charts get the rest */
   .three .cpane .card{display:flex;flex-wrap:wrap;align-content:flex-start}.three .ctl{order:-1;flex:1 1 auto;border:0;padding:4px 8px}.three .chart-h{order:-1;flex:none;border:0;padding:4px 8px}.three :is(.ivs,.tri,.chart-f){flex:1 1 100%}.three .ivs{padding:2px 8px}.three .cback{min-height:38px}
 }
-.three .ctip{max-width:calc(100% - 12px);white-space:normal}.three .ctip .hint{display:none}.three .ctip:has(.hint){padding-left:5px}.three .ctip button{white-space:nowrap}
+.three .ctip{max-width:calc(100% - 12px);white-space:normal}.three .ctip button{white-space:nowrap}
 @media(max-width:699px){.three .tri{grid-template-columns:minmax(0,1fr)}.three .pn+.pn{border-left:0;border-top:1px solid var(--ln)}.three .pn-h{flex-wrap:nowrap;gap:5px;padding:4px 8px;border-bottom:0}.pn-h small{display:none}.pn-h select{max-width:166px;min-height:34px;font-size:16px}.chart-h #cEx{display:none}#triBtn{min-height:30px;padding:0 9px}.three .chart-h{padding:6px 8px}}
-#fb{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#fb p{padding:0 18px 8px;font-size:13px;line-height:1.45}.fb-r{display:flex;align-items:center;gap:10px;padding:3px 18px}.fb-r input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.fb-r input[type=text]{width:96px;min-height:36px;text-align:right}.fb-r .ab{margin-left:auto}.fb-b{display:flex;gap:8px;padding:10px 18px 18px}
+#fb{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}#fb p{padding:0 18px 8px;font-size:13px;line-height:1.45}.fb-r{display:flex;align-items:center;gap:10px;padding:3px 18px}.fb-r input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}.fb-r input[type=text]{width:96px;min-height:36px;text-align:right}.fb-r .ab{margin-left:auto;display:grid;place-items:center;min-width:38px;padding:0}.fb-b{display:flex;gap:8px;padding:10px 18px 18px}
 @media(min-width:981px){dialog#fb{width:340px;margin:auto 28px auto auto}}
 #pk .wl-search{padding:0 18px 18px}:is(#pk,#fb) h2{padding:16px 18px 10px;outline:0;display:flex;justify-content:space-between;align-items:center}#pk .res{position:static;margin-top:8px;box-shadow:none;max-height:min(320px,40vh)}
 .chart-empty{display:grid;place-items:center;height:340px;color:var(--mu);font-size:14px;text-align:center;padding:20px}
@@ -1475,6 +1478,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   const readList = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
   // name in the list, colour, and `pane` for the ones drawn below the price
   const INDS = { ma: ["Moving average 9 and 21", "#2a6fdb"], ema9: ["EMA 9", "#0e7c9b"], ema21: ["EMA 21", "#d97400"], ema50: ["EMA 50", "#8b3fc7"], ema200: ["EMA 200", "#c2185b"], bb: ["Bollinger Bands (20, 2)", "#6b7688"], st: ["SuperTrend (10, 3)", "#14824d"], rsi: ["RSI 14", "#8b3fc7", true], macd: ["MACD (12, 26, 9)", "#2a6fdb", true] };
+  const icon = (d) => `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const BIN = icon("M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"), FIB_BTN = `<button type="button" data-a="fibs" aria-label="Fib levels" title="Fib levels">${icon("M3 6h7M14 6h3M3 14h3M10 14h7M12 4v4M8 12v4")}</button>`;
   let inds = (readList("ta_ind") || []).filter((k) => Object.hasOwn(INDS, k)), tool = "", drawFrame = 0;
   const PL = 10, PT = 14, PB = 26;
 
@@ -1541,6 +1546,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     });
     return h + names;
   }
+  // The indicators' names, values and bins lie over the chart. They stay in place while prices move, so a tap on a bin is never lost
+  function paintNames(names, PR) {
+    if (!P.names) { P.names = document.createElement("div"); P.names.className = "ind-n"; P.box.after(P.names); }
+    const ids = [...new Set(names.map((n) => n.ind))], what = ids.map((k) => k + names.filter((n) => n.ind === k).length).join(), el = P.names; el.style.right = PR + "px";
+    if (el.dataset.w !== what) { el.dataset.w = what; el.innerHTML = ids.map((k) => `<div data-k="${k}">${names.filter((n) => n.ind === k).map(() => "<span></span>").join("")}<button type="button" aria-label="Remove ${INDS[k][0]}" title="Remove">${BIN}</button></div>`).join(""); }
+    ids.forEach((k, i) => { const row = el.children[i], own = names.filter((n) => n.ind === k); row.style.top = own[0].top == null ? "" : own[0].top + "px"; row.classList.toggle("strip", own[0].top != null); own.forEach((n, j) => { const t = row.children[j]; if (t.textContent !== n.t) t.textContent = n.t; t.style.color = n.col; }); });
+  }
   function drawPane(still) {
     const box = P.box, no = panes.indexOf(P); loadMarks();
     const under = inds.filter((k) => INDS[k][2]), page = small.matches && chartOn(); // indicators with a strip of their own
@@ -1549,7 +1561,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (still) box.dataset.still = "1"; else delete box.dataset.still; // tells desk-fx.js that a hand is moving the chart
     if (P === main) $("cSrc").textContent = P.src;
     if (P === lead) { $("zIn").disabled = !T || n <= 12; $("zOut").disabled = !T || n >= most; $("zFit").disabled = !T || (n === fit && !off); Object.values(TOOLS).forEach((id) => ($(id).disabled = !T)); }
-    if (!cs.length) { P.geo = null; paintTip(); if (!P.src && !P.note) return; box.innerHTML = `<div class="chart-empty">${P.note ? P.note : canPrice(P.sym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
+    if (!cs.length) { P.geo = null; paintTip(); paintNames([], PR); if (!P.src && !P.note) return; box.innerHTML = `<div class="chart-empty">${P.note ? P.note : canPrice(P.sym) ? "Waiting for the first price…" : "Prices are disconnected. The admin needs to connect Zerodha."}</div>`; return; }
     const lines = S.orders.filter((o) => o.symbol === P.sym && (o.status === "OPEN" || o.status === "PENDING")); // C3
     const lv = [];
     lines.forEach((o) => {
@@ -1561,10 +1573,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     // The indicators are worked out on every candle we have, then only the part on the screen is drawn
     const c = all.map((x) => x.c), I = DeskInd, over = [];
     const line = (name, v, col, o = {}) => over.push({ name, v, col, ...o });
-    if (inds.includes("bb")) { const b = I.bollinger(c), col = INDS.bb[1]; line("BB", b.up, col, { band: b.lo }); line("", b.lo, col); line("", b.mid, col, { dash: "3 3" }); }
-    if (inds.includes("ma")) { line("MA 9", I.sma(c, 9), INDS.ma[1], { dash: "6 3" }); line("MA 21", I.sma(c, 21), "#d97400", { dash: "6 3" }); }
-    [9, 21, 50, 200].forEach((len) => inds.includes("ema" + len) && line("EMA " + len, I.ema(c, len), INDS["ema" + len][1]));
-    if (inds.includes("st")) { const s = I.supertrend(all.map((x) => x.h), all.map((x) => x.l), c), v = s.up.map((x, i) => (isNaN(x) ? s.dn[i] : x)), up = !isNaN(s.up[i1 - 1]); line("SuperTrend", s.up, "var(--up)", { w: 2, last: v, key: up ? "var(--up)" : "var(--down)" }); line("", s.dn, "var(--down)", { w: 2 }); }
+    if (inds.includes("bb")) { const b = I.bollinger(c), col = INDS.bb[1]; line("BB", b.up, col, { band: b.lo, ind: "bb" }); line("", b.lo, col); line("", b.mid, col, { dash: "3 3" }); }
+    if (inds.includes("ma")) { line("MA 9", I.sma(c, 9), INDS.ma[1], { dash: "6 3", ind: "ma" }); line("MA 21", I.sma(c, 21), "#d97400", { dash: "6 3", ind: "ma" }); }
+    [9, 21, 50, 200].forEach((len) => inds.includes("ema" + len) && line("EMA " + len, I.ema(c, len), INDS["ema" + len][1], { ind: "ema" + len }));
+    if (inds.includes("st")) { const s = I.supertrend(all.map((x) => x.h), all.map((x) => x.l), c), v = s.up.map((x, i) => (isNaN(x) ? s.dn[i] : x)), up = !isNaN(s.up[i1 - 1]); line("SuperTrend", s.up, "var(--up)", { w: 2, last: v, ind: "st", key: up ? "var(--up)" : "var(--down)" }); line("", s.dn, "var(--down)", { w: 2 }); }
 
     let lo = Math.min(...cs.map((x) => x.l)), hi = Math.max(...cs.map((x) => x.h));
     const room = (hi - lo) * 0.25, cLo = lo, cHi = hi; // a line far from the price may not squeeze the candles
@@ -1594,6 +1606,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     svg += "</g>";
 
     // The strips below the price
+    const names = []; // names and values of the indicators
     under.forEach((k, s) => {
       const top = base + ph * s + 8, bot = base + ph * (s + 1) - 6, m = k === "macd" ? I.macd(c) : null, r = m ? null : I.rsi(c); let max = 0;
       if (m) for (let i = i0; i < i1; i++) for (const v of [m.line[i], m.signal[i]]) if (Math.abs(v) > max) max = Math.abs(v);
@@ -1604,7 +1617,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       if (m) for (let i = i0; i < i1; i++) if (!isNaN(m.hist[i])) svg += `<rect x="${X(i) - bw / 2}" y="${Math.min(y(0), y(m.hist[i]))}" width="${bw}" height="${Math.max(0.5, Math.abs(y(0) - y(m.hist[i])))}" fill="${m.hist[i] >= 0 ? "var(--up)" : "var(--down)"}" fill-opacity=".45"/>`;
       svg += (m ? stroke(path(m.line, y), INDS.macd[1]) + stroke(path(m.signal, y), "#d97400") : stroke(path(r, y), INDS.rsi[1])) + "</g>";
       const v = m ? m.line[i1 - 1] : r[i1 - 1], num = (x) => (isNaN(x) ? "needs more candles" : x.toFixed(Math.abs(x) < 1 && m ? 4 : 2));
-      svg += `<text class="key" x="${PL + 2}" y="${top + 8}" fill="${INDS[k][1]}">${m ? "MACD" : "RSI 14"} ${num(v)}${m && !isNaN(m.signal[i1 - 1]) ? `<tspan fill="#d97400" dx="8">Signal ${num(m.signal[i1 - 1])}</tspan>` : ""}</text>`;
+      names.push({ ind: k, top: top - 7, t: `${m ? "MACD" : "RSI 14"} ${num(v)}`, col: INDS[k][1] }); if (m && !isNaN(m.signal[i1 - 1])) names.push({ ind: k, t: `Signal ${num(m.signal[i1 - 1])}`, col: "#d97400" });
     });
 
     // Orders: a price outside the part shown keeps its label at the edge, with an arrow
@@ -1628,13 +1641,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     });
     svg += "</g>" + tags;
 
-    // Names and values of the indicators, in as many rows as they need
-    let kx = PL + 2, ky = 12;
-    over.filter((l) => l.name).forEach((l) => {
-      const v = (l.last || l.v)[i1 - 1], t = `${l.name} ${isNaN(v) ? "needs more candles" : l.band ? `${px(l.band[i1 - 1], P.sym)} to ${px(v, P.sym)}` : px(v, P.sym)}`, w = t.length * 6.3 + 12;
-      if (kx > PL + 2 && kx + w > xr) { kx = PL + 2; ky += 15; }
-      svg += `<text class="key" x="${kx}" y="${ky}" fill="${l.key || l.col}">${t}</text>`; kx += w;
-    });
+    over.filter((l) => l.name).forEach((l) => { const v = (l.last || l.v)[i1 - 1]; names.push({ ind: l.ind, col: l.key || l.col, t: `${l.name} ${isNaN(v) ? "needs more candles" : l.band ? `${px(l.band[i1 - 1], P.sym)} to ${px(v, P.sym)}` : px(v, P.sym)}` }); });
+    paintNames(names, PR);
 
     const oneDay = istDay(new Date(cs[0].t)) === istDay(new Date(cs[cs.length - 1].t));
     const when = (t) => new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...(iv[0] === "month" ? { month: "short", year: "numeric" } : iv[2] && oneDay ? { hour: "2-digit", minute: "2-digit", hour12: false }
@@ -1663,15 +1671,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     return Math.hypot(q.x - x1 - k * dx, q.y - y1 - k * dy) < near ? "all" : "";
   }
   function setTool(t) { tool = t; P.newMark = null; if (t) P.sel = null; Object.entries(TOOLS).forEach(([k, id]) => $(id).setAttribute("aria-pressed", t === k)); if (P.sym) drawChart(true); }
-  function removeMark(every) { P.marks = every ? [] : P.marks.filter((m) => m !== P.sel); P.sel = null; saveMarks(); drawChart(true); }
-  const FIB_BTN = `<button type="button" data-a="fibs">Levels</button>`;
+  function removeMark() { P.marks = P.marks.filter((m) => m !== P.sel); P.sel = null; saveMarks(); drawChart(true); }
   function paintTip() {
-    const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + P.sel.k + P.marks.length : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
+    const tip = $("cTip"), what = tool ? "tool" + tool : P.sel ? "sel" + P.sel.k : ""; P.box.classList.toggle("busy", !!(tool || P.sel)); P.box.classList.toggle("pen", !!tool); if (P !== lead) return;
     if (tip.dataset.w === what) return; tip.dataset.w = what; tip.hidden = !what;
     tip.innerHTML = tool ? `<span>${{ t: "Drag on the chart to draw a line", h: "Tap a price to put a level there", f: "Drag from the start of a move to its end" }[tool]}</span>${tool === "f" ? FIB_BTN : ""}<button type="button" data-a="stop">Cancel</button>`
-      : P.sel ? `<span class="hint">${P.sel.k === "f" ? "Drag the ends" : "Drag to move"}</span>${P.sel.k === "f" ? FIB_BTN : ""}<button type="button" data-a="del">Delete</button>${P.marks.length > 1 ? `<button type="button" data-a="all">Delete all ${P.marks.length}</button>` : ""}` : "";
+      : P.sel ? `${P.sel.k === "f" ? FIB_BTN : ""}<button type="button" data-a="del" aria-label="Delete this drawing" title="Delete">${BIN}</button>` : "";
   }
-  $("cTip").addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "fibs") openFibs(); else if (a === "stop") setTool(""); else if (a) removeMark(a === "all"); });
+  $("cTip").addEventListener("click", (e) => { const b = e.target.closest("button"), a = b && b.dataset.a; if (a === "fibs") openFibs(); else if (a === "stop") setTool(""); else if (a) removeMark(); });
   function finishDraft() {
     const d = P.newMark; P.newMark = null; tool = "";
     if (d.k === "h" || d.a.p !== d.b.p || (d.k === "t" && d.a.t !== d.b.t)) { if (P.marks.length >= 50) toast("That is 50 lines on this chart. Delete one first.", true); else { P.marks.push(d); P.sel = d; saveMarks(); } }
@@ -1748,7 +1755,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   // The window with the Fib levels. Every change shows on the chart straight away
   function paintFibs() {
-    $("fbL").innerHTML = fibs.map((f, i) => `<div class="fb-r" data-i="${i}"><input type="checkbox" aria-label="Show this level"${f.on ? " checked" : ""}><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="Level in percent" value="${f.v ?? ""}"><span>%</span><button class="ab" type="button">Remove</button></div>`).join("");
+    $("fbL").innerHTML = fibs.map((f, i) => `<div class="fb-r" data-i="${i}"><input type="checkbox" aria-label="Show this level"${f.on ? " checked" : ""}><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="Level in percent" value="${f.v ?? ""}"><span>%</span><button class="ab" type="button" aria-label="Remove this level" title="Remove">${BIN}</button></div>`).join("");
     $("fbAdd").disabled = fibs.length >= 20;
   }
   function saveFibs() { localStorage.setItem("ta_fib", JSON.stringify(fibs.filter((f) => f.v != null))); if (P.sym) drawChart(true); }
@@ -1760,7 +1767,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     if (!isLevel(v) || isNaN(v)) toast("Type a number, such as 88.6.", true); else if (fibs.some((x) => x !== f && x.v === v)) toast(`${v}% is already in the list.`, true); else { f.v = v; f.on = e.target.previousElementSibling.checked = true; saveFibs(); }
     e.target.value = f.v ?? "";
   });
-  $("fbL").addEventListener("click", (e) => { const f = e.target.matches(".ab") && fibRow(e); if (f) { fibs = fibs.filter((x) => x !== f); paintFibs(); saveFibs(); } });
+  $("fbL").addEventListener("click", (e) => { const f = e.target.closest(".ab") && fibRow(e); if (f) { fibs = fibs.filter((x) => x !== f); paintFibs(); saveFibs(); } });
   $("fbL").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.type === "text") e.target.blur(); });
   $("fbAdd").onclick = () => { fibs.push({ v: null, on: true }); paintFibs(); $("fbL").lastElementChild.querySelector("[type=text]").focus(); };
   $("fbStd").onclick = () => { fibs = stdFibs(); paintFibs(); saveFibs(); };
@@ -1769,6 +1776,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   // The list of indicators
   function paintInds() { $("indBtn").textContent = inds.length ? `Indicators (${inds.length})` : "Indicators"; }
   $("indBox").innerHTML = Object.entries(INDS).map(([k, d]) => `<label><input type="checkbox" value="${k}"${inds.includes(k) ? " checked" : ""}><i style="background:${d[1]}"></i>${d[0]}</label>`).join("");
+  $("cTri").addEventListener("click", (e) => {
+    const b = e.target.closest(".ind-n button"); if (!b) return; const k = b.parentElement.dataset.k;
+    inds = inds.filter((x) => x !== k); localStorage.setItem("ta_ind", JSON.stringify(inds)); $("indBox").querySelector(`[value="${k}"]`).checked = false; paintInds(); drawChart(true);
+  });
   const openInds = (on) => { $("indBox").hidden = !on; $("indBtn").setAttribute("aria-expanded", on); };
   $("indBtn").onclick = () => openInds($("indBox").hidden);
   $("indBox").addEventListener("change", () => { inds = [...$("indBox").querySelectorAll("input:checked")].map((x) => x.value); localStorage.setItem("ta_ind", JSON.stringify(inds)); paintInds(); if (S.chartSym) drawChart(true); });
